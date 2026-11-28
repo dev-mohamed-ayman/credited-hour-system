@@ -51,4 +51,29 @@ class User extends Authenticatable
             'is_super_admin' => 'boolean',
         ];
     }
+
+    /**
+     * The page a user lands on after login. Accounts limited to chairman reports
+     * (no dashboard access) go straight to their reports.
+     */
+    public function homeUrl(): string
+    {
+        if ($this->can('dashboard.view')) {
+            return route('dashboard');
+        }
+
+        if ($this->canAny(['chairman_reports.students_stats', 'chairman_reports.registration_stats', 'chairman_reports.fees_stats'])) {
+            return route('chairman.semester-stats');
+        }
+
+        if ($this->can('chairman_reports.finance_report')) {
+            return route('chairman.finance-report');
+        }
+
+        if ($this->canAny(\App\Livewire\Admin\Reports\Index::hubPermissions())) {
+            return route('reports.index');
+        }
+
+        return route('dashboard');
+    }
 }

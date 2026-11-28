@@ -21,9 +21,11 @@ use Illuminate\Support\Collection;
 class GpaCalculator
 {
     /**
+     * Cumulative GPA, optionally only counting terms up to and including the given year and semester.
+     *
      * @return array{gpa: float, total_hours: int, earned_hours: int, points: float}
      */
-    public function cumulative(Student $student): array
+    public function cumulative(Student $student, ?string $untilYear = null, ?Semester $untilSemester = null): array
     {
         $student->loadMissing([
             'transferEquivalencies' => fn ($query) => $query->with(['course', 'grade']),
@@ -55,6 +57,11 @@ class GpaCalculator
                     'sort' => $sort,
                 ]);
             }
+        }
+
+        if ($untilYear !== null) {
+            $limit = '1|'.$untilYear.'|'.$this->semesterRank($untilSemester ?? Semester::SUMMER);
+            $attempts = $attempts->filter(fn (array $attempt) => strcmp($attempt['sort'], $limit) <= 0);
         }
 
         $latestCountedAttempts = $attempts

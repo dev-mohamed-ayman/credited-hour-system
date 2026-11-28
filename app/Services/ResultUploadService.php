@@ -233,8 +233,14 @@ class ResultUploadService
         $uploadedAt = now();
 
         DB::transaction(function () use ($rows, $uploadedBy, $uploadedAt) {
+            $enrollments = RegistrationCourse::query()
+                ->with('registration:id,student_id')
+                ->whereKey(array_column($rows, 'registration_course_id'))
+                ->get()
+                ->keyBy('id');
+
             foreach ($rows as $row) {
-                RegistrationCourse::query()->whereKey($row['registration_course_id'])->update([
+                $enrollments->get($row['registration_course_id'])?->update([
                     'grade_id' => $row['grade_id'],
                     'written_score' => $row['written_score'],
                     'coursework_score' => $row['coursework_score'],

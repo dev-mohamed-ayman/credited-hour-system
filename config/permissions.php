@@ -69,6 +69,14 @@ return [
         'label' => 'شئون الطلبه',
         'actions' => ['view' => 'عرض', 'create' => 'إنشاء', 'edit' => 'تعديل', 'delete' => 'حذف'],
     ],
+    'student_activities' => [
+        'label' => 'سجل حركات الطلاب',
+        'actions' => ['view' => 'عرض'],
+    ],
+    'student_withdrawals' => [
+        'label' => 'سحب الملفات',
+        'actions' => ['view' => 'عرض', 'create' => 'إنشاء', 'confirm_refund' => 'تأكيد صرف المستحقات'],
+    ],
     'student_warnings' => [
         'label' => 'تنبيه الطلاب',
         'actions' => ['view' => 'عرض', 'create' => 'إنشاء', 'delete' => 'حذف'],
@@ -116,5 +124,35 @@ return [
     'exam_schedules' => [
         'label' => 'جدول الامتحانات',
         'actions' => ['view' => 'عرض', 'create' => 'إنشاء', 'edit' => 'تعديل', 'delete' => 'حذف', 'publish' => 'نشر'],
+    ],
+    'reports' => [
+        'label' => 'التقارير',
+        'actions' => [
+            'enlistment' => 'سجل التجنيد',
+            'enlistment_edit' => 'تعديل بيانات التجنيد',
+            'study_record' => 'السجل الدراسي',
+            'registered_courses' => 'كشوف المسجلين والمسددين بالمواد',
+            'unregistered' => 'الطلاب غير المسجلين',
+            'seat_numbers' => 'كشف أرقام الجلوس',
+            'warnings' => 'الطلاب الحاصلين على إنذارات',
+            'grade_sheets' => 'كشوف الدرجات',
+            'grade_distribution' => 'توزيع التقديرات',
+            'top_students' => 'ترتيب الطلاب بالمعدل',
+            'pending_results' => 'متابعة رفع النتائج',
+            'course_enrollment' => 'أعداد المسجلين بالمواد',
+            'daily_collections' => 'تحليل المتحصلات اليومي',
+            'venue_stats' => 'إحصائيات القاعات',
+            'export' => 'تصدير وطباعة التقارير',
+        ],
+    ],
+    'chairman_reports' => [
+        'label' => 'تقارير رئيس مجلس الإدارة (Chairman)',
+        'actions' => [
+            'students_stats' => 'إحصائيات أعداد الطلاب',
+            'registration_stats' => 'إحصائيات التسجيل والساعات',
+            'fees_stats' => 'إحصائيات المصاريف والمحافظ',
+            'finance_report' => 'تقرير المتحصلات المالية',
+            'export' => 'تصدير وطباعة التقارير',
+        ],
     ],
 ];

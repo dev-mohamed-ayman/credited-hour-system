@@ -4,10 +4,13 @@ namespace App\Models;
 
 use App\Enums\Semester;
 use App\Enums\WalletTransactionType;
+use App\Traits\LogsStudentActivity;
 use Illuminate\Database\Eloquent\Model;
 
 class WalletTransaction extends Model
 {
+    use LogsStudentActivity;
+
     protected $fillable = [
         'student_id',
         'year_id',

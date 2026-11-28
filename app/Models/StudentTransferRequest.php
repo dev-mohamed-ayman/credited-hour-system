@@ -4,11 +4,14 @@ namespace App\Models;
 
 use App\Enums\Semester;
 use App\Enums\TransferRequestStatus;
+use App\Traits\LogsStudentActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class StudentTransferRequest extends Model
 {
+    use LogsStudentActivity;
+
     protected $fillable = [
         'student_id',
         'from_department_id',

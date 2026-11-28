@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\LogsStudentActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TransferEquivalency extends Model
 {
+    use LogsStudentActivity;
+
     protected $fillable = [
         'student_id',
         'course_id',

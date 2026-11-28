@@ -157,6 +157,13 @@
                         <i class="ti tabler-shield-star ti-xs me-1"></i> التربية العسكرية
                     </button>
                 </li>
+                @can('student_activities.view')
+                    <li class="nav-item">
+                        <button class="nav-link" id="activities-tab" data-bs-toggle="tab" data-bs-target="#activities" type="button" role="tab">
+                            <i class="ti tabler-history ti-xs me-1"></i> سجل الحركات
+                        </button>
+                    </li>
+                @endcan
             </ul>
 
             <!-- Tab content -->
@@ -442,6 +449,13 @@
                         </div>
                     @endif
                 </div>
+
+                @can('student_activities.view')
+                    <!-- Activity Log Tab -->
+                    <div class="tab-pane fade" id="activities" role="tabpanel">
+                        <livewire:admin.student-activity.index :student-id="$student->id" lazy />
+                    </div>
+                @endcan
             </div>
         </div>
     </div>

@@ -124,7 +124,7 @@ class StudentSectionDistributionService
             }
 
             foreach ($assignments as $number => $studentIds) {
-                Student::whereKey($studentIds)->update(['section_number' => $number]);
+                Student::whereKey($studentIds)->get()->each->update(['section_number' => $number]);
             }
 
             return $pending->count();

@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\LogsStudentActivity;
 use Illuminate\Database\Eloquent\Model;
 
 class StudentWarning extends Model
 {
+    use LogsStudentActivity;
+
     protected $fillable = [
         'student_id',
         'type',

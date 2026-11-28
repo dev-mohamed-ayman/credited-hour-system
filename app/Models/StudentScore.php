@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\LogsStudentActivity;
 use Illuminate\Database\Eloquent\Model;
 
 class StudentScore extends Model
 {
+    use LogsStudentActivity;
+
     protected $fillable = ['student_id', 'department_requirement_id', 'score'];
 
     public function requirement()

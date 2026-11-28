@@ -6,6 +6,7 @@ use App\Enums\Semester;
 use App\Enums\Student\ApplicationCategory;
 use App\Enums\Student\StudentStatus;
 use App\Enums\Student\StudyStatus;
+use App\Traits\LogsStudentActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -13,7 +14,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class Student extends Authenticatable
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, LogsStudentActivity, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -85,6 +86,19 @@ class Student extends Authenticatable
         static::deleted(function (Student $student) {
             app(\App\Services\DiscountService::class)->revokeActiveForStudent($student, 'حذف الطالب');
         });
+    }
+
+    public function activityStudentId(): ?int
+    {
+        return $this->getKey();
+    }
+
+    /**
+     * Every recorded change to this student and to the student's records.
+     */
+    public function activityLogs(): HasMany
+    {
+        return $this->hasMany(StudentActivity::class);
     }
 
     public function year()
@@ -229,6 +243,11 @@ class Student extends Authenticatable
         return $this->hasMany(StudentDiscount::class);
     }
 
+    public function enlistment(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(StudentEnlistment::class);
+    }
+
     public function wallet(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
         return $this->hasOne(StudentWallet::class);
@@ -245,6 +264,6 @@ class Student extends Authenticatable
      */
     public function isPortalReadOnly(): bool
     {
-        return in_array($this->status, [StudentStatus::DISMISSED, StudentStatus::GRADUATED], true);
+        return in_array($this->status, [StudentStatus::DISMISSED, StudentStatus::GRADUATED, StudentStatus::WITHDRAWN], true);
     }
 }

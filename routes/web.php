@@ -136,12 +136,40 @@ Route::middleware(['auth'])->group(function () {
     // Student Search Route
     Route::get('student-search', \App\Livewire\Admin\StudentSearch::class)->name('student-search.index')->middleware('permission:students.view');
 
+    // Student Withdrawal Routes
+    Route::get('student-withdrawals', \App\Livewire\Admin\StudentWithdrawal\Index::class)->name('student-withdrawals.index')->middleware('permission:student_withdrawals.view');
+
+    // Student Activity Log Route
+    Route::get('student-activities', \App\Livewire\Admin\StudentActivity\Index::class)->name('student-activities.index')->middleware('permission:student_activities.view');
+
     // Academic Advisor Routes
     Route::resource('academic-advisors', AcademicAdvisorController::class)->except(['show'])->middleware('permission:academic_advisors.view');
 
     // Military Education Courses Routes
     Route::get('military-education-courses', \App\Livewire\Admin\MilitaryEducationCourses\Index::class)->name('military-education-courses.index')->middleware('permission:military_education.view');
     Route::get('military-education-courses/{militaryEducationCourse}', \App\Livewire\Admin\MilitaryEducationCourses\Show::class)->name('military-education-courses.show')->middleware('permission:military_education.view');
+
+    // Reports Routes
+    Route::prefix('reports')->name('reports.')->group(function () {
+        Route::get('/', \App\Livewire\Admin\Reports\Index::class)->name('index')->middleware('permission:'.implode('|', \App\Livewire\Admin\Reports\Index::hubPermissions()));
+        Route::get('enlistment', \App\Livewire\Admin\Reports\EnlistmentReport::class)->name('enlistment')->middleware('permission:reports.enlistment');
+        Route::get('study-record', \App\Livewire\Admin\Reports\StudyRecordReport::class)->name('study-record')->middleware('permission:reports.study_record');
+        Route::get('registered-courses', \App\Livewire\Admin\Reports\RegisteredCoursesReport::class)->name('registered-courses')->middleware('permission:reports.registered_courses');
+        Route::get('unregistered', \App\Livewire\Admin\Reports\UnregisteredStudentsReport::class)->name('unregistered')->middleware('permission:reports.unregistered');
+        Route::get('seat-numbers', \App\Livewire\Admin\Reports\SeatNumbersReport::class)->name('seat-numbers')->middleware('permission:reports.seat_numbers');
+        Route::get('warnings', \App\Livewire\Admin\Reports\WarningsReport::class)->name('warnings')->middleware('permission:reports.warnings');
+        Route::get('grade-sheets', \App\Livewire\Admin\Reports\GradeSheets::class)->name('grade-sheets')->middleware('permission:reports.grade_sheets');
+        Route::get('grade-distribution', \App\Livewire\Admin\Reports\GradeDistributionReport::class)->name('grade-distribution')->middleware('permission:reports.grade_distribution');
+        Route::get('top-students', \App\Livewire\Admin\Reports\TopStudentsReport::class)->name('top-students')->middleware('permission:reports.top_students');
+        Route::get('pending-results', \App\Livewire\Admin\Reports\PendingResultsReport::class)->name('pending-results')->middleware('permission:reports.pending_results');
+        Route::get('course-enrollment', \App\Livewire\Admin\Reports\CourseEnrollmentReport::class)->name('course-enrollment')->middleware('permission:reports.course_enrollment');
+        Route::get('daily-collections', \App\Livewire\Admin\Reports\DailyCollectionsReport::class)->name('daily-collections')->middleware('permission:reports.daily_collections');
+        Route::get('venue-stats', \App\Livewire\Admin\Reports\VenueStatsReport::class)->name('venue-stats')->middleware('permission:reports.venue_stats');
+    });
+
+    // Chairman Reports Routes
+    Route::get('chairman/semester-stats', \App\Livewire\Admin\Chairman\SemesterStats::class)->name('chairman.semester-stats')->middleware('permission:chairman_reports.students_stats|chairman_reports.registration_stats|chairman_reports.fees_stats');
+    Route::get('chairman/finance-report', \App\Livewire\Admin\Chairman\FinanceReport::class)->name('chairman.finance-report')->middleware('permission:chairman_reports.finance_report');
 
     // User Management Routes
     Route::get('users', \App\Livewire\Admin\User\Index::class)->name('users.index')->middleware('permission:users.view');

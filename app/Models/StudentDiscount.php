@@ -6,6 +6,7 @@ use App\Enums\DiscountMode;
 use App\Enums\DiscountScope;
 use App\Enums\DiscountStatus;
 use App\Enums\Semester;
+use App\Traits\LogsStudentActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class StudentDiscount extends Model
 {
-    use HasFactory;
+    use HasFactory, LogsStudentActivity;
 
     protected $fillable = [
         'student_id',

@@ -28,7 +28,7 @@ class Show extends Component
 
         if ($statusEnum === MilitaryEducationEnrollmentStatus::PASSED) {
             // Also update student's military_education_passed flag
-            $enrollment->student()->update(['military_education_passed' => true]);
+            $enrollment->student->update(['military_education_passed' => true]);
         }
 
         $this->dispatch('toast', ['message' => 'تم تحديث حالة الطالب بنجاح', 'type' => 'success']);

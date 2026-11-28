@@ -43,7 +43,13 @@ class Login extends Component
 
         session()->regenerate();
 
-        $this->redirect(session()->pull('url.intended', route('dashboard')), navigate: false);
+        $intended = session()->pull('url.intended');
+
+        if (! $intended || $intended === route('dashboard')) {
+            $intended = Auth::user()->homeUrl();
+        }
+
+        $this->redirect($intended, navigate: false);
     }
 
     public function render()

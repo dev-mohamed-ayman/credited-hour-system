@@ -77,7 +77,7 @@ class ExamScheduleService
     {
         DB::transaction(function () use ($committee) {
             $committee->sessions()->delete();
-            $committee->members()->delete();
+            $committee->members()->get()->each->delete();
             $committee->delete();
         });
     }
@@ -175,7 +175,7 @@ class ExamScheduleService
     public function removeStudent(ExamCommittee $committee, int $studentId): void
     {
         DB::transaction(function () use ($committee, $studentId) {
-            $committee->members()->where('student_id', $studentId)->delete();
+            $committee->members()->where('student_id', $studentId)->get()->each->delete();
 
             $this->markDraft($committee);
         });

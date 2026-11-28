@@ -39,13 +39,44 @@
         </li>
         @endcan
 
+        @canany(['chairman_reports.students_stats', 'chairman_reports.registration_stats', 'chairman_reports.fees_stats', 'chairman_reports.finance_report'])
+        <li class="menu-header small text-uppercase">
+            <span class="menu-header-text">تقارير الإدارة العليا</span>
+        </li>
+        @canany(['chairman_reports.students_stats', 'chairman_reports.registration_stats', 'chairman_reports.fees_stats'])
+        <li class="menu-item {{isActiveRoute('chairman.semester-stats')}}">
+            <a href="{{route('chairman.semester-stats')}}" class="menu-link">
+                <i class="menu-icon icon-base ti tabler-chart-bar"></i>
+                <div data-i18n="إحصائيات الترم">إحصائيات الترم</div>
+            </a>
+        </li>
+        @endcanany
+        @can('chairman_reports.finance_report')
+        <li class="menu-item {{isActiveRoute('chairman.finance-report')}}">
+            <a href="{{route('chairman.finance-report')}}" class="menu-link">
+                <i class="menu-icon icon-base ti tabler-report-money"></i>
+                <div data-i18n="تقرير المتحصلات المالية">تقرير المتحصلات المالية</div>
+            </a>
+        </li>
+        @endcan
+        @endcanany
+
+        @canany(\App\Livewire\Admin\Reports\Index::hubPermissions())
+        <li class="menu-item {{isActiveRoute('reports.*')}}">
+            <a href="{{route('reports.index')}}" class="menu-link">
+                <i class="menu-icon icon-base ti tabler-report-analytics"></i>
+                <div data-i18n="التقارير">التقارير</div>
+            </a>
+        </li>
+        @endcanany
+
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">الطلاب والأكاديميا</span>
         </li>
 
-        @canany(['students.view', 'students.create', 'student_warnings.view', 'student_transfers.view', 'finance.view'])
+        @canany(['students.view', 'students.create', 'student_warnings.view', 'student_transfers.view', 'finance.view', 'student_activities.view', 'student_withdrawals.view'])
     <li
-        class="menu-item {{isActiveRoute(['students.*', 'print.student.cards.*', 'print.seat.numbers.*', 'print.certificates.*', 'student-warnings.*', 'student-search.*', 'student-transfers.*', 'admin.finance.fee-issuance', 'admin.finance.student-financial-status', 'admin.student-affairs.student-status', 'admin.student-affairs.seat-numbers'], true)}}"
+        class="menu-item {{isActiveRoute(['students.*', 'print.student.cards.*', 'print.seat.numbers.*', 'print.certificates.*', 'student-warnings.*', 'student-search.*', 'student-activities.*', 'student-withdrawals.*', 'student-transfers.*', 'admin.finance.fee-issuance', 'admin.finance.student-financial-status', 'admin.student-affairs.student-status', 'admin.student-affairs.seat-numbers'], true)}}"
     >
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon icon-base ti tabler-users"></i>
@@ -78,6 +109,20 @@
                 <li class="menu-item {{isActiveRoute('admin.student-affairs.seat-numbers')}}">
                     <a href="{{route('admin.student-affairs.seat-numbers')}}" class="menu-link">
                         <div data-i18n="أرقام الجلوس">أرقام الجلوس</div>
+                    </a>
+                </li>
+                @endcan
+                @can('student_withdrawals.view')
+                <li class="menu-item {{isActiveRoute('student-withdrawals.index')}}">
+                    <a href="{{route('student-withdrawals.index')}}" class="menu-link">
+                        <div data-i18n="سحب الملفات">سحب الملفات</div>
+                    </a>
+                </li>
+                @endcan
+                @can('student_activities.view')
+                <li class="menu-item {{isActiveRoute('student-activities.index')}}">
+                    <a href="{{route('student-activities.index')}}" class="menu-link">
+                        <div data-i18n="سجل حركات الطلاب">سجل حركات الطلاب</div>
                     </a>
                 </li>
                 @endcan

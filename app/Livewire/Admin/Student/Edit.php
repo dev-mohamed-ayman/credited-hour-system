@@ -413,13 +413,16 @@ class Edit extends Component
         $this->student->update($validated);
 
         // Update requirements
-        StudentScore::where('student_id', $this->student->id)->delete();
+        StudentScore::where('student_id', $this->student->id)
+            ->whereNotIn('department_requirement_id', array_keys($this->requirements))
+            ->get()
+            ->each->delete();
+
         foreach ($this->requirements as $reqId => $score) {
-            StudentScore::create([
-                'student_id' => $this->student->id,
-                'department_requirement_id' => $reqId,
-                'score' => $score,
-            ]);
+            StudentScore::updateOrCreate(
+                ['student_id' => $this->student->id, 'department_requirement_id' => $reqId],
+                ['score' => $score],
+            );
         }
 
         session()->flash('success', 'تم تحديث بيانات الطالب بنجاح');

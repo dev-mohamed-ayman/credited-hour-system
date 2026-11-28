@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Enums\ExamResultStatus;
+use App\Traits\LogsStudentActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RegistrationCourse extends Model
 {
+    use LogsStudentActivity;
+
     protected $fillable = [
         'registration_id',
         'course_id',
@@ -30,6 +33,11 @@ class RegistrationCourse extends Model
             'exam_status' => ExamResultStatus::class,
             'result_uploaded_at' => 'datetime',
         ];
+    }
+
+    public function activityStudentId(): ?int
+    {
+        return $this->registration?->student_id;
     }
 
     public function registration(): BelongsTo

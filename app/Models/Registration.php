@@ -4,12 +4,15 @@ namespace App\Models;
 
 use App\Enums\RegistrationStatus;
 use App\Enums\Semester;
+use App\Traits\LogsStudentActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Registration extends Model
 {
+    use LogsStudentActivity;
+
     protected $fillable = [
         'student_id',
         'year_id',

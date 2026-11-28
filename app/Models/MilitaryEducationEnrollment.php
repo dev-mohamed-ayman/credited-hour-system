@@ -4,11 +4,14 @@ namespace App\Models;
 
 use App\Enums\MilitaryEducationEnrollmentStatus;
 use App\Enums\Semester;
+use App\Traits\LogsStudentActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MilitaryEducationEnrollment extends Model
 {
+    use LogsStudentActivity;
+
     protected $fillable = [
         'student_id',
         'course_id',

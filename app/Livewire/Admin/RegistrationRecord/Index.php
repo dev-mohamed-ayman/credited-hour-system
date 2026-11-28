@@ -86,7 +86,7 @@ class Index extends Component
                 }
             }
 
-            $registration->courses()->delete();
+            $registration->courses->each->delete();
             $registration->delete();
 
             DB::commit();
