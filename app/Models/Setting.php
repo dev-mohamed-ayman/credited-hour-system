@@ -8,6 +8,19 @@ class Setting extends Model
 {
     protected $guarded = [];
 
+    /**
+     * The grade sheet signatures (chs: control/signature), stored as signature_{role}_name / _image.
+     *
+     * @var array<string, string>
+     */
+    public const SIGNATURE_ROLES = [
+        'written' => 'كتبه',
+        'dictated' => 'أملاه',
+        'reviewed' => 'راجعه',
+        'head' => 'رئيس الكنترول',
+        'dean' => 'عميد المعهد',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -39,7 +52,45 @@ class Setting extends Model
             'allow_cross_level_registration' => 'boolean',
             'graduation_required_hours' => 'integer',
             'warning_gpa_threshold' => 'decimal:2',
+            'warned_max_hours' => 'integer',
+            'warning_exempt_earned_hours' => 'integer',
+            'dismissal_warnings' => 'integer',
+            'max_years_in_level' => 'integer',
         ];
+    }
+
+    /**
+     * Students who earned at least this many hours are never warned (chs: 105).
+     */
+    public static function warningExemptEarnedHours(): int
+    {
+        return (int) (static::query()->value('warning_exempt_earned_hours') ?? 105);
+    }
+
+    /**
+     * Active academic warnings that dismiss a student (chs: 3).
+     */
+    public static function dismissalWarnings(): int
+    {
+        return max(1, (int) (static::query()->value('dismissal_warnings') ?? 3));
+    }
+
+    /**
+     * Years a من الخارج student may spend in one level before dismissal (chs: 5).
+     */
+    public static function maxYearsInLevel(): int
+    {
+        return max(1, (int) (static::query()->value('max_years_in_level') ?? 5));
+    }
+
+    /**
+     * The most hours a student with an active academic warning may register; null when not capped.
+     */
+    public static function warnedMaxHours(): ?int
+    {
+        $hours = static::query()->value('warned_max_hours');
+
+        return $hours === null ? null : (int) $hours;
     }
 
     public static function allowCrossLevelRegistration(): bool

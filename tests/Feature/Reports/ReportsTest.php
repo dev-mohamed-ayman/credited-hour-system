@@ -361,7 +361,7 @@ it('limits the cumulative gpa to terms up to the given one', function () {
 
     $calculator = app(GpaCalculator::class);
 
-    expect($calculator->cumulative($this->ali->fresh(), '2025-2026')['total_hours'])->toBe(5)
+    expect($calculator->cumulative($this->ali->fresh(), $this->world['year'], Semester::SUMMER)['total_hours'])->toBe(5)
         ->and($calculator->cumulative($this->ali->fresh())['total_hours'])->toBe(8);
 });
 

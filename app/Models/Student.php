@@ -168,6 +168,31 @@ class Student extends Authenticatable
         return $this->hasMany(StudentWarning::class);
     }
 
+    /**
+     * Current students: مقيد، عذر، وقف قيد, or no status recorded — not withdrawn, dismissed or graduated.
+     */
+    public function scopeActive(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        return $query->where(fn (\Illuminate\Database\Eloquent\Builder $status) => $status
+            ->whereNull('status')
+            ->orWhereIn('status', [StudentStatus::REGISTERED->value, StudentStatus::EXCUSED->value, StudentStatus::SUSPENDED->value]));
+    }
+
+    public function termNotes(): HasMany
+    {
+        return $this->hasMany(StudentTermNote::class);
+    }
+
+    public function excuses(): HasMany
+    {
+        return $this->hasMany(StudentExcuse::class);
+    }
+
+    public function termRecords(): HasMany
+    {
+        return $this->hasMany(StudentTermRecord::class);
+    }
+
     public function militaryEducationEnrollments(): HasMany
     {
         return $this->hasMany(MilitaryEducationEnrollment::class);
@@ -221,6 +246,20 @@ class Student extends Authenticatable
     public function examCommitteeMemberships(): HasMany
     {
         return $this->hasMany(ExamCommitteeStudent::class);
+    }
+
+    /**
+     * The student's exam committee seat in the current term — what seat cards print
+     * and what result uploads are checked against.
+     */
+    public function currentExamSeat(bool $publishedOnly = false): ?ExamCommitteeStudent
+    {
+        $year = Year::current();
+
+        return $this->examCommitteeMemberships()
+            ->forTerm($year, $year?->getCurrentSemester(), $publishedOnly)
+            ->with('committee')
+            ->first();
     }
 
     public function feeTickets(): HasMany

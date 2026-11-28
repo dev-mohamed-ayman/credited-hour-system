@@ -39,7 +39,20 @@ return [
     ],
     'results' => [
         'label' => 'النتائج',
-        'actions' => ['upload' => 'رفع النتيجة'],
+        'actions' => [
+            'upload' => 'رفع النتيجة',
+            'edit' => 'تعديل نتيجة طالب',
+            'history' => 'سجل تعديلات النتائج',
+            'publish' => 'إعلان النتيجة',
+            'notes' => 'ملاحظات الطلاب',
+            'sheets' => 'طباعة كشوف الدرجات',
+            'signatures' => 'إعدادات التوقيعات',
+            'reports' => 'تقارير النتائج',
+        ],
+    ],
+    'term_closures' => [
+        'label' => 'إجراءات نهاية الترم',
+        'actions' => ['view' => 'عرض ومحاكاة', 'execute' => 'تنفيذ', 'revert' => 'تراجع', 'settings' => 'إعدادات الترقية والإنذارات'],
     ],
     'certificate_types' => [
         'label' => 'الشهادات',
@@ -76,6 +89,10 @@ return [
     'student_withdrawals' => [
         'label' => 'سحب الملفات',
         'actions' => ['view' => 'عرض', 'create' => 'إنشاء', 'confirm_refund' => 'تأكيد صرف المستحقات'],
+    ],
+    'student_excuses' => [
+        'label' => 'أعذار الطلاب ووقف القيد',
+        'actions' => ['view' => 'عرض', 'create' => 'إنشاء', 'delete' => 'حذف'],
     ],
     'student_warnings' => [
         'label' => 'تنبيه الطلاب',

@@ -126,11 +126,11 @@ class GradeSheets extends Component
                 'label' => $semester->label(),
                 'courses' => $registration->courses->sortBy(fn ($registrationCourse) => $registrationCourse->course?->code)->values(),
                 'gpa' => $termGpa,
-                'cumulative' => $calculator->cumulative($student, $year->year, $semester),
+                'cumulative' => $calculator->cumulative($student, $year, $semester),
             ];
         }
 
-        $cumulative = $calculator->cumulative($student, $year->year);
+        $cumulative = $calculator->cumulative($student, $year, Semester::SUMMER);
 
         return [
             'student' => $student,
