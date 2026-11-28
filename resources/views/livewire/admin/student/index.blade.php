@@ -38,6 +38,11 @@
                     <input type="text" wire:model.live.debounce.300ms="search" class="form-control"
                            placeholder="بحث باسم الطالب، كود المستخدم، الرقم القومي...">
                 </div>
+                @can('students.edit')
+                    <a href="{{ route('students.bulk-update') }}" class="btn btn-label-success text-nowrap">
+                        <i class="ti tabler-file-spreadsheet me-1"></i> تعديل بشيت Excel
+                    </a>
+                @endcan
                 <a href="{{ route('students.create') }}" class="btn btn-primary text-nowrap">
                     <i class="ti tabler-plus me-1"></i> إضافة طالب
                 </a>

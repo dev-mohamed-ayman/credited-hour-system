@@ -123,6 +123,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('students/print-certificates', [StudentController::class, 'printCertificates'])->name('print.certificates.print')->middleware('permission:students.view');
     Route::get('students/print-report/{student}', [StudentController::class, 'printReport'])->name('students.print-report')->middleware('permission:students.view');
     Route::get('students/search', [\App\Http\Controllers\Admin\StudentController::class, 'searchIndex'])->name('students.search.index')->middleware('permission:students.view');
+    Route::get('students/bulk-update', \App\Livewire\Admin\Student\BulkUpdate::class)->name('students.bulk-update')->middleware('permission:students.edit');
     Route::resource('students', StudentController::class)->middleware('permission:students.view');
 
     // Student Warning Routes
