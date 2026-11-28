@@ -88,6 +88,7 @@
     @if($student)
         <!-- Student Info & Summary -->
         <div class="row g-4 mb-4">
+            @if(in_array('info', $statusSections, true))
             <div class="col-xl-4 col-lg-5">
                 <div class="card border-0 shadow-sm">
                     <div class="card-header border-bottom">
@@ -120,6 +121,8 @@
                     </div>
                 </div>
             </div>
+            @endif
+            @if(in_array('summary', $statusSections, true))
             <div class="col-xl-8 col-lg-7">
                 <div class="card border-0 shadow-sm">
                     <div class="card-header border-bottom">
@@ -161,10 +164,12 @@
                     </div>
                 </div>
             </div>
+            @endif
         </div>
 
         <!-- Fee Tickets -->
-        @if($student->feeTickets && $student->feeTickets->count())
+        @if(! in_array('tickets', $statusSections, true))
+        @elseif($student->feeTickets && $student->feeTickets->count())
             @php
                 $yearGroups = $student->feeTickets->groupBy('year_id');
             @endphp
@@ -220,12 +225,24 @@
                                     <table class="table table-hover align-middle mb-0">
                                         <thead class="table-light">
                                             <tr>
+                                                @if(in_array('details', $ticketColumns, true))
                                                 <th class="py-3">التفاصيل</th>
+                                                @endif
+                                                @if(in_array('date', $ticketColumns, true))
                                                 <th class="text-center py-3">التاريخ</th>
+                                                @endif
+                                                @if(in_array('total', $ticketColumns, true))
                                                 <th class="text-center py-3">الإجمالي</th>
+                                                @endif
+                                                @if(in_array('paid', $ticketColumns, true))
                                                 <th class="text-center py-3">المدفوع</th>
+                                                @endif
+                                                @if(in_array('remaining', $ticketColumns, true))
                                                 <th class="text-center py-3">المتبقي</th>
+                                                @endif
+                                                @if(in_array('status', $ticketColumns, true))
                                                 <th class="text-center py-3">الحالة</th>
+                                                @endif
                                             </tr>
                                         </thead>
                                         <tbody class="table-border-bottom-0">
@@ -234,21 +251,32 @@
                                                     $ticketRemaining = $ticket->amount - $ticket->paid;
                                                 @endphp
                                                 <tr>
+                                                    @if(in_array('details', $ticketColumns, true))
                                                     <td class="fw-medium text-heading">
                                                         {{ $ticket->notes ?? 'رسوم دراسية' }}
                                                     </td>
+                                                    @endif
+                                                    @if(in_array('date', $ticketColumns, true))
                                                     <td class="text-center">
                                                         {{ $ticket->created_at?->format('Y-m-d') ?? '-' }}
                                                     </td>
+                                                    @endif
+                                                    @if(in_array('total', $ticketColumns, true))
                                                     <td class="text-center fw-medium">
                                                         {{ number_format($ticket->amount, 2) }} ج
                                                     </td>
+                                                    @endif
+                                                    @if(in_array('paid', $ticketColumns, true))
                                                     <td class="text-center fw-medium text-success">
                                                         {{ number_format($ticket->paid, 2) }} ج
                                                     </td>
+                                                    @endif
+                                                    @if(in_array('remaining', $ticketColumns, true))
                                                     <td class="text-center fw-medium {{ $ticketRemaining > 0 ? 'text-warning' : 'text-success' }}">
                                                         {{ number_format($ticketRemaining, 2) }} ج
                                                     </td>
+                                                    @endif
+                                                    @if(in_array('status', $ticketColumns, true))
                                                     <td class="text-center">
                                                         @if($ticketRemaining <= 0)
                                                             <span class="badge bg-label-success">مسدد بالكامل</span>
@@ -258,6 +286,7 @@
                                                             <span class="badge bg-label-danger">غير مسدد</span>
                                                         @endif
                                                     </td>
+                                                    @endif
                                                 </tr>
                                             @endforeach
                                         </tbody>

@@ -39,12 +39,12 @@ class BulkUpdate extends Component
 
     public function mount(): void
     {
-        abort_unless(auth()->user()->can('students.edit'), 403);
+        abort_unless(auth()->user()->can('students.bulk_update'), 403);
     }
 
     public function downloadTemplate(StudentBulkUpdateService $service): ?BinaryFileResponse
     {
-        abort_unless(auth()->user()->can('students.edit'), 403);
+        abort_unless(auth()->user()->can('students.bulk_update'), 403);
 
         $this->validate(
             ['columns' => ['required', 'array', 'min:1'], 'columns.*' => ['in:'.implode(',', array_keys(StudentBulkUpdateService::COLUMNS))]],
@@ -59,7 +59,7 @@ class BulkUpdate extends Component
 
     public function upload(StudentBulkUpdateService $service): void
     {
-        abort_unless(auth()->user()->can('students.edit'), 403);
+        abort_unless(auth()->user()->can('students.bulk_update'), 403);
 
         $this->validate(
             ['sheet' => ['required', 'file', 'extensions:xlsx,csv', 'max:10240']],

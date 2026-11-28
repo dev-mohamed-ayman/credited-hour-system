@@ -275,8 +275,7 @@ it('leaves revoked discounts revoked while restoring their ledger on deletion', 
 });
 
 it('FeeIssuance deleteTicket reverts applied discounts before destroying the row', function () {
-    Permission::firstOrCreate(['name' => 'finance.delete', 'guard_name' => 'web']);
-    $this->world['admin']->givePermissionTo('finance.delete');
+    grantWithDerivedPermissions($this->world['admin'], ['finance.view', 'finance.delete']);
 
     $discount = lifecycleGrant($this->service, $this->world, ['value' => '500.00']);
     $ticket = issueTicket($this->world['student'], $this->world['year'], 1200.00);

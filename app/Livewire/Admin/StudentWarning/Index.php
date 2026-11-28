@@ -6,6 +6,7 @@ use App\Enums\Student\StudentStatus;
 use App\Enums\Student\StudentWarningType;
 use App\Models\Student;
 use App\Models\StudentWarning;
+use App\Support\PermissionCatalog;
 use Livewire\Component;
 
 class Index extends Component
@@ -75,6 +76,10 @@ class Index extends Component
 
     public function render()
     {
-        return view('livewire.admin.student-warning.index')->extends('admin.layouts.app')->section('content');
+        abort_unless(auth()->user()->can('student_warnings.view'), 403);
+
+        return view('livewire.admin.student-warning.index', [
+            'warningColumns' => PermissionCatalog::visibleColumns('student_warnings'),
+        ])->extends('admin.layouts.app')->section('content');
     }
 }

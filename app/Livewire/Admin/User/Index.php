@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\User;
 
 use App\Models\User;
+use App\Support\PermissionCatalog;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -74,7 +75,7 @@ class Index extends Component
 
     public function toggleBoolean(int $id, string $column): void
     {
-        abort_unless(auth()->user()->can('users.edit'), 403);
+        abort_unless(auth()->user()->can('users.edit') && auth()->user()->is_super_admin, 403);
 
         $allowedColumns = ['is_super_admin'];
 
@@ -100,6 +101,8 @@ class Index extends Component
         abort_unless(auth()->user()->can('users.view'), 403);
 
         $users = User::query()
+            ->with('roles:id,name')
+            ->withCount('permissions')
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
                     $q->where('name', 'like', '%'.$this->search.'%')
@@ -116,11 +119,16 @@ class Index extends Component
 
         return view('livewire.admin.user.index', [
             'users' => $users,
+            'visibleColumns' => PermissionCatalog::visibleColumns('users'),
         ])->extends('admin.layouts.app')->section('content');
     }
 
     public function sortBy(string $field): void
     {
+        if (! in_array($field, ['name', 'email', 'created_at'], true)) {
+            return;
+        }
+
         if ($this->sortField === $field) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
         } else {

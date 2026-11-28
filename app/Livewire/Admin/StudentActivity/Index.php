@@ -7,6 +7,7 @@ use App\Models\AcademicAdvisor;
 use App\Models\Student;
 use App\Models\StudentActivity;
 use App\Models\User;
+use App\Support\PermissionCatalog;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Locked;
@@ -100,6 +101,7 @@ class Index extends Component
         $activities = $this->activitiesQuery()->paginate(25);
 
         $view = view('livewire.admin.student-activity.index', [
+            'activityColumns' => PermissionCatalog::visibleColumns('student_activities'),
             'activities' => $activities,
             'references' => StudentActivity::referenceNames($activities->items()),
             'events' => StudentActivityEvent::cases(),

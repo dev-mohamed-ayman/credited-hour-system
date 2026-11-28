@@ -7,6 +7,7 @@ use App\Exceptions\StudentWithdrawalException;
 use App\Models\Student;
 use App\Models\StudentWithdrawal;
 use App\Services\StudentWithdrawalService;
+use App\Support\PermissionCatalog;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Url;
@@ -172,6 +173,7 @@ class Index extends Component
             ->paginate(15);
 
         return view('livewire.admin.student-withdrawal.index', [
+            'withdrawalColumns' => PermissionCatalog::visibleColumns('student_withdrawals'),
             'withdrawals' => $withdrawals,
             'statuses' => WithdrawalRefundStatus::cases(),
             'pendingCount' => StudentWithdrawal::query()->where('refund_status', WithdrawalRefundStatus::PENDING->value)->count(),

@@ -8,12 +8,21 @@ use App\Models\StudentFeeTicket;
 use App\Models\Year;
 use App\Services\DiscountService;
 use App\Services\FeeTicketService;
+use App\Support\PermissionCatalog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Component;
 
 class FeeIssuance extends Component
 {
+    /** @var array<string, string> fee key prefix => page section that shows it */
+    public const FEE_TYPE_SECTIONS = [
+        'additional' => 'administrative_fees',
+        'registration' => 'registration_fees',
+        'military_education' => 'military_fees',
+        'other' => 'other_fees',
+    ];
+
     public $studentCode;
 
     public $student;
@@ -70,7 +79,7 @@ class FeeIssuance extends Component
         }
 
         if ($template) {
-            abort_unless(auth()->user()->can('finance.create'), 403);
+            abort_unless(auth()->user()->can('fee_issuance.add_other_fee'), 403);
 
             $feeId = (string) Str::uuid();
 
@@ -126,7 +135,7 @@ class FeeIssuance extends Component
 
     public function deleteTicket($ticketId)
     {
-        abort_unless(auth()->user()->can('finance.delete'), 403);
+        abort_unless(auth()->user()->can('fee_issuance.delete_ticket'), 403);
 
         $ticket = StudentFeeTicket::find($ticketId);
         if ($ticket && $ticket->status === 'pending') {
@@ -140,6 +149,8 @@ class FeeIssuance extends Component
 
     public function printTicket($ticketNumber)
     {
+        abort_unless(auth()->user()->can('fee_issuance.print_ticket'), 403);
+
         return redirect()->route('admin.finance.print-tickets', [
             'tickets' => $ticketNumber,
         ]);
@@ -162,7 +173,7 @@ class FeeIssuance extends Component
 
     public function removeOtherFee(string $feeId): void
     {
-        abort_unless(auth()->user()->can('finance.create'), 403);
+        abort_unless(auth()->user()->can('fee_issuance.remove_other_fee'), 403);
 
         $this->otherFees = array_values(array_filter(
             $this->otherFees,
@@ -177,7 +188,12 @@ class FeeIssuance extends Component
 
     public function generateTickets()
     {
-        abort_unless(auth()->user()->can('finance.create'), 403);
+        abort_unless(auth()->user()->can('fee_issuance.issue'), 403);
+
+        $this->selectedFees = array_values(array_filter(
+            $this->selectedFees,
+            fn (string $feeKey) => $this->canSeeFeeType(explode('-', $feeKey, 2)[0]),
+        ));
 
         if (empty($this->selectedFees)) {
             $this->dispatch('alert', ['type' => 'error', 'message' => 'برجاء اختيار مصروف واحد على الأقل']);
@@ -241,11 +257,26 @@ class FeeIssuance extends Component
         ]);
     }
 
+    /**
+     * A fee can only be issued from a section the viewer is allowed to see.
+     */
+    protected function canSeeFeeType(string $feeType): bool
+    {
+        $section = self::FEE_TYPE_SECTIONS[$feeType] ?? null;
+
+        return $section !== null && auth()->user()->can("fee_issuance.section.{$section}");
+    }
+
     public function render()
     {
+        abort_unless(auth()->user()->can('fee_issuance.view'), 403);
+
         $this->buildDiscountSummaries();
 
-        return view('livewire.admin.finance.fee-issuance')
+        return view('livewire.admin.finance.fee-issuance', [
+            'issuanceSections' => PermissionCatalog::visibleSections('fee_issuance'),
+            'ticketColumns' => PermissionCatalog::visibleColumns('fee_issuance'),
+        ])
             ->extends('admin.layouts.app')
             ->section('content');
     }

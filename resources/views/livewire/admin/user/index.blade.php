@@ -31,7 +31,7 @@
             </div>
             <div class="d-flex align-items-center gap-2 flex-grow-1 justify-content-md-end">
                 <select wire:model.live="role_id" class="form-select form-select-sm w-auto">
-                    <option value="">كل الصلاحيات</option>
+                    <option value="">كل الأدوار</option>
                     @foreach($this->roles as $role)
                         <option value="{{ $role->id }}">{{ $role->name }}</option>
                     @endforeach
@@ -52,86 +52,108 @@
             <table class="table table-hover">
                 <thead>
                     <tr>
-                    <th wire:click="sortBy('name')" style="cursor: pointer;">
-                        الاسم
-                        @if($sortField === 'name')
-                            <span>{{ $sortDirection === 'asc' ? '↑' : '↓' }}</span>
-                        @endif
-                    </th>
-                    <th wire:click="sortBy('email')" style="cursor: pointer;">
-                        البريد الإلكتروني
-                        @if($sortField === 'email')
-                            <span>{{ $sortDirection === 'asc' ? '↑' : '↓' }}</span>
-                        @endif
-                    </th>
-                    <th>النوع</th>
-                    <th>عدد الصلاحيات</th>
-                    <th wire:click="sortBy('created_at')" style="cursor: pointer;">
-                        تاريخ الإنشاء
-                        @if($sortField === 'created_at')
-                            <span>{{ $sortDirection === 'asc' ? '↑' : '↓' }}</span>
-                        @endif
-                    </th>
-                    <th>الإجراءات</th>
-                </tr>
+                        @foreach (config('permissions.users.columns') as $column => $label)
+                            @continue(! in_array($column, $visibleColumns, true))
+                            @if (in_array($column, ['name', 'email', 'created_at'], true))
+                                <th wire:click="sortBy('{{ $column }}')" style="cursor: pointer;">
+                                    {{ $label }}
+                                    @if ($sortField === $column)
+                                        <span>{{ $sortDirection === 'asc' ? '↑' : '↓' }}</span>
+                                    @endif
+                                </th>
+                            @else
+                                <th>{{ $label }}</th>
+                            @endif
+                        @endforeach
+                        @canany(['users.edit', 'users.delete'])
+                            <th>الإجراءات</th>
+                        @endcanany
+                    </tr>
                 </thead>
                 <tbody class="table-border-bottom-0">
                     @forelse ($users as $user)
-                        <tr>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <div class="avatar avatar-sm me-2">
-                                        <span class="avatar-initial rounded-circle bg-label-primary">
-                                            {{ mb_substr($user->name, 0, 2) }}
-                                        </span>
+                        <tr wire:key="user-{{ $user->id }}">
+                            @if (in_array('name', $visibleColumns, true))
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar avatar-sm me-2">
+                                            <span class="avatar-initial rounded-circle bg-label-primary">
+                                                {{ mb_substr($user->name, 0, 2) }}
+                                            </span>
+                                        </div>
+                                        <span class="fw-medium">{{ $user->name }}</span>
                                     </div>
-                                    <span class="fw-medium">{{ $user->name }}</span>
-                                </div>
-                            </td>
-                            <td>{{ $user->email }}</td>
-                            <td>
-                                <div class="form-check form-switch d-inline-block">
-                                    <input class="form-check-input cursor-pointer" type="checkbox"
-                                           wire:click="toggleBoolean({{ $user->id }}, 'is_super_admin')"
-                                           wire:loading.attr="disabled"
-                                           wire:target="toggleBoolean({{ $user->id }}, 'is_super_admin')"
-                                           {{ $user->is_super_admin ? 'checked' : '' }}>
-                                    <label class="form-check-label small text-muted">
-                                        {{ $user->is_super_admin ? 'مدير النظام (Super Admin)' : 'مستخدم مخصص' }}
-                                    </label>
-                                </div>
-                            </td>
-                            <td>
-                                @if ($user->is_super_admin)
-                                    <span class="text-muted">جميع الصلاحيات</span>
-                                @else
-                                    <span class="badge bg-label-secondary">{{ $user->permissions->count() }} صلاحية</span>
-                                @endif
-                            </td>
-                            <td>{{ $user->created_at->format('Y-m-d') }}</td>
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    @can('users.edit')
-                                        <a href="{{ route('users.edit', $user->id) }}" class="btn btn-sm btn-icon btn-label-primary" title="تعديل">
-                                            <i class="ti tabler-edit"></i>
-                                        </a>
-                                    @endcan
-                                    
-                                    @can('users.delete')
-                                        @if ($user->id !== auth()->id())
-                                            <button type="button" class="btn btn-sm btn-icon btn-label-danger"
-                                                onclick="confirmAction('حذف المستخدم', 'هل أنت متأكد من حذف هذا المستخدم؟ لا يمكن التراجع عن هذا الإجراء.', () => @this.call('delete', {{ $user->id }}))"
-                                                title="حذف">
-                                                <i class="ti tabler-trash"></i>
-                                            </button>
-                                        @endif
-                                    @endcan
-                                </div>
-                            </td>
+                                </td>
+                            @endif
+                            @if (in_array('email', $visibleColumns, true))
+                                <td>{{ $user->email }}</td>
+                            @endif
+                            @if (in_array('type', $visibleColumns, true))
+                                <td>
+                                    @if (auth()->user()->is_super_admin)
+                                        <div class="form-check form-switch d-inline-block">
+                                            <input class="form-check-input cursor-pointer" type="checkbox"
+                                                   wire:click="toggleBoolean({{ $user->id }}, 'is_super_admin')"
+                                                   wire:loading.attr="disabled"
+                                                   wire:target="toggleBoolean({{ $user->id }}, 'is_super_admin')"
+                                                   @checked($user->is_super_admin)>
+                                            <label class="form-check-label small text-muted">
+                                                {{ $user->is_super_admin ? 'مدير النظام (Super Admin)' : 'مستخدم مخصص' }}
+                                            </label>
+                                        </div>
+                                    @else
+                                        <span @class(['badge', 'bg-label-danger' => $user->is_super_admin, 'bg-label-secondary' => ! $user->is_super_admin])>
+                                            {{ $user->is_super_admin ? 'مدير النظام (Super Admin)' : 'مستخدم مخصص' }}
+                                        </span>
+                                    @endif
+                                </td>
+                            @endif
+                            @if (in_array('roles', $visibleColumns, true))
+                                <td>
+                                    @forelse ($user->roles as $role)
+                                        <span class="badge bg-label-info">{{ $role->name }}</span>
+                                    @empty
+                                        <span class="text-muted">—</span>
+                                    @endforelse
+                                </td>
+                            @endif
+                            @if (in_array('permissions_count', $visibleColumns, true))
+                                <td>
+                                    @if ($user->is_super_admin)
+                                        <span class="text-muted">جميع الصلاحيات</span>
+                                    @else
+                                        <span class="badge bg-label-secondary">{{ $user->permissions_count }} صلاحية</span>
+                                    @endif
+                                </td>
+                            @endif
+                            @if (in_array('created_at', $visibleColumns, true))
+                                <td>{{ $user->created_at->format('Y-m-d') }}</td>
+                            @endif
+                            @canany(['users.edit', 'users.delete'])
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        @can('users.edit')
+                                            <a href="{{ route('users.edit', $user->id) }}" class="btn btn-sm btn-icon btn-label-primary" title="تعديل">
+                                                <i class="ti tabler-edit"></i>
+                                            </a>
+                                        @endcan
+
+                                        @can('users.delete')
+                                            @if ($user->id !== auth()->id())
+                                                <button type="button" class="btn btn-sm btn-icon btn-label-danger"
+                                                    onclick="confirmAction('حذف المستخدم', 'هل أنت متأكد من حذف هذا المستخدم؟ لا يمكن التراجع عن هذا الإجراء.', () => @this.call('delete', {{ $user->id }}))"
+                                                    title="حذف">
+                                                    <i class="ti tabler-trash"></i>
+                                                </button>
+                                            @endif
+                                        @endcan
+                                    </div>
+                                </td>
+                            @endcanany
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center py-5">
+                            <td colspan="{{ count($visibleColumns) + 1 }}" class="text-center py-5">
                                 <div class="text-muted mb-2">
                                     <i class="ti tabler-users fs-1"></i>
                                 </div>

@@ -114,7 +114,7 @@
 
                         <form wire:submit.prevent="generateTickets">
                             {{-- Additional Fees Section --}}
-                            @if($additionalFees->isNotEmpty())
+                            @if($additionalFees->isNotEmpty() && in_array('administrative_fees', $issuanceSections, true))
                                     <div class="mb-4">
                                         <h6 class="text-uppercase text-muted small fw-bold mb-3">1. المصاريف الإدارية والإضافية</h6>
                                         <div class="table-responsive border rounded">
@@ -163,7 +163,7 @@
                                 @endif
 
                                 {{-- Registration Fees Section --}}
-                                @if($registrationFees->isNotEmpty())
+                                @if($registrationFees->isNotEmpty() && in_array('registration_fees', $issuanceSections, true))
                                     <div class="mb-4">
                                         <h6 class="text-uppercase text-muted small fw-bold mb-3">2. مصاريف التسجيل الدراسي</h6>
                                         <div class="table-responsive border rounded">
@@ -204,7 +204,7 @@
                                 @endif
 
                                 {{-- Military Education Fees Section --}}
-                                @if($militaryEducationFees->isNotEmpty())
+                                @if($militaryEducationFees->isNotEmpty() && in_array('military_fees', $issuanceSections, true))
                                     <div class="mb-4">
                                         <h6 class="text-uppercase text-muted small fw-bold mb-3">3. مصاريف التربية العسكرية</h6>
                                         <div class="table-responsive border rounded">
@@ -253,13 +253,13 @@
                                 @endif
 
                             {{-- Other Fees Section (from templates only) --}}
-                            @if(!empty($feeTemplates))
+                            @if(!empty($feeTemplates) && in_array('other_fees', $issuanceSections, true))
                                 <div class="mb-4">
                                     <h6 class="text-uppercase text-muted small fw-bold mb-3">
                                         {{ $hasAutomaticFees ? '4.' : '1.' }} مصاريف أخرى (من القوالب المتكررة)
                                     </h6>
 
-                                    @can('finance.create')
+                                    @can('fee_issuance.add_other_fee')
                                         <div class="row g-3 align-items-end mb-3">
                                             <div class="col-md-9">
                                                 <label class="form-label">اختر من المصاريف المتكررة</label>
@@ -310,7 +310,7 @@
                                                                        value="other-{{ $fee['id'] }}" class="form-check-input" checked>
                                                             </td>
                                                             <td class="text-center">
-                                                                @can('finance.create')
+                                                                @can('fee_issuance.remove_other_fee')
                                                                     <button type="button" wire:click="removeOtherFee('{{ $fee['id'] }}')"
                                                                             class="btn btn-sm btn-icon btn-label-danger" title="حذف">
                                                                         <i class="ti tabler-trash"></i>
@@ -338,7 +338,7 @@
                                 <button type="button" wire:click="loadFees" class="btn btn-label-secondary">
                                     <i class="ti tabler-refresh me-1"></i> إعادة تحميل
                                 </button>
-                                @can('finance.create')
+                                @can('fee_issuance.issue')
                                     <button type="submit" class="btn btn-success px-5">
                                         <i class="ti tabler-printer me-1"></i> إصدار الحافظة والطباعة
                                     </button>
@@ -350,7 +350,7 @@
             </div>
 
             {{-- Pending Tickets Section --}}
-            @if($pendingTickets && count($pendingTickets) > 0)
+            @if($pendingTickets && count($pendingTickets) > 0 && in_array('issued_tickets', $issuanceSections, true))
                 <div class="col-md-12 mt-4">
                     <div class="card border-warning">
                         <div class="card-header bg-label-warning d-flex justify-content-between align-items-center">
@@ -362,18 +362,31 @@
                                 <table class="table table-sm table-hover">
                                     <thead>
                                         <tr>
+                                            @if(in_array('ticket_number', $ticketColumns, true))
                                             <th>رقم الحافظة</th>
+                                            @endif
+                                            @if(in_array('fee_type', $ticketColumns, true))
                                             <th>نوع الرسوم</th>
+                                            @endif
+                                            @if(in_array('term', $ticketColumns, true))
                                             <th>السنة/الترم</th>
+                                            @endif
+                                            @if(in_array('amount', $ticketColumns, true))
                                             <th>المبلغ</th>
+                                            @endif
+                                            @if(in_array('issued_at', $ticketColumns, true))
                                             <th>تاريخ الإصدار</th>
+                                            @endif
                                             <th class="text-center">إجراءات</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @foreach($pendingTickets as $ticket)
                                             <tr>
+                                                @if(in_array('ticket_number', $ticketColumns, true))
                                                 <td class="fw-bold">{{ $ticket->ticket_number }}</td>
+                                                @endif
+                                                @if(in_array('fee_type', $ticketColumns, true))
                                                 <td>
                                                     @if($ticket->fee_type === 'additional')
                                                         رسوم إضافية
@@ -385,6 +398,8 @@
                                                         رسوم تسجيل
                                                     @endif
                                                 </td>
+                                                @endif
+                                                @if(in_array('term', $ticketColumns, true))
                                                 <td>
                                                     @if($ticket->year)
                                                         <span class="badge bg-label-primary">{{ $ticket->year->year }}</span>
@@ -393,16 +408,25 @@
                                                         <span class="badge bg-label-info">{{ $ticket->semester->label() }}</span>
                                                     @endif
                                                 </td>
+                                                @endif
+                                                @if(in_array('amount', $ticketColumns, true))
                                                 <td class="text-success fw-bold">{{ number_format($ticket->amount, 2) }} ج.م</td>
+                                                @endif
+                                                @if(in_array('issued_at', $ticketColumns, true))
                                                 <td>{{ $ticket->created_at->format('Y-m-d H:i') }}</td>
+                                                @endif
                                                 <td class="text-center">
                                                     <div class="btn-group">
+                                                        @can('fee_issuance.print_ticket')
                                                         <button type="button" wire:click="printTicket('{{ $ticket->ticket_number }}')" class="btn btn-sm btn-icon btn-label-primary" title="طباعة">
                                                             <i class="ti tabler-printer"></i>
                                                         </button>
+                                                        @endcan
+                                                        @can('fee_issuance.delete_ticket')
                                                         <button type="button" wire:confirm="هل أنت متأكد من حذف هذه الحافظة؟" wire:click="deleteTicket({{ $ticket->id }})" class="btn btn-sm btn-icon btn-label-danger" title="حذف">
                                                             <i class="ti tabler-trash"></i>
                                                         </button>
+                                                        @endcan
                                                     </div>
                                                 </td>
                                             </tr>

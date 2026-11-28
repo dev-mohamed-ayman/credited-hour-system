@@ -21,7 +21,7 @@ uses(RefreshDatabase::class);
 function transferOperator(array $actions): User
 {
     $user = User::factory()->create();
-    $user->givePermissionTo(array_merge(['student_transfers.view'], $actions));
+    grantWithDerivedPermissions($user, array_merge(['student_transfers.view'], $actions));
 
     return $user;
 }

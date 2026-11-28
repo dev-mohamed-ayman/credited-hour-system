@@ -80,6 +80,8 @@ class Create extends Component
 
     public function render()
     {
+        abort_unless(auth()->user()->can('student_warnings.create'), 403);
+
         return view('livewire.admin.student-warning.create')->extends('admin.layouts.app')->section('content');
     }
 }

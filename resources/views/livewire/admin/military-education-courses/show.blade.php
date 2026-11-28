@@ -116,7 +116,7 @@
                                             {{ mb_substr($enrollment->student->name, 0, 1) }}
                                         </span>
                                     </div>
-                                    <a href="{{ route('students.show', $enrollment->student) }}" class="text-heading fw-medium text-decoration-none hover-primary">{{ $enrollment->student->name }}</a>
+                                    <a href="{{ auth()->user()->can('student_profile.view') ? route('students.show', $enrollment->student) : 'javascript:;' }}\" class="text-heading fw-medium text-decoration-none hover-primary">{{ $enrollment->student->name }}</a>
                                 </div>
                             </td>
                             <td>{{ $enrollment->year?->year ?? '-' }}</td>

@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\StudentAffairs;
 
 use App\Models\Student;
 use App\Services\GpaCalculator;
+use App\Support\PermissionCatalog;
 use Livewire\Component;
 
 class StudentStatus extends Component
@@ -100,6 +101,8 @@ class StudentStatus extends Component
 
     public function render()
     {
+        abort_unless(auth()->user()->can('student_status.view'), 403);
+
         $recentStudents = collect();
         if (empty($this->student) && strlen($this->searchQuery) >= 2) {
             $recentStudents = Student::where('username', 'like', '%'.$this->searchQuery.'%')
@@ -110,6 +113,8 @@ class StudentStatus extends Component
 
         return view('livewire.admin.student-affairs.student-status', [
             'recentStudents' => $recentStudents,
+            'statusSections' => PermissionCatalog::visibleSections('student_status'),
+            'statusColumns' => PermissionCatalog::visibleColumns('student_status'),
         ])->extends('admin.layouts.app')->section('content');
     }
 }

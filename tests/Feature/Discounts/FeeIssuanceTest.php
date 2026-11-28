@@ -19,7 +19,7 @@ beforeEach(function () {
     foreach (['finance.view', 'finance.create'] as $p) {
         Permission::firstOrCreate(['name' => $p, 'guard_name' => 'web']);
     }
-    $this->world['admin']->givePermissionTo(['finance.view', 'finance.create']);
+    grantWithDerivedPermissions($this->world['admin'], ['finance.view', 'finance.create']);
 
     $this->service = app(DiscountService::class);
     $this->fee = RegistrationFee::firstOrFail();

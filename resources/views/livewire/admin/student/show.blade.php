@@ -17,20 +17,16 @@
             </div>
         </div>
         <div class="d-flex gap-2">
-            <a href="{{ route('students.edit', $student) }}" class="btn btn-primary shadow-sm">
-                <i class="ti tabler-edit me-1"></i> تعديل البيانات
-            </a>
-            <div class="dropdown">
-                <button class="btn btn-label-secondary dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
-                    <i class="ti tabler-dots-vertical"></i>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti tabler-printer me-2"></i> طباعة الملف</a></li>
-                    <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti tabler-download me-2"></i> تصريف PDF</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item text-danger" href="javascript:void(0);"><i class="ti tabler-trash me-2"></i> حذف الطالب</a></li>
-                </ul>
-            </div>
+            @can('students.edit')
+                <a href="{{ route('students.edit', $student) }}" class="btn btn-primary shadow-sm">
+                    <i class="ti tabler-edit me-1"></i> تعديل البيانات
+                </a>
+            @endcan
+            @can('student_profile.print_report')
+                <a href="{{ route('students.print-report', $student) }}" target="_blank" class="btn btn-label-secondary shadow-sm">
+                    <i class="ti tabler-printer me-1"></i> طباعة التقرير
+                </a>
+            @endcan
         </div>
     </div>
 
@@ -62,6 +58,7 @@
                             </div>
                         </div>
                     </div>
+                    @if(in_array('summary', $sections, true))
                     <div class="d-flex justify-content-around flex-wrap my-4 py-3 border-top border-bottom">
                         <div class="d-flex align-items-center me-4 mt-3 gap-3">
                             <div class="avatar">
@@ -86,6 +83,8 @@
                             </div>
                         </div>
                     </div>
+                    @endif
+                    @if(in_array('quick_details', $sections, true))
                     <p class="mt-4 small text-uppercase text-muted fw-bold">تفاصيل سريعة</p>
                     <div class="info-container">
                         <ul class="list-unstyled mb-4">
@@ -119,11 +118,12 @@
                             </li>
                         </ul>
                     </div>
+                    @endif
                 </div>
             </div>
 
             <!-- Notes Card if exists -->
-            @if($student->status_notes)
+            @if($student->status_notes && in_array('notes', $sections, true))
                 <div class="card border-0 shadow-sm bg-label-warning">
                     <div class="card-body">
                         <h6 class="card-title fw-bold mb-2"><i class="ti tabler-info-circle me-1"></i> ملاحظات إضافية</h6>
@@ -137,44 +137,59 @@
         <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1">
             <!-- Nav tabs -->
             <ul class="nav nav-pills flex-column flex-md-row mb-4 gap-2 gap-md-0" id="studentTabs" role="tablist">
+                @if(in_array('personal', $tabs, true))
                 <li class="nav-item">
-                    <button class="nav-link active" id="personal-tab" data-bs-toggle="tab" data-bs-target="#personal" type="button" role="tab">
+                    <button class="nav-link {{ $activeTab === 'personal' ? 'active' : '' }}" id="personal-tab" data-bs-toggle="tab" data-bs-target="#personal" type="button" role="tab">
                         <i class="ti tabler-user-check ti-xs me-1"></i> البيانات الشخصية
                     </button>
                 </li>
+                @endif
+                @if(in_array('academic', $tabs, true))
                 <li class="nav-item">
-                    <button class="nav-link" id="academic-tab" data-bs-toggle="tab" data-bs-target="#academic" type="button" role="tab">
+                    <button class="nav-link {{ $activeTab === 'academic' ? 'active' : '' }}" id="academic-tab" data-bs-toggle="tab" data-bs-target="#academic" type="button" role="tab">
                         <i class="ti tabler-lock ti-xs me-1"></i> المسار الأكاديمي
                     </button>
                 </li>
+                @endif
+                @if(in_array('scores', $tabs, true))
                 <li class="nav-item">
-                    <button class="nav-link" id="scores-tab" data-bs-toggle="tab" data-bs-target="#scores" type="button" role="tab">
+                    <button class="nav-link {{ $activeTab === 'scores' ? 'active' : '' }}" id="scores-tab" data-bs-toggle="tab" data-bs-target="#scores" type="button" role="tab">
                         <i class="ti tabler-list-numbers ti-xs me-1"></i> سجل الدرجات
                     </button>
                 </li>
+                @endif
+                @if(in_array('military', $tabs, true))
                 <li class="nav-item">
-                    <button class="nav-link" id="military-tab" data-bs-toggle="tab" data-bs-target="#military" type="button" role="tab">
+                    <button class="nav-link {{ $activeTab === 'military' ? 'active' : '' }}" id="military-tab" data-bs-toggle="tab" data-bs-target="#military" type="button" role="tab">
                         <i class="ti tabler-shield-star ti-xs me-1"></i> التربية العسكرية
                     </button>
                 </li>
+                @endif
+                @if(in_array('terms', $tabs, true))
                 <li class="nav-item">
-                    <button class="nav-link" id="terms-tab" data-bs-toggle="tab" data-bs-target="#terms" type="button" role="tab">
+                    <button class="nav-link {{ $activeTab === 'terms' ? 'active' : '' }}" id="terms-tab" data-bs-toggle="tab" data-bs-target="#terms" type="button" role="tab">
                         <i class="ti tabler-calendar-stats ti-xs me-1"></i> سجل الترمات
                     </button>
                 </li>
-                @can('student_activities.view')
+                @endif
+                @if(in_array('activities', $tabs, true))
                     <li class="nav-item">
-                        <button class="nav-link" id="activities-tab" data-bs-toggle="tab" data-bs-target="#activities" type="button" role="tab">
+                        <button class="nav-link {{ $activeTab === 'activities' ? 'active' : '' }}" id="activities-tab" data-bs-toggle="tab" data-bs-target="#activities" type="button" role="tab">
                             <i class="ti tabler-history ti-xs me-1"></i> سجل الحركات
                         </button>
                     </li>
-                @endcan
+                @endif
             </ul>
+
+            @if(empty($tabs))
+                <div class="alert alert-secondary mb-0">لا توجد أقسام متاحة لك في ملف الطالب.</div>
+            @endif
 
             <!-- Tab content -->
             <div class="tab-content p-0 bg-transparent border-0 shadow-none">
                 <!-- Personal Info Tab -->
-                <div class="tab-pane fade show active" id="personal" role="tabpanel">
+                @if(in_array('personal', $tabs, true))
+                <div class="tab-pane fade {{ $activeTab === 'personal' ? 'show active' : '' }}" id="personal" role="tabpanel">
                     <div class="card border-0 shadow-sm mb-4">
                         <div class="card-header border-bottom">
                             <h5 class="card-title mb-0">المعلومات الشخصية والاتصال</h5>
@@ -251,9 +266,11 @@
                         </div>
                     </div>
                 </div>
+                @endif
 
                 <!-- Academic Tab -->
-                <div class="tab-pane fade" id="academic" role="tabpanel">
+                @if(in_array('academic', $tabs, true))
+                <div class="tab-pane fade {{ $activeTab === 'academic' ? 'show active' : '' }}" id="academic" role="tabpanel">
                     <div class="card border-0 shadow-sm mb-4">
                         <div class="card-header border-bottom">
                             <h5 class="card-title mb-0">الشهادة والمسار الدراسي</h5>
@@ -293,6 +310,7 @@
                                 </div>
                             </div>
 
+                            @if(in_array('guardian', $sections, true))
                             <h6 class="text-muted text-uppercase small fw-bold mb-3">بيانات ولي الأمر</h6>
                             <div class="row g-4">
                                 <div class="col-md-4">
@@ -308,12 +326,15 @@
                                     <span class="fw-medium text-primary">{{ $student->guardian_phone_2 ?? '-' }}</span>
                                 </div>
                             </div>
+                            @endif
                         </div>
                     </div>
                 </div>
+                @endif
 
                 <!-- Scores Tab -->
-                <div class="tab-pane fade" id="scores" role="tabpanel">
+                @if(in_array('scores', $tabs, true))
+                <div class="tab-pane fade {{ $activeTab === 'scores' ? 'show active' : '' }}" id="scores" role="tabpanel">
                     <div class="card border-0 shadow-sm">
                         <div class="card-header d-flex justify-content-between align-items-center border-bottom">
                             <h5 class="card-title mb-0">سجل درجات المواد والمتطلبات</h5>
@@ -354,9 +375,11 @@
                         </div>
                     </div>
                 </div>
+                @endif
 
                 <!-- Military Education Tab -->
-                <div class="tab-pane fade" id="military" role="tabpanel">
+                @if(in_array('military', $tabs, true))
+                <div class="tab-pane fade {{ $activeTab === 'military' ? 'show active' : '' }}" id="military" role="tabpanel">
                     <div class="card border-0 shadow-sm mb-4">
                         <div class="card-header border-bottom">
                             <h5 class="card-title mb-0">الحالة الحالية في التربية العسكرية</h5>
@@ -454,9 +477,11 @@
                         </div>
                     @endif
                 </div>
+                @endif
 
                 <!-- Term History Tab -->
-                <div class="tab-pane fade" id="terms" role="tabpanel">
+                @if(in_array('terms', $tabs, true))
+                <div class="tab-pane fade {{ $activeTab === 'terms' ? 'show active' : '' }}" id="terms" role="tabpanel">
                     <div class="card border-0 shadow-sm">
                         <div class="card-header border-bottom d-flex justify-content-between align-items-center">
                             <h5 class="card-title mb-0">سجل الترمات (إجراءات نهاية الترم)</h5>
@@ -498,12 +523,13 @@
                         </div>
                     </div>
                 </div>
-                @can('student_activities.view')
+                @endif
+                @if(in_array('activities', $tabs, true))
                     <!-- Activity Log Tab -->
-                    <div class="tab-pane fade" id="activities" role="tabpanel">
+                    <div class="tab-pane fade {{ $activeTab === 'activities' ? 'show active' : '' }}" id="activities" role="tabpanel">
                         <livewire:admin.student-activity.index :student-id="$student->id" lazy />
                     </div>
-                @endcan
+                @endif
             </div>
         </div>
     </div>

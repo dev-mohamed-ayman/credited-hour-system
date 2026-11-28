@@ -66,6 +66,8 @@ class SeatNumbers extends Component
 
     public function generate(ExamScheduleService $examScheduleService)
     {
+        abort_unless(auth()->user()->can('seat_numbers.generate'), 403);
+
         $this->validate();
 
         $year = $this->currentYear;
@@ -118,6 +120,8 @@ class SeatNumbers extends Component
 
     public function render()
     {
+        abort_unless(auth()->user()->can('seat_numbers.view'), 403);
+
         return view('livewire.admin.student-affairs.seat-numbers')
             ->extends('admin.layouts.app')
             ->section('content');

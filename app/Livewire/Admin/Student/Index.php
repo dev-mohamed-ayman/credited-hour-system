@@ -65,48 +65,18 @@ class Index extends Component
 
     public string $sortDirection = 'desc';
 
-    public array $selectedColumns = ['name', 'username', 'national_id', 'score', 'status'];
+    public const DEFAULT_COLUMNS = ['name', 'username', 'national_id', 'score', 'status'];
 
-    public array $availableColumns = [
-        ['key' => 'name', 'label' => 'الطالب'],
-        ['key' => 'username', 'label' => 'كود المستخدم'],
-        ['key' => 'national_id', 'label' => 'الرقم القومي'],
-        ['key' => 'score', 'label' => 'المجموع'],
-        ['key' => 'status', 'label' => 'الحالة'],
-        ['key' => 'email', 'label' => 'البريد الإلكتروني'],
-        ['key' => 'phone', 'label' => 'رقم الهاتف'],
-        ['key' => 'gender', 'label' => 'الجنس'],
-        ['key' => 'level', 'label' => 'الفرقة'],
-        ['key' => 'section', 'label' => 'الشعبة'],
-        ['key' => 'academic_advisor', 'label' => 'المرشد الأكاديمي'],
-        ['key' => 'plain_password', 'label' => 'كلمة السر'],
-        ['key' => 'national_id_place', 'label' => 'جهة اصدار الرقم القومي'],
-        ['key' => 'nationality', 'label' => 'الجنسية'],
-        ['key' => 'country', 'label' => 'دولة الميلاد'],
-        ['key' => 'city', 'label' => 'محافظة الميلاد'],
-        ['key' => 'birth_date', 'label' => 'تاريخ الميلاد'],
-        ['key' => 'certificate_type', 'label' => 'الشهادة الحاصل عليها'],
-        ['key' => 'seat_number', 'label' => 'رقم جلوس الشهادة'],
-        ['key' => 'student_scores', 'label' => 'درجات الطالب'],
-        ['key' => 'total_score', 'label' => 'اجمالي المجموع الدرجات'],
-        ['key' => 'english_score', 'label' => 'درجة اللغة الانجليزية'],
-        ['key' => 'graduation_date', 'label' => 'تاريخ الحصول علي الشهادة'],
-        ['key' => 'enrollment_date', 'label' => 'تاريخ قيد الطالب بالمعهد'],
-        ['key' => 'application_category', 'label' => 'تصنيف التقديم'],
-        ['key' => 'religion', 'label' => 'الديانة'],
-        ['key' => 'address', 'label' => 'العنوان'],
-        ['key' => 'landline_phone', 'label' => 'التليفون الارضي'],
-        ['key' => 'guardian_job', 'label' => 'مهنة ولي الامر'],
-        ['key' => 'guardian_phone_1', 'label' => 'تليفون ولي الامر'],
-        ['key' => 'guardian_phone_2', 'label' => 'تليفون ولي الامر الثاني'],
-        ['key' => 'study_status', 'label' => 'تصنيف الطالب'],
-        ['key' => 'department', 'label' => 'التخصص'],
-        ['key' => 'is_foreign', 'label' => 'طالب وافد'],
-        ['key' => 'status_notes', 'label' => 'بيانات اخري'],
-        ['key' => 'military_education_passed', 'label' => 'التربية العسكرية'],
-        ['key' => 'year', 'label' => 'السنة الدراسية'],
-        ['key' => 'semester', 'label' => 'الترم'],
+    public const SORTABLE_COLUMNS = ['name', 'username', 'score', 'created_at'];
+
+    /** @var array<string, string> */
+    protected const TOGGLE_PERMISSIONS = [
+        'is_foreign' => 'students.toggle_is_foreign',
+        'military_education_passed' => 'students.toggle_military',
     ];
+
+    /** @var array<int, string> */
+    public array $selectedColumns = self::DEFAULT_COLUMNS;
 
     public $showFilters = false;
 
@@ -122,8 +92,42 @@ class Index extends Component
         session(['student_columns' => $this->selectedColumns]);
     }
 
+    /**
+     * Columns the viewer is allowed to see, in catalog order.
+     *
+     * @return array<int, array{key: string, label: string}>
+     */
+    #[Computed]
+    public function allowedColumns(): array
+    {
+        $user = auth()->user();
+
+        return collect(config('permissions.students.columns'))
+            ->filter(fn (string $label, string $key) => $user->can("students.column.{$key}"))
+            ->map(fn (string $label, string $key) => ['key' => $key, 'label' => $label])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Columns actually rendered: the viewer's choice (or the defaults when they may
+     * not choose), limited to what they are allowed to see.
+     *
+     * @return array<int, string>
+     */
+    protected function visibleColumnKeys(): array
+    {
+        $allowed = array_column($this->allowedColumns, 'key');
+        $chosen = auth()->user()->can('students.choose_columns') ? $this->selectedColumns : self::DEFAULT_COLUMNS;
+        $visible = array_values(array_intersect($chosen, $allowed));
+
+        return $visible ?: array_slice($allowed, 0, count(self::DEFAULT_COLUMNS));
+    }
+
     public function toggleFilters(): void
     {
+        abort_unless(auth()->user()->can('students.filter'), 403);
+
         $this->showFilters = ! $this->showFilters;
     }
 
@@ -194,6 +198,14 @@ class Index extends Component
 
     public function render()
     {
+        if (! auth()->user()->can('students.filter')) {
+            $this->reset([
+                'department_id', 'section_id', 'level_id', 'gender', 'nationality_id',
+                'certificate_type_id', 'application_category', 'status', 'study_status',
+                'academic_advisor_id', 'showFilters',
+            ]);
+        }
+
         $students = Student::query()
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
@@ -242,11 +254,16 @@ class Index extends Component
 
         return view('livewire.admin.student.index', [
             'students' => $students,
+            'visibleColumns' => $this->visibleColumnKeys(),
         ]);
     }
 
     public function sortBy(string $field): void
     {
+        if (! in_array($field, self::SORTABLE_COLUMNS, true)) {
+            return;
+        }
+
         if ($this->sortField === $field) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
         } else {
@@ -257,13 +274,11 @@ class Index extends Component
 
     public function toggleBoolean(int $id, string $column): void
     {
-        abort_unless(auth()->user()->can('students.edit'), 403);
-
-        $allowedColumns = ['is_foreign', 'military_education_passed'];
-
-        if (! in_array($column, $allowedColumns)) {
+        if (! array_key_exists($column, self::TOGGLE_PERMISSIONS)) {
             return;
         }
+
+        abort_unless(auth()->user()->can(self::TOGGLE_PERMISSIONS[$column]), 403);
 
         $student = Student::findOrFail($id);
         $student->update([$column => ! $student->{$column}]);

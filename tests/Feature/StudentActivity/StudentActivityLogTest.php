@@ -9,6 +9,7 @@ use App\Models\Student;
 use App\Models\StudentActivity;
 use App\Models\User;
 use App\Services\ResultUploadService;
+use App\Support\PermissionCatalog;
 use Database\Seeders\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -20,7 +21,7 @@ beforeEach(function () {
     $this->world = billingWorld();
     $this->student = $this->world['student'];
     $this->admin = $this->world['admin'];
-    $this->admin->givePermissionTo('student_activities.view');
+    $this->admin->givePermissionTo(PermissionCatalog::forModule('student_activities'));
 });
 
 it('logs student creation without a causer when nobody is signed in', function () {

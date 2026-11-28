@@ -31,9 +31,10 @@ test('admin dashboard sidebar shows the institute logo instead of the template b
     $this->actingAs($admin)
         ->get(route('dashboard'))
         ->assertOk()
+        ->assertSee(asset('images/aboukir-logo.png'), false)
         ->assertSee(asset('images/logo-icon.png'), false)
         ->assertSee(asset('assets/css/brand.css'), false)
-        ->assertSee('نظام الساعات المعتمدة')
+        ->assertDontSee('نظام الساعات المعتمدة')
         ->assertDontSee('Vuexy');
 });
 

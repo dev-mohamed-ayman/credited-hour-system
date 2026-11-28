@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\StudentTransfer;
 use App\Exceptions\TransferRequestException;
 use App\Models\StudentTransferRequest;
 use App\Services\StudentTransferService;
+use App\Support\PermissionCatalog;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -75,6 +76,7 @@ class Show extends Component
     public function render(StudentTransferService $transferService): View
     {
         return view('livewire.admin.student-transfer.show', [
+            'transferSections' => PermissionCatalog::visibleSections('student_transfers'),
             'details' => $transferService->preview($this->transferRequest),
         ])->extends('admin.layouts.app')->section('content');
     }

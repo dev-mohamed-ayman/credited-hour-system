@@ -19,7 +19,7 @@ class StudentController extends Controller
 {
     public function printCardsIndex()
     {
-        abort_unless(auth()->user()->can('students.view'), 403);
+        abort_unless(auth()->user()->can('student_cards_print.view'), 403);
 
         $students = Student::orderBy('name')->get(['id', 'username', 'name']);
         $departments = Department::all();
@@ -31,7 +31,7 @@ class StudentController extends Controller
 
     public function printCards(Request $request)
     {
-        abort_unless(auth()->user()->can('students.view'), 403);
+        abort_unless(auth()->user()->can('student_cards_print.view'), 403);
 
         $query = Student::query();
 
@@ -59,7 +59,7 @@ class StudentController extends Controller
 
     public function printSeatNumbersIndex()
     {
-        abort_unless(auth()->user()->can('students.view'), 403);
+        abort_unless(auth()->user()->can('seat_numbers_print.view'), 403);
 
         $students = Student::with($this->currentExamSeats())->orderBy('name')->get(['id', 'username', 'name']);
         $departments = Department::all();
@@ -71,7 +71,7 @@ class StudentController extends Controller
 
     public function printSeatNumbers(Request $request)
     {
-        abort_unless(auth()->user()->can('students.view'), 403);
+        abort_unless(auth()->user()->can('seat_numbers_print.view'), 403);
 
         $query = Student::with(['section.department', 'level', ...$this->currentExamSeats()]);
 
@@ -98,7 +98,7 @@ class StudentController extends Controller
 
     public function printCertificatesIndex(): \Illuminate\View\View
     {
-        abort_unless(auth()->user()->can('students.view'), 403);
+        abort_unless(auth()->user()->can('certificates_print.view'), 403);
 
         $students = Student::orderBy('name')->get(['id', 'username', 'name', 'seat_number']);
         $departments = Department::all();
@@ -112,7 +112,7 @@ class StudentController extends Controller
 
     public function printCertificates(Request $request): \Illuminate\View\View
     {
-        abort_unless(auth()->user()->can('students.view'), 403);
+        abort_unless(auth()->user()->can('certificates_print.view'), 403);
 
         $query = Student::with(['section.department', 'level']);
 
@@ -185,7 +185,7 @@ class StudentController extends Controller
 
     public function printReport(Student $student): \Illuminate\View\View
     {
-        abort_unless(auth()->user()->can('students.view'), 403);
+        abort_unless(auth()->user()->can('student_profile.print_report'), 403);
 
         $student->load(['level', 'section.department', 'academicAdvisor', 'warnings']);
         $settings = Setting::query()->firstOrCreate();
@@ -216,21 +216,14 @@ class StudentController extends Controller
 
     public function show(Student $student)
     {
-        abort_unless(auth()->user()->can('students.view'), 403);
+        abort_unless(auth()->user()->can('student_profile.view'), 403);
 
         return view('admin.pages.student.show', compact('student'));
     }
 
-    public function update(Request $request, Student $student)
-    {
-        abort_unless(auth()->user()->can('students.edit'), 403);
-
-        return $request;
-    }
-
     public function searchIndex()
     {
-        abort_unless(auth()->user()->can('students.view'), 403);
+        abort_unless(auth()->user()->can('student_search.view'), 403);
 
         return view('admin.pages.student.search');
     }

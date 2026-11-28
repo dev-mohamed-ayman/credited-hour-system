@@ -81,9 +81,11 @@
                         </div>
 
                         <div class="mt-4">
+                            @can('seat_numbers.generate')
                             <button type="submit" class="btn btn-primary" wire:confirm="سيتم إنشاء أو تحديث أرقام الجلوس في لجان الترم الحالي للطلاب المطابقين للشروط ترتيباً أبجدياً. هل أنت متأكد؟">
                                 <i class="ti tabler-settings me-1"></i> إنشاء أرقام الجلوس
                             </button>
+                            @endcan
                         </div>
                     </form>
 

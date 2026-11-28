@@ -20,7 +20,7 @@ beforeEach(function () {
     foreach (['discounts.view', 'discounts.create', 'finance.view', 'finance.edit'] as $p) {
         Permission::firstOrCreate(['name' => $p, 'guard_name' => 'web']);
     }
-    $this->world['admin']->givePermissionTo(['discounts.view', 'discounts.create', 'finance.view', 'finance.edit']);
+    grantWithDerivedPermissions($this->world['admin'], ['discounts.view', 'discounts.create', 'finance.view', 'finance.edit']);
 });
 
 function reportingFixture($world, DiscountService $service): array

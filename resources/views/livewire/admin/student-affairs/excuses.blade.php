@@ -37,24 +37,48 @@
                 <table class="table mb-0">
                     <thead class="table-light">
                         <tr>
+                            @if(in_array('year', $excuseColumns, true))
                             <th>السنة</th>
+                            @endif
+                            @if(in_array('semester', $excuseColumns, true))
                             <th>الترم</th>
+                            @endif
+                            @if(in_array('type', $excuseColumns, true))
                             <th>النوع</th>
+                            @endif
+                            @if(in_array('reason', $excuseColumns, true))
                             <th>السبب</th>
+                            @endif
+                            @if(in_array('courses', $excuseColumns, true))
                             <th>المواد</th>
+                            @endif
+                            @if(in_array('recorded_by', $excuseColumns, true))
                             <th>سجله</th>
+                            @endif
                             <th></th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($excuses as $excuse)
                             <tr wire:key="excuse-{{ $excuse->id }}">
+                                @if(in_array('year', $excuseColumns, true))
                                 <td>{{ $excuse->year?->year }}</td>
+                                @endif
+                                @if(in_array('semester', $excuseColumns, true))
                                 <td>{{ $excuse->type === \App\Enums\Student\ExcuseType::SUSPENSION ? 'السنة كلها' : $excuse->semester->label() }}</td>
+                                @endif
+                                @if(in_array('type', $excuseColumns, true))
                                 <td><span class="badge bg-label-{{ $excuse->type === \App\Enums\Student\ExcuseType::SUSPENSION ? 'warning' : 'info' }}">{{ $excuse->type->label() }}</span></td>
+                                @endif
+                                @if(in_array('reason', $excuseColumns, true))
                                 <td>{{ $excuse->reason }}</td>
+                                @endif
+                                @if(in_array('courses', $excuseColumns, true))
                                 <td>{{ count($excuse->excused_course_ids ?? []) }}</td>
+                                @endif
+                                @if(in_array('recorded_by', $excuseColumns, true))
                                 <td>{{ $excuse->createdBy?->name ?? '—' }}</td>
+                                @endif
                                 <td class="text-end">
                                     @can('student_excuses.delete')
                                         <button type="button" class="btn btn-sm btn-label-danger" wire:click="remove({{ $excuse->id }})"
@@ -63,7 +87,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="7" class="text-center text-muted py-4">لا توجد أعذار مسجلة لهذا الطالب.</td></tr>
+                            <tr><td colspan="{{ count($excuseColumns) + 1 }}" class="text-center text-muted py-4">لا توجد أعذار مسجلة لهذا الطالب.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

@@ -36,7 +36,7 @@ beforeEach(function () {
         'level_id' => $this->first->level_id,
     ]);
     $this->admin = User::factory()->create();
-    $this->admin->givePermissionTo('students.edit');
+    grantWithDerivedPermissions($this->admin, 'students.edit');
     $this->actingAs($this->admin);
 });
 

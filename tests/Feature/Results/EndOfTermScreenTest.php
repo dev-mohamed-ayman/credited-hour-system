@@ -48,7 +48,7 @@ beforeEach(function () {
 function endOfTermUser(array $permissions): User
 {
     $user = User::factory()->create();
-    $user->givePermissionTo($permissions);
+    grantWithDerivedPermissions($user, $permissions);
 
     return $user;
 }

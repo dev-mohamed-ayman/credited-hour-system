@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Finance;
 
 use App\Models\Student;
+use App\Support\PermissionCatalog;
 use Illuminate\Support\Collection;
 use Livewire\Component;
 
@@ -128,6 +129,8 @@ class StudentFinancialStatus extends Component
 
     public function render()
     {
+        abort_unless(auth()->user()->can('student_financial_status.view'), 403);
+
         $recentStudents = collect();
         if (empty($this->student) && strlen($this->searchQuery) >= 2) {
             $recentStudents = Student::where('username', 'like', '%'.$this->searchQuery.'%')
@@ -137,6 +140,8 @@ class StudentFinancialStatus extends Component
         }
 
         return view('livewire.admin.finance.student-financial-status')
+            ->with('statusSections', PermissionCatalog::visibleSections('student_financial_status'))
+            ->with('ticketColumns', PermissionCatalog::visibleColumns('student_financial_status'))
             ->with('recentStudents', $recentStudents)
             ->with('totalFees', $this->totalFees)
             ->with('totalOriginal', $this->totalOriginal)

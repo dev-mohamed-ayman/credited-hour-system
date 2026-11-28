@@ -86,52 +86,82 @@
             <table class="table table-hover align-middle">
                 <thead class="table-light">
                     <tr>
+                        @if(in_array('date', $activityColumns, true))
                         <th>التاريخ</th>
+                        @endif
                         @unless($studentId)
+                            @if(in_array('student', $activityColumns, true))
                             <th>الطالب</th>
+                            @endif
                         @endunless
+                        @if(in_array('action', $activityColumns, true))
                         <th>الحركة</th>
+                        @endif
+                        @if(in_array('category', $activityColumns, true))
                         <th>القسم</th>
+                        @endif
+                        @if(in_array('performed_by', $activityColumns, true))
                         <th>نفذها</th>
+                        @endif
+                        @if(in_array('source', $activityColumns, true))
                         <th>المصدر</th>
+                        @endif
+                        @can('student_activities.details')
                         <th class="text-center">التفاصيل</th>
+                        @endcan
                     </tr>
                 </thead>
+                @php
+                    $activityColspan = count(array_diff($activityColumns, $studentId ? ['student'] : [])) + (auth()->user()->can('student_activities.details') ? 1 : 0);
+                @endphp
                 @forelse($activities as $activity)
                     @php($changes = $activity->changeRows($references))
                     <tbody x-data="{ open: false }" wire:key="activity-{{ $activity->id }}" class="border-top">
                         <tr>
+                            @if(in_array('date', $activityColumns, true))
                             <td>
                                 <span class="d-block">{{ $activity->created_at?->format('Y-m-d') }}</span>
                                 <small class="text-muted">{{ $activity->created_at?->format('h:i:s A') }}</small>
                             </td>
+                            @endif
                             @unless($studentId)
+                                @if(in_array('student', $activityColumns, true))
                                 <td>
                                     @if($activity->student)
-                                        <a href="{{ route('students.show', $activity->student) }}" class="text-heading fw-medium">{{ $activity->student->name }}</a>
+                                        <a href="{{ auth()->user()->can('student_profile.view') ? route('students.show', $activity->student) : 'javascript:;' }}\" class="text-heading fw-medium">{{ $activity->student->name }}</a>
                                         <small class="d-block text-muted">{{ $activity->student->username }}</small>
                                     @else
                                         <span class="text-muted">—</span>
                                     @endif
                                 </td>
+                                @endif
                             @endunless
+                            @if(in_array('action', $activityColumns, true))
                             <td><span class="badge bg-label-{{ $activity->event->color() }}">{{ $activity->event->label() }}</span></td>
+                            @endif
+                            @if(in_array('category', $activityColumns, true))
                             <td>
                                 {{ $activity->subjectLabel() }}
                                 @if($activity->subject_id)
                                     <small class="text-muted">#{{ $activity->subject_id }}</small>
                                 @endif
                             </td>
+                            @endif
+                            @if(in_array('performed_by', $activityColumns, true))
                             <td>
                                 <span class="d-block fw-medium">{{ $activity->causer_name ?? 'النظام' }}</span>
                                 <small class="text-muted">{{ $activity->causerTypeLabel() }}</small>
                             </td>
+                            @endif
+                            @if(in_array('source', $activityColumns, true))
                             <td class="text-wrap" style="max-width: 260px">
                                 <small class="d-block text-muted" dir="ltr">{{ $activity->source ?? '—' }}</small>
                                 @if($activity->ip_address)
                                     <small class="d-block text-muted" dir="ltr">IP: {{ $activity->ip_address }}</small>
                                 @endif
                             </td>
+                            @endif
+                            @can('student_activities.details')
                             <td class="text-center">
                                 @if($changes !== [] || $activity->url)
                                     <button type="button" class="btn btn-sm btn-icon btn-label-primary" x-on:click="open = ! open" title="عرض التفاصيل">
@@ -139,9 +169,11 @@
                                     </button>
                                 @endif
                             </td>
+                            @endcan
                         </tr>
+                        @can('student_activities.details')
                         <tr x-show="open" x-cloak>
-                            <td colspan="{{ $studentId ? 6 : 7 }}" class="bg-lighter">
+                            <td colspan="{{ $activityColspan }}" class="bg-lighter">
                                 @if($changes !== [])
                                     <table class="table table-sm table-bordered mb-2 bg-white">
                                         <thead>
@@ -178,11 +210,12 @@
                                 @endif
                             </td>
                         </tr>
+                        @endcan
                     </tbody>
                 @empty
                     <tbody>
                         <tr>
-                            <td colspan="{{ $studentId ? 6 : 7 }}" class="text-center text-muted py-4">لا توجد حركات مسجلة.</td>
+                            <td colspan="{{ $activityColspan }}" class="text-center text-muted py-4">لا توجد حركات مسجلة.</td>
                         </tr>
                     </tbody>
                 @endforelse

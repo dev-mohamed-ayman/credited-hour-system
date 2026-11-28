@@ -2,13 +2,19 @@
 
 namespace App\Livewire\Admin\User;
 
+use App\Livewire\Concerns\ManagesPermissionMatrix;
 use App\Models\User;
+use App\Support\PermissionCatalog;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
+use Spatie\Permission\Models\Role;
 
 class Form extends Component
 {
+    use ManagesPermissionMatrix;
+
     public ?User $user = null;
 
     public bool $isEdit = false;
@@ -21,11 +27,14 @@ class Form extends Component
 
     public bool $is_super_admin = false;
 
-    public array $selectedPermissions = [];
+    /** @var array<int, int|string> */
+    public array $selectedRoles = [];
 
-    // For copy permissions dropdown
     public string $selectedUserIdToCopyFrom = '';
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function rules(): array
     {
         return [
@@ -37,11 +46,16 @@ class Form extends Component
             ],
             'password' => $this->isEdit ? 'nullable|min:6' : 'required|min:6',
             'is_super_admin' => 'boolean',
+            'selectedRoles' => 'array',
+            'selectedRoles.*' => 'integer|exists:roles,id',
             'selectedPermissions' => 'array',
             'selectedPermissions.*' => 'string|exists:permissions,name',
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     protected function validationAttributes(): array
     {
         return [
@@ -49,6 +63,7 @@ class Form extends Component
             'email' => 'البريد الإلكتروني',
             'password' => 'كلمة المرور',
             'is_super_admin' => 'مدير النظام',
+            'selectedRoles' => 'الأدوار',
             'selectedPermissions' => 'الصلاحيات',
         ];
     }
@@ -61,97 +76,49 @@ class Form extends Component
             $this->name = $user->name;
             $this->email = $user->email;
             $this->is_super_admin = (bool) $user->is_super_admin;
-            $this->selectedPermissions = $user->permissions->pluck('name')->toArray();
+            $this->selectedRoles = $user->roles->pluck('id')->map(fn ($id) => (string) $id)->all();
+            $this->selectedPermissions = $user->getDirectPermissions()->pluck('name')->all();
         }
     }
 
-    public function updatedSelectedUserIdToCopyFrom($value): void
+    public function updatedSelectedUserIdToCopyFrom(string $value): void
     {
-        if ($value) {
-            $sourceUser = User::find($value);
-            if ($sourceUser) {
-                if ($sourceUser->is_super_admin) {
-                    // Collect all permissions from config
-                    $allPermissions = [];
-                    foreach (config('permissions') as $moduleKey => $module) {
-                        foreach ($module['actions'] as $actionKey => $actionLabel) {
-                            $allPermissions[] = "{$moduleKey}.{$actionKey}";
-                        }
-                    }
-                    $this->selectedPermissions = $allPermissions;
-                } else {
-                    $this->selectedPermissions = $sourceUser->permissions->pluck('name')->toArray();
-                }
-                $this->dispatch('toast', ['message' => 'تم نسخ الصلاحيات من المستخدم بنجاح.', 'type' => 'success']);
+        if (! $value) {
+            return;
+        }
+
+        $sourceUser = User::query()->with(['roles', 'permissions'])->find($value);
+
+        if ($sourceUser) {
+            if ($sourceUser->is_super_admin) {
+                $this->selectedRoles = [];
+                $this->selectedPermissions = PermissionCatalog::all();
+            } else {
+                $this->selectedRoles = $sourceUser->roles->pluck('id')->map(fn ($id) => (string) $id)->all();
+                $this->selectedPermissions = $sourceUser->getDirectPermissions()->pluck('name')->all();
             }
-            // Reset selection dropdown
-            $this->selectedUserIdToCopyFrom = '';
+
+            $this->dispatch('toast', ['message' => 'تم نسخ الأدوار والصلاحيات من المستخدم بنجاح.', 'type' => 'success']);
         }
+
+        $this->selectedUserIdToCopyFrom = '';
     }
 
-    public function toggleAllPermissions(bool $checked): void
+    public function save(): mixed
     {
-        if ($this->is_super_admin) {
-            return;
-        }
-
-        if ($checked) {
-            $allPermissions = [];
-            foreach (config('permissions') as $moduleKey => $module) {
-                foreach ($module['actions'] as $actionKey => $actionLabel) {
-                    $allPermissions[] = "{$moduleKey}.{$actionKey}";
-                }
-            }
-            $this->selectedPermissions = $allPermissions;
-        } else {
-            $this->selectedPermissions = [];
-        }
-    }
-
-    public function toggleModulePermissions(string $moduleKey, bool $checked): void
-    {
-        if ($this->is_super_admin) {
-            return;
-        }
-
-        $module = config("permissions.{$moduleKey}");
-        if (! $module) {
-            return;
-        }
-
-        $modulePermissions = [];
-        foreach ($module['actions'] as $actionKey => $actionLabel) {
-            $modulePermissions[] = "{$moduleKey}.{$actionKey}";
-        }
-
-        if ($checked) {
-            $this->selectedPermissions = array_unique(array_merge($this->selectedPermissions, $modulePermissions));
-        } else {
-            $this->selectedPermissions = array_diff($this->selectedPermissions, $modulePermissions);
-        }
-    }
-
-    public function save()
-    {
-        if ($this->isEdit) {
-            abort_unless(auth()->user()->can('users.edit'), 403);
-        } else {
-            abort_unless(auth()->user()->can('users.create'), 403);
-        }
+        abort_unless(auth()->user()->can($this->isEdit ? 'users.edit' : 'users.create'), 403);
 
         $this->validate();
 
-        // Security check: only super admins can manage/set super admin status
         if (! auth()->user()->is_super_admin) {
-            $this->is_super_admin = false;
+            $this->is_super_admin = $this->isEdit ? (bool) $this->user->is_super_admin : false;
         }
 
-        // Additional safeguard for last super admin
         if ($this->isEdit && ! $this->is_super_admin && $this->user->is_super_admin) {
-            if (User::where('is_super_admin', true)->count() <= 1) {
+            if (User::query()->where('is_super_admin', true)->count() <= 1) {
                 $this->addError('is_super_admin', 'يجب أن يبقى مدير نظام (Super Admin) واحد على الأقل.');
 
-                return;
+                return null;
             }
         }
 
@@ -168,29 +135,53 @@ class Form extends Component
         if ($this->isEdit) {
             $this->user->update($userData);
             $user = $this->user;
-            $this->dispatch('toast', ['message' => 'تم تحديث بيانات المستخدم بنجاح.', 'type' => 'success']);
         } else {
             $user = User::create($userData);
-            $this->dispatch('toast', ['message' => 'تم إنشاء المستخدم بنجاح.', 'type' => 'success']);
         }
 
-        // Sync Spatie Direct Permissions (not Roles, as we use direct permissions as requested)
         if ($user->is_super_admin) {
-            $user->syncPermissions([]); // Super Admin bypasses with Gate::before
+            $user->syncRoles([]);
+            $user->syncPermissions([]);
         } else {
-            $user->syncPermissions($this->selectedPermissions);
+            $roleIds = array_map('intval', $this->selectedRoles);
+            $user->syncRoles(Role::query()->whereIn('id', $roleIds)->get());
+            $user->syncPermissions(array_values(array_diff($this->cleanSelectedPermissions(), $this->inheritedPermissions())));
         }
+
+        session()->flash('success', $this->isEdit ? 'تم تحديث بيانات المستخدم بنجاح.' : 'تم إنشاء المستخدم بنجاح.');
 
         return redirect()->route('users.index');
     }
 
-    public function render()
+    /**
+     * Permissions the selected roles already grant, so the matrix can show them as locked.
+     *
+     * @return array<int, string>
+     */
+    protected function inheritedPermissions(): array
     {
-        if ($this->isEdit) {
-            abort_unless(auth()->user()->can('users.edit'), 403);
-        } else {
-            abort_unless(auth()->user()->can('users.create'), 403);
+        if (empty($this->selectedRoles)) {
+            return [];
         }
+
+        return Role::query()
+            ->whereIn('id', array_map('intval', $this->selectedRoles))
+            ->with('permissions:id,name')
+            ->get()
+            ->flatMap(fn (Role $role) => $role->permissions->pluck('name'))
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    protected function canEditPermissionMatrix(): bool
+    {
+        return ! $this->is_super_admin;
+    }
+
+    public function render(): View
+    {
+        abort_unless(auth()->user()->can($this->isEdit ? 'users.edit' : 'users.create'), 403);
 
         $otherUsers = User::query()
             ->when($this->isEdit, fn ($q) => $q->where('id', '!=', $this->user->id))
@@ -198,7 +189,9 @@ class Form extends Component
 
         return view('livewire.admin.user.form', [
             'otherUsers' => $otherUsers,
-            'modules' => config('permissions'),
+            'roles' => Role::query()->where('guard_name', 'web')->withCount('permissions')->orderBy('name')->get(),
+            'menus' => PermissionCatalog::byMenu(),
+            'inheritedPermissions' => $this->inheritedPermissions(),
         ])->extends('admin.layouts.app')->section('content');
     }
 }

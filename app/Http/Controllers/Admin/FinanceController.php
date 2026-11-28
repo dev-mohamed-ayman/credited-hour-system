@@ -10,7 +10,7 @@ class FinanceController extends Controller
 {
     public function printTickets(Request $request)
     {
-        abort_unless(auth()->user()->can('finance.view'), 403);
+        abort_unless(auth()->user()->canAny(['finance.view', 'fee_issuance.print_ticket', 'fee_issuance.issue']), 403);
 
         $ticketNumbers = explode(',', $request->tickets);
         $tickets = StudentFeeTicket::with('student.level', 'student.section.department', 'year', 'discountUsages.discount')

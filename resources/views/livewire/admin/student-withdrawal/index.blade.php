@@ -54,22 +54,37 @@
             <table class="table table-hover align-middle">
                 <thead class="table-light">
                     <tr>
+                        @if(in_array('student', $withdrawalColumns, true))
                         <th>الطالب</th>
+                        @endif
+                        @if(in_array('semester', $withdrawalColumns, true))
                         <th>الترم</th>
+                        @endif
+                        @if(in_array('withdrawn_at', $withdrawalColumns, true))
                         <th>تاريخ السحب</th>
+                        @endif
+                        @if(in_array('withdrawn_by', $withdrawalColumns, true))
                         <th>بواسطة</th>
+                        @endif
+                        @if(in_array('refund_amount', $withdrawalColumns, true))
                         <th class="text-center">المستحقات</th>
+                        @endif
+                        @if(in_array('status', $withdrawalColumns, true))
                         <th class="text-center">الحالة</th>
+                        @endif
+                        @if(in_array('refund_confirmation', $withdrawalColumns, true))
                         <th>تأكيد الصرف</th>
+                        @endif
                         <th class="text-center">الإجراءات</th>
                     </tr>
                 </thead>
                 <tbody class="table-border-bottom-0">
                     @forelse($withdrawals as $withdrawal)
                         <tr wire:key="withdrawal-{{ $withdrawal->id }}">
+                            @if(in_array('student', $withdrawalColumns, true))
                             <td>
                                 @if($withdrawal->student)
-                                    <a href="{{ route('students.show', $withdrawal->student) }}" class="text-heading fw-medium">{{ $withdrawal->student->name }}</a>
+                                    <a href="{{ auth()->user()->can('student_profile.view') ? route('students.show', $withdrawal->student) : 'javascript:;' }}\" class="text-heading fw-medium">{{ $withdrawal->student->name }}</a>
                                     <small class="d-block text-muted">{{ $withdrawal->student->username }}</small>
                                 @else
                                     —
@@ -78,18 +93,30 @@
                                     <small class="d-block text-muted text-wrap" style="max-width: 240px">{{ $withdrawal->reason }}</small>
                                 @endif
                             </td>
+                            @endif
+                            @if(in_array('semester', $withdrawalColumns, true))
                             <td>
                                 {{ $withdrawal->year?->year ?? '—' }}
                                 <small class="d-block text-muted">{{ $withdrawal->semester?->label() }}</small>
                             </td>
+                            @endif
+                            @if(in_array('withdrawn_at', $withdrawalColumns, true))
                             <td>{{ $withdrawal->created_at->format('Y-m-d h:i A') }}</td>
+                            @endif
+                            @if(in_array('withdrawn_by', $withdrawalColumns, true))
                             <td>{{ $withdrawal->createdBy?->name ?? '—' }}</td>
+                            @endif
+                            @if(in_array('refund_amount', $withdrawalColumns, true))
                             <td class="text-center fw-medium">
                                 {{ number_format((float) ($withdrawal->isAwaitingRefund() ? $withdrawal->refund_amount : $withdrawal->refunded_amount), 2) }} ج.م
                             </td>
+                            @endif
+                            @if(in_array('status', $withdrawalColumns, true))
                             <td class="text-center">
                                 <span class="badge {{ $withdrawal->refund_status->badgeClass() }}">{{ $withdrawal->refund_status->label() }}</span>
                             </td>
+                            @endif
+                            @if(in_array('refund_confirmation', $withdrawalColumns, true))
                             <td>
                                 @if($withdrawal->confirmed_at)
                                     {{ $withdrawal->confirmedBy?->name ?? '—' }}
@@ -101,6 +128,7 @@
                                     <span class="text-muted">—</span>
                                 @endif
                             </td>
+                            @endif
                             <td class="text-center">
                                 @if($withdrawal->isAwaitingRefund())
                                     @can('student_withdrawals.confirm_refund')
@@ -114,7 +142,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center py-5 text-muted">
+                            <td colspan="{{ count($withdrawalColumns) + 1 }}" class="text-center py-5 text-muted">
                                 <i class="ti tabler-file-export d-block mb-2" style="font-size: 3rem;"></i>
                                 لا توجد طلبات سحب ملفات
                             </td>

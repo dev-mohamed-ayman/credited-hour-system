@@ -2,9 +2,9 @@
     <div class="app-brand demo ">
         <a href="javascript:void(0);" class="app-brand-link">
             <span class="app-brand-logo demo">
-                <img src="{{ asset('images/logo-icon.png') }}" alt="شعار المعهد" class="brand-logo-img">
+                <img src="{{ asset('images/aboukir-logo.png') }}" alt="معاهد أبوقير العليا" class="brand-logo-sidebar">
+                <img src="{{ asset('images/logo-icon.png') }}" alt="شعار المعهد" class="brand-logo-img brand-logo-collapsed">
             </span>
-            <span class="app-brand-text demo menu-text fw-bold ms-3">بوابة المرشدين</span>
         </a>
 
         <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">

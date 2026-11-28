@@ -10,6 +10,7 @@ use App\Models\Section;
 use App\Models\Student;
 use App\Models\StudentTransferRequest;
 use App\Services\StudentTransferService;
+use App\Support\PermissionCatalog;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -151,6 +152,7 @@ class Index extends Component
             ->paginate(15);
 
         return view('livewire.admin.student-transfer.index', [
+            'transferColumns' => PermissionCatalog::visibleColumns('student_transfers'),
             'requests' => $requests,
             'departments' => Department::query()->orderBy('name')->get(),
             'levels' => Level::query()->orderBy('id')->get(),

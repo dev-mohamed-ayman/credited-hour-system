@@ -22,7 +22,7 @@ beforeEach(function () {
     foreach (['discounts.view', 'discounts.create', 'finance.view', 'finance.create'] as $p) {
         Permission::firstOrCreate(['name' => $p, 'guard_name' => 'web']);
     }
-    $this->world['admin']->givePermissionTo(['discounts.view', 'discounts.create', 'finance.view', 'finance.create']);
+    grantWithDerivedPermissions($this->world['admin'], ['discounts.view', 'discounts.create', 'finance.view', 'finance.create']);
 });
 
 function autoSettleFee(array $world): AdditionalFee

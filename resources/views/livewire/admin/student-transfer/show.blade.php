@@ -129,6 +129,7 @@
         </div>
     </div>
 
+    @if(in_array('fee_comparison', $transferSections, true))
     {{-- مقارنة رسوم التخصصين --}}
     <div class="card mb-4">
         <div class="card-header border-bottom">
@@ -158,7 +159,9 @@
             </table>
         </div>
     </div>
+    @endif
 
+    @if(in_array('courses', $transferSections, true))
     {{-- المواد --}}
     <div class="card mb-4">
         <div class="card-header border-bottom d-flex justify-content-between align-items-center">
@@ -201,9 +204,11 @@
             @endforelse
         </div>
     </div>
+    @endif
 
     {{-- الحوافظ --}}
     <div class="row g-4 mb-4">
+        @if(in_array('paid_tickets', $transferSections, true))
         <div class="col-lg-6">
             <div class="card h-100">
                 <div class="card-header border-bottom">
@@ -233,6 +238,8 @@
                 </div>
             </div>
         </div>
+        @endif
+        @if(in_array('unpaid_tickets', $transferSections, true))
         <div class="col-lg-6">
             <div class="card h-100">
                 <div class="card-header border-bottom">
@@ -262,6 +269,7 @@
                 </div>
             </div>
         </div>
+        @endif
     </div>
 
     {{-- القرار --}}

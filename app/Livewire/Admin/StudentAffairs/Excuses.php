@@ -9,6 +9,7 @@ use App\Models\Student;
 use App\Models\StudentExcuse;
 use App\Models\Year;
 use App\Services\StudentExcuseService;
+use App\Support\PermissionCatalog;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
@@ -117,6 +118,8 @@ class Excuses extends Component
 
     public function render(): View
     {
+        abort_unless(auth()->user()->can('student_excuses.view'), 403);
+
         $student = $this->studentId
             ? Student::with(['level', 'section.department'])->find($this->studentId)
             : null;
@@ -125,6 +128,7 @@ class Excuses extends Component
         $semester = $this->semester ? Semester::tryFrom($this->semester) : null;
 
         return view('livewire.admin.student-affairs.excuses', [
+            'excuseColumns' => PermissionCatalog::visibleColumns('student_excuses'),
             'student' => $student,
             'excuses' => $student?->excuses()->with(['year', 'createdBy'])->latest('id')->get() ?? collect(),
             'termCourses' => $student && $year && $semester

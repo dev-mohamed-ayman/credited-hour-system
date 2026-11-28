@@ -69,26 +69,70 @@
                 </div>
             </div>
 
+            @unless ($is_super_admin)
+                <!-- Roles Card -->
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header border-bottom d-flex align-items-center justify-content-between">
+                            <div>
+                                <h5 class="card-title mb-0">الأدوار</h5>
+                                <small class="text-muted">المستخدم يأخذ كل صلاحيات الأدوار المختارة، وتقدر تضيف له صلاحيات زيادة من المصفوفة تحت.</small>
+                            </div>
+                            @can('roles.view')
+                                <a href="{{ route('roles.index') }}" class="btn btn-sm btn-label-primary" target="_blank">
+                                    <i class="ti tabler-shield me-1"></i> إدارة الأدوار
+                                </a>
+                            @endcan
+                        </div>
+                        <div class="card-body pt-4">
+                            @if ($roles->isEmpty())
+                                <p class="text-muted mb-0">لا توجد أدوار بعد. يمكنك إنشاء أدوار من صفحة إدارة الأدوار أو منح الصلاحيات مباشرة.</p>
+                            @else
+                                <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+                                    @foreach ($roles as $role)
+                                        <div class="col" wire:key="role-{{ $role->id }}">
+                                            <div class="form-check custom-option custom-option-basic h-100">
+                                                <label class="form-check-label custom-option-content" for="role-{{ $role->id }}">
+                                                    <input class="form-check-input" type="checkbox" value="{{ $role->id }}" id="role-{{ $role->id }}" wire:model.live="selectedRoles">
+                                                    <span class="custom-option-header">
+                                                        <span class="fw-medium">{{ $role->name }}</span>
+                                                        <span class="badge bg-label-secondary">{{ $role->permissions_count }} صلاحية</span>
+                                                    </span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+                            @error('selectedRoles.*') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                        </div>
+                    </div>
+                </div>
+            @endunless
+
             <!-- Permissions Matrix Card -->
             <div class="col-12">
                 <div class="card">
                     <div class="card-header border-bottom d-flex flex-column flex-md-row align-items-md-center justify-content-md-between gap-3">
-                        <div class="d-flex align-items-center gap-2">
-                            <h5 class="card-title mb-0">مصفوفة صلاحيات المستخدم</h5>
+                        <div>
+                            <h5 class="card-title mb-0">صلاحيات إضافية للمستخدم</h5>
+                            @unless ($is_super_admin)
+                                <small class="text-muted">الصلاحيات المعلّمة "من الدور" جاية من الأدوار المختارة. الباقي بيتمنح للمستخدم ده بس.</small>
+                            @endunless
                         </div>
-                        
+
                         <div class="d-flex align-items-center gap-3">
-                            <!-- Copy Permissions Select -->
-                            @if ($otherUsers->isNotEmpty() && !$is_super_admin)
+                            @if ($otherUsers->isNotEmpty() && ! $is_super_admin)
                                 <div class="d-flex align-items-center gap-2">
-                                    <label for="copy-select" class="text-nowrap small mb-0">نسخ الصلاحيات من:</label>
+                                    <label for="copy-select" class="text-nowrap small mb-0">نسخ من:</label>
                                     <select id="copy-select" class="form-select form-select-sm" style="min-width: 200px;"
                                             x-on:change="
                                                 if ($event.target.value) {
+                                                    const value = $event.target.value;
                                                     confirmAction(
                                                         'نسخ الصلاحيات',
-                                                        'هل أنت متأكد من نسخ صلاحيات المستخدم المختار؟ سيؤدي ذلك لاستبدال الصلاحيات المحددة حالياً.',
-                                                        () => { $wire.set('selectedUserIdToCopyFrom', $event.target.value); },
+                                                        'هل أنت متأكد من نسخ أدوار وصلاحيات المستخدم المختار؟ سيؤدي ذلك لاستبدال الاختيارات الحالية.',
+                                                        () => { $wire.set('selectedUserIdToCopyFrom', value); },
                                                         false
                                                     );
                                                     $event.target.value = '';
@@ -102,15 +146,15 @@
                                 </div>
                             @endif
 
-                            @if (!$is_super_admin)
+                            @unless ($is_super_admin)
                                 <div class="btn-group btn-group-sm">
                                     <button type="button" class="btn btn-outline-primary" wire:click="toggleAllPermissions(true)">تحديد الكل</button>
                                     <button type="button" class="btn btn-outline-secondary" wire:click="toggleAllPermissions(false)">إلغاء التحديد</button>
                                 </div>
-                            @endif
+                            @endunless
                         </div>
                     </div>
-                    
+
                     <div class="card-body pt-4">
                         @if ($is_super_admin)
                             <div class="alert alert-warning d-flex align-items-center mb-0" role="alert">
@@ -120,51 +164,14 @@
                                 </div>
                             </div>
                         @else
-                            <div class="row row-cols-1 row-cols-md-3 g-4">
-                                @foreach ($modules as $moduleKey => $module)
-                                    @php
-                                        // Check if all actions in this module are selected
-                                        $moduleActionNames = array_map(fn($act) => "{$moduleKey}.{$act}", array_keys($module['actions']));
-                                        $isAllModuleSelected = count(array_intersect($moduleActionNames, $selectedPermissions)) === count($moduleActionNames);
-                                    @endphp
-                                    <div class="col">
-                                        <div class="card border h-100 shadow-none">
-                                            <div class="card-header bg-light py-3 d-flex align-items-center justify-content-between border-bottom">
-                                                <span class="fw-bold text-heading small">{{ $module['label'] }}</span>
-                                                <div class="form-check mb-0">
-                                                    <input class="form-check-input" type="checkbox" id="all-{{ $moduleKey }}"
-                                                           {{ $isAllModuleSelected ? 'checked' : '' }}
-                                                           wire:change="toggleModulePermissions('{{ $moduleKey }}', $event.target.checked)">
-                                                    <label class="form-check-label small" for="all-{{ $moduleKey }}">
-                                                        الكل
-                                                    </label>
-                                                </div>
-                                            </div>
-                                            <div class="card-body pt-3">
-                                                <div class="d-flex flex-column gap-2">
-                                                    @foreach ($module['actions'] as $actionKey => $actionLabel)
-                                                        @php
-                                                            $permName = "{$moduleKey}.{$actionKey}";
-                                                        @endphp
-                                                        <div class="form-check">
-                                                            <input class="form-check-input" type="checkbox" 
-                                                                   value="{{ $permName }}" 
-                                                                   id="perm-{{ $moduleKey }}-{{ $actionKey }}"
-                                                                   wire:model="selectedPermissions">
-                                                            <label class="form-check-label text-body" for="perm-{{ $moduleKey }}-{{ $actionKey }}">
-                                                                {{ $actionLabel }}
-                                                            </label>
-                                                        </div>
-                                                    @endforeach
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
+                            @include('partials.permissions.matrix', [
+                                'menus' => $menus,
+                                'selectedPermissions' => $selectedPermissions,
+                                'inheritedPermissions' => $inheritedPermissions,
+                            ])
                         @endif
                     </div>
-                    
+
                     <div class="card-footer border-top d-flex align-items-center justify-content-end gap-2">
                         <a href="{{ route('users.index') }}" class="btn btn-label-secondary">إلغاء</a>
                         <button type="submit" class="btn btn-primary">حفظ البيانات</button>

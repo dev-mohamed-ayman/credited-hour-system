@@ -41,6 +41,8 @@ class StudentSearch extends Component
 
     public function render(): \Illuminate\View\View
     {
+        abort_unless(auth()->user()->can('student_search.view'), 403);
+
         return view('livewire.admin.student-search.index')
             ->extends('admin.layouts.app')
             ->section('content');

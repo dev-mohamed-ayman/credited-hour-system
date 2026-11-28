@@ -60,6 +60,21 @@ expect()->extend('toBeOne', function () {
 */
 
 /**
+ * Grants permissions the way a deploy would: the named ones plus every newer,
+ * finer-grained permission that `permissions:sync` derives from them.
+ *
+ * @param  array<int, string>|string  $permissions
+ */
+function grantWithDerivedPermissions(User $user, array|string $permissions): User
+{
+    app(\App\Services\PermissionSyncService::class)->sync();
+
+    $user->givePermissionTo(\App\Support\PermissionCatalog::impliedBy((array) $permissions));
+
+    return $user;
+}
+
+/**
  * Builds a student sitting in a department/level that charges 100 per hour
  * plus a flat 500 ministerial fee, with two 3-hour courses available.
  */
@@ -220,7 +235,7 @@ function transferWorld(): array
         'total_student_payment' => 3000,
     ]);
 
-    $world['admin']->givePermissionTo($permissions);
+    grantWithDerivedPermissions($world['admin'], $permissions);
 
     return $world + compact('targetDepartment', 'targetSection', 'permissions');
 }

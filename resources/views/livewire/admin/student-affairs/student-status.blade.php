@@ -96,6 +96,7 @@
 
     <!-- Student Status -->
     @if($student)
+        @if(in_array('info', $statusSections, true))
         <!-- Student Info -->
         <div class="card border-0 shadow-sm mb-4">
             <div class="card-header border-bottom">
@@ -135,9 +136,11 @@
                 </div>
             </div>
         </div>
+        @endif
 
         <!-- Registrations -->
-        @if($student->registrations && $student->registrations->count())
+        @if(! in_array('registrations', $statusSections, true))
+        @elseif($student->registrations && $student->registrations->count())
             @php
                 $yearGroups = $student->registrations->groupBy('year_id');
             @endphp
@@ -223,11 +226,11 @@
                                                         <table class="table table-hover align-middle mb-0">
                                                             <thead class="table-light">
                                                                 <tr>
-                                                                    <th class="py-3">كود المادة</th>
-                                                                    <th class="py-3">اسم المادة</th>
-                                                                    <th class="text-center py-3">عدد الساعات</th>
-                                                                    <th class="text-center py-3">التقدير</th>
-                                                                    @if($showScores)
+                                                                    @if(in_array('course_code', $statusColumns, true))<th class="py-3">كود المادة</th>@endif
+                                                                    @if(in_array('course_name', $statusColumns, true))<th class="py-3">اسم المادة</th>@endif
+                                                                    @if(in_array('hours', $statusColumns, true))<th class="text-center py-3">عدد الساعات</th>@endif
+                                                                    @if(in_array('grade', $statusColumns, true))<th class="text-center py-3">التقدير</th>@endif
+                                                                    @if($showScores && in_array('score', $statusColumns, true))
                                                                         <th class="text-center py-3">الدرجة</th>
                                                                     @endif
                                                                 </tr>
@@ -239,15 +242,22 @@
                                                                         $grade = $courseReg->grade;
                                                                     @endphp
                                                                     <tr>
+                                                                        @if(in_array('course_code', $statusColumns, true))
                                                                         <td>
                                                                             <span class="fw-medium">{{ $course?->code ?? '-' }}</span>
                                                                         </td>
+                                                                        @endif
+                                                                        @if(in_array('course_name', $statusColumns, true))
                                                                         <td class="fw-medium text-heading">
                                                                             {{ $course?->name ?? 'مادة غير محددة' }}
                                                                         </td>
+                                                                        @endif
+                                                                        @if(in_array('hours', $statusColumns, true))
                                                                         <td class="text-center">
                                                                             {{ $course?->hours ?? '-' }} ساعة
                                                                         </td>
+                                                                        @endif
+                                                                        @if(in_array('grade', $statusColumns, true))
                                                                         <td class="text-center">
                                                                             @if($grade)
                                                                                 @php
@@ -265,7 +275,8 @@
                                                                                 <span class="text-muted">-</span>
                                                                             @endif
                                                                         </td>
-                                                                        @if($showScores)
+                                                                        @endif
+                                                                        @if($showScores && in_array('score', $statusColumns, true))
                                                                             <td class="text-center text-muted">-</td>
                                                                         @endif
                                                                     </tr>
@@ -273,6 +284,7 @@
                                                             </tbody>
                                                         </table>
                                                     </div>
+                                                    @if(in_array('gpa', $statusSections, true))
                                                     <div class="card-footer border-top p-4">
                                                         <div class="row g-4">
                                                             <div class="col-md-4">
@@ -295,6 +307,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
+                                                    @endif
                                                 </div>
                                             </div>
                                         </div>

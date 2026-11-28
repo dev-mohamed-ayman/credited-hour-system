@@ -185,7 +185,7 @@
                             <tr wire:key="term-row-{{ $index }}-{{ $row['code'] }}">
                                 <td>
                                     @can('students.view')
-                                        <a href="{{ route('students.show', $row['student_id']) }}" target="_blank" title="مراجعة درجات الطالب">{{ $row['code'] }}</a>
+                                        <a href="{{ auth()->user()->can('student_profile.view') ? route('students.show', $row['student_id']) : 'javascript:;' }}\" target="_blank" title="مراجعة درجات الطالب">{{ $row['code'] }}</a>
                                     @else
                                         {{ $row['code'] }}
                                     @endcan

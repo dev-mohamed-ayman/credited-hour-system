@@ -2,9 +2,9 @@
     <div class="app-brand demo ">
         <a href="{{ route('dashboard') }}" class="app-brand-link">
             <span class="app-brand-logo demo">
-                <img src="{{ asset('images/logo-icon.png') }}" alt="شعار المعهد" class="brand-logo-img">
+                <img src="{{ asset('images/aboukir-logo.png') }}" alt="معاهد أبوقير العليا" class="brand-logo-sidebar">
+                <img src="{{ asset('images/logo-icon.png') }}" alt="شعار المعهد" class="brand-logo-img brand-logo-collapsed">
             </span>
-            <span class="app-brand-text demo menu-text fw-bold ms-3">نظام الساعات المعتمدة</span>
         </a>
 
         <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
@@ -61,7 +61,7 @@
             <span class="menu-header-text">الطلاب والأكاديميا</span>
         </li>
 
-        @canany(['students.view', 'students.create', 'student_warnings.view', 'student_excuses.view', 'student_transfers.view', 'finance.view', 'student_activities.view', 'student_withdrawals.view'])
+        @canany(['students.create', 'students.view', 'student_search.view', 'student_status.view', 'seat_numbers.view', 'student_excuses.view', 'student_withdrawals.view', 'student_activities.view', 'fee_issuance.view', 'student_financial_status.view', 'student_cards_print.view', 'seat_numbers_print.view', 'certificates_print.view', 'student_warnings.view', 'student_transfers.view'])
     <li
         class="menu-item {{isActiveRoute(['students.*', 'print.student.cards.*', 'print.seat.numbers.*', 'print.certificates.*', 'student-warnings.*', 'student-search.*', 'student-activities.*', 'student-withdrawals.*', 'student-transfers.*', 'admin.finance.fee-issuance', 'admin.finance.student-financial-status', 'admin.student-affairs.student-status', 'admin.student-affairs.seat-numbers', 'admin.student-affairs.excuses'], true)}}"
     >
@@ -83,16 +83,22 @@
                         <div data-i18n="قائمة الطلاب">قائمة الطلاب</div>
                     </a>
                 </li>
+                @endcan
+                @can('student_search.view')
                 <li class="menu-item {{isActiveRoute('student-search.index')}}">
                     <a href="{{route('student-search.index')}}" class="menu-link">
                         <div data-i18n="البحث عن طالب">البحث عن طالب</div>
                     </a>
                 </li>
+                @endcan
+                @can('student_status.view')
                 <li class="menu-item {{isActiveRoute('admin.student-affairs.student-status')}}">
                     <a href="{{route('admin.student-affairs.student-status')}}" class="menu-link">
                         <div data-i18n="موقف الطالب">موقف الطالب</div>
                     </a>
                 </li>
+                @endcan
+                @can('seat_numbers.view')
                 <li class="menu-item {{isActiveRoute('admin.student-affairs.seat-numbers')}}">
                     <a href="{{route('admin.student-affairs.seat-numbers')}}" class="menu-link">
                         <div data-i18n="أرقام الجلوس">أرقام الجلوس</div>
@@ -120,30 +126,35 @@
                     </a>
                 </li>
                 @endcan
-                @can('finance.view')
+                @can('fee_issuance.view')
                 <li class="menu-item {{isActiveRoute('admin.finance.fee-issuance')}}">
                     <a href="{{route('admin.finance.fee-issuance')}}" class="menu-link">
                         <div data-i18n="إصدار حافظة مصاريف">إصدار حافظة مصاريف</div>
                     </a>
                 </li>
+                @endcan
+                @can('student_financial_status.view')
                 <li class="menu-item {{isActiveRoute('admin.finance.student-financial-status')}}">
                     <a href="{{route('admin.finance.student-financial-status')}}" class="menu-link">
                         <div data-i18n="بيان الحالة المالية">بيان الحالة المالية</div>
                     </a>
                 </li>
                 @endcan
-
-                @can('students.view')
+                @can('student_cards_print.view')
                 <li class="menu-item {{isActiveRoute('print.student.cards.index')}}">
                     <a href="{{route('print.student.cards.index')}}" class="menu-link">
                         <div data-i18n="طباعة الكارنيهات">طباعة الكارنيهات</div>
                     </a>
                 </li>
+                @endcan
+                @can('seat_numbers_print.view')
                 <li class="menu-item {{isActiveRoute('print.seat.numbers.index')}}">
                     <a href="{{route('print.seat.numbers.index')}}" class="menu-link">
                         <div data-i18n="طباعة أرقام الجلوس">طباعة أرقام الجلوس</div>
                     </a>
                 </li>
+                @endcan
+                @can('certificates_print.view')
                 <li class="menu-item {{isActiveRoute('print.certificates.index')}}">
                     <a href="{{route('print.certificates.index')}}" class="menu-link">
                         <div data-i18n="طباعة شهادات التخرج">طباعة شهادات التخرج</div>
@@ -410,8 +421,8 @@
         </li>
         @endcanany
 
-        @canany(['registration_fees.view', 'additional_fees.view', 'years.view', 'users.view', 'settings.view', 'course_registration_settings.view'])
-        <li class="menu-item {{isActiveRoute(['registration-fees.*', 'additional-fees.*', 'years.*', 'users.*', 'setting.*', 'course-registration-settings.*'], true)}}">
+        @canany(['registration_fees.view', 'additional_fees.view', 'years.view', 'users.view', 'roles.view', 'settings.view', 'course_registration_settings.view'])
+        <li class="menu-item {{isActiveRoute(['registration-fees.*', 'additional-fees.*', 'years.*', 'users.*', 'roles.*', 'setting.*', 'course-registration-settings.*'], true)}}">
             <a href="javascript:void(0)" class="menu-link menu-toggle">
                 <i class="menu-icon icon-base ti tabler-settings"></i>
                 <div data-i18n="الإعدادات المتقدمة">الإعدادات المتقدمة</div>
@@ -437,6 +448,14 @@
                 <li class="menu-item {{isActiveRoute('users.*')}}">
                     <a href="{{route('users.index')}}" class="menu-link">
                         <div data-i18n="إدارة المستخدمين">إدارة المستخدمين</div>
+                    </a>
+                </li>
+                @endcan
+
+                @can('roles.view')
+                <li class="menu-item {{isActiveRoute('roles.*')}}">
+                    <a href="{{route('roles.index')}}" class="menu-link">
+                        <div data-i18n="الأدوار">الأدوار</div>
                     </a>
                 </li>
                 @endcan

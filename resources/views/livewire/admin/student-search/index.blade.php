@@ -63,6 +63,7 @@
     {{-- Student Data --}}
     @if($student)
         <div class="row g-4">
+            @if(auth()->user()->can('student_search.section.summary'))
             {{-- Profile Card --}}
             <div class="col-xl-4 col-lg-4 col-md-5">
                 <div class="card border-0 shadow-sm overflow-hidden">
@@ -151,10 +152,12 @@
                     </div>
                 @endif
             </div>
+            @endif
 
             {{-- Details --}}
             <div class="col-xl-8 col-lg-8 col-md-7">
 
+                @if(auth()->user()->can('student_search.section.details'))
                 {{-- Main info card --}}
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-header border-bottom d-flex align-items-center justify-content-between">
@@ -162,10 +165,12 @@
                             <i class="ti tabler-file-description me-2 text-primary"></i>
                             بيانات الطالب التفصيلية
                         </h5>
+                        @can('student_profile.print_report')
                         <a href="{{ route('students.print-report', $student->id) }}" target="_blank" class="btn btn-sm btn-label-secondary">
                             <i class="ti tabler-printer me-1"></i>
                             طباعة التقرير
                         </a>
+                        @endcan
                     </div>
                     <div class="card-body pt-4">
                         <div class="row g-4">
@@ -362,7 +367,9 @@
                         </div>
                     </div>
                 </div>
+                @endif
 
+                @if(auth()->user()->can('student_search.section.warnings'))
                 {{-- Warnings card --}}
                 <div class="card border-0 shadow-sm">
                     <div class="card-header border-bottom d-flex align-items-center justify-content-between">
@@ -422,6 +429,7 @@
                         </table>
                     </div>
                 </div>
+                @endif
 
             </div>
         </div>

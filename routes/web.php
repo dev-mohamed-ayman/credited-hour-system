@@ -85,19 +85,19 @@ Route::middleware(['auth'])->group(function () {
     Route::get('year-settings', \App\Livewire\Admin\YearSettings::class)->name('year-settings.index')->middleware('permission:years.edit');
 
     // Student Affairs Routes
-    Route::get('student-affairs/student-status', \App\Livewire\Admin\StudentAffairs\StudentStatus::class)->name('admin.student-affairs.student-status')->middleware('permission:students.view');
+    Route::get('student-affairs/student-status', \App\Livewire\Admin\StudentAffairs\StudentStatus::class)->name('admin.student-affairs.student-status')->middleware('permission:student_status.view');
     Route::get('student-affairs/excuses', \App\Livewire\Admin\StudentAffairs\Excuses::class)->name('admin.student-affairs.excuses')->middleware('permission:student_excuses.view');
-    Route::get('student-affairs/seat-numbers', \App\Livewire\Admin\StudentAffairs\SeatNumbers::class)->name('admin.student-affairs.seat-numbers')->middleware('permission:students.view');
+    Route::get('student-affairs/seat-numbers', \App\Livewire\Admin\StudentAffairs\SeatNumbers::class)->name('admin.student-affairs.seat-numbers')->middleware('permission:seat_numbers.view');
 
     // Finance Routes
-    Route::get('finance/fee-issuance', \App\Livewire\Admin\Finance\FeeIssuance::class)->name('admin.finance.fee-issuance')->middleware('permission:finance.view');
+    Route::get('finance/fee-issuance', \App\Livewire\Admin\Finance\FeeIssuance::class)->name('admin.finance.fee-issuance')->middleware('permission:fee_issuance.view');
     Route::get('finance/fee-payment', \App\Livewire\Admin\Finance\FeePayment::class)->name('admin.finance.fee-payment')->middleware('permission:finance.view');
     Route::get('finance/daily-payments', \App\Livewire\Admin\Finance\DailyPayments::class)->name('admin.finance.daily-payments')->middleware('permission:finance.view');
-    Route::get('finance/student-financial-status', \App\Livewire\Admin\Finance\StudentFinancialStatus::class)->name('admin.finance.student-financial-status')->middleware('permission:finance.view');
+    Route::get('finance/student-financial-status', \App\Livewire\Admin\Finance\StudentFinancialStatus::class)->name('admin.finance.student-financial-status')->middleware('permission:student_financial_status.view');
     Route::get('finance/wallet-management', \App\Livewire\Admin\Finance\WalletManagement::class)->name('admin.finance.wallet-management')->middleware('permission:finance.view');
     Route::get('finance/wallets-report', \App\Livewire\Admin\Finance\WalletsReport::class)->name('admin.finance.wallets-report')->middleware('permission:finance.view');
     Route::get('finance/students-review', \App\Livewire\Admin\Finance\StudentPaymentsReview::class)->name('admin.finance.students-review')->middleware('permission:finance.view');
-    Route::get('finance/print-tickets', [\App\Http\Controllers\Admin\FinanceController::class, 'printTickets'])->name('admin.finance.print-tickets')->middleware('permission:finance.view');
+    Route::get('finance/print-tickets', [\App\Http\Controllers\Admin\FinanceController::class, 'printTickets'])->name('admin.finance.print-tickets')->middleware('permission:finance.view|fee_issuance.print_ticket|fee_issuance.issue');
     Route::get('finance/discounts', \App\Livewire\Admin\Finance\Discounts\Index::class)->name('admin.finance.discounts')->middleware('permission:discounts.view');
 
     // Course Routes
@@ -125,16 +125,16 @@ Route::middleware(['auth'])->group(function () {
     Route::get('transfer-equivalency', \App\Livewire\Admin\TransferEquivalency\Index::class)->name('admin.transfer-equivalency.index')->middleware('permission:transfer_equivalency.view');
 
     // Student Routes
-    Route::get('students/print-cards', [StudentController::class, 'printCardsIndex'])->name('print.student.cards.index')->middleware('permission:students.view');
-    Route::post('students/print-cards', [StudentController::class, 'printCards'])->name('print.student.cards.print')->middleware('permission:students.view');
-    Route::get('students/print-seat-numbers', [StudentController::class, 'printSeatNumbersIndex'])->name('print.seat.numbers.index')->middleware('permission:students.view');
-    Route::post('students/print-seat-numbers', [StudentController::class, 'printSeatNumbers'])->name('print.seat.numbers.print')->middleware('permission:students.view');
-    Route::get('students/print-certificates', [StudentController::class, 'printCertificatesIndex'])->name('print.certificates.index')->middleware('permission:students.view');
-    Route::post('students/print-certificates', [StudentController::class, 'printCertificates'])->name('print.certificates.print')->middleware('permission:students.view');
-    Route::get('students/print-report/{student}', [StudentController::class, 'printReport'])->name('students.print-report')->middleware('permission:students.view');
-    Route::get('students/search', [\App\Http\Controllers\Admin\StudentController::class, 'searchIndex'])->name('students.search.index')->middleware('permission:students.view');
-    Route::get('students/bulk-update', \App\Livewire\Admin\Student\BulkUpdate::class)->name('students.bulk-update')->middleware('permission:students.edit');
-    Route::resource('students', StudentController::class)->middleware('permission:students.view');
+    Route::get('students/print-cards', [StudentController::class, 'printCardsIndex'])->name('print.student.cards.index')->middleware('permission:student_cards_print.view');
+    Route::post('students/print-cards', [StudentController::class, 'printCards'])->name('print.student.cards.print')->middleware('permission:student_cards_print.view');
+    Route::get('students/print-seat-numbers', [StudentController::class, 'printSeatNumbersIndex'])->name('print.seat.numbers.index')->middleware('permission:seat_numbers_print.view');
+    Route::post('students/print-seat-numbers', [StudentController::class, 'printSeatNumbers'])->name('print.seat.numbers.print')->middleware('permission:seat_numbers_print.view');
+    Route::get('students/print-certificates', [StudentController::class, 'printCertificatesIndex'])->name('print.certificates.index')->middleware('permission:certificates_print.view');
+    Route::post('students/print-certificates', [StudentController::class, 'printCertificates'])->name('print.certificates.print')->middleware('permission:certificates_print.view');
+    Route::get('students/print-report/{student}', [StudentController::class, 'printReport'])->name('students.print-report')->middleware('permission:student_profile.print_report');
+    Route::get('students/search', [\App\Http\Controllers\Admin\StudentController::class, 'searchIndex'])->name('students.search.index')->middleware('permission:student_search.view');
+    Route::get('students/bulk-update', \App\Livewire\Admin\Student\BulkUpdate::class)->name('students.bulk-update')->middleware('permission:students.bulk_update');
+    Route::resource('students', StudentController::class)->only(['index', 'create', 'show', 'edit']);
 
     // Student Warning Routes
     Route::get('student-warnings', \App\Livewire\Admin\StudentWarning\Index::class)->name('student-warnings.index')->middleware('permission:student_warnings.view');
@@ -145,7 +145,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('student-transfers/{transferRequest}', \App\Livewire\Admin\StudentTransfer\Show::class)->name('student-transfers.show')->middleware('permission:student_transfers.view');
 
     // Student Search Route
-    Route::get('student-search', \App\Livewire\Admin\StudentSearch::class)->name('student-search.index')->middleware('permission:students.view');
+    Route::get('student-search', \App\Livewire\Admin\StudentSearch::class)->name('student-search.index')->middleware('permission:student_search.view');
 
     // Student Withdrawal Routes
     Route::get('student-withdrawals', \App\Livewire\Admin\StudentWithdrawal\Index::class)->name('student-withdrawals.index')->middleware('permission:student_withdrawals.view');
@@ -186,6 +186,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('users', \App\Livewire\Admin\User\Index::class)->name('users.index')->middleware('permission:users.view');
     Route::get('users/create', \App\Livewire\Admin\User\Form::class)->name('users.create')->middleware('permission:users.create');
     Route::get('users/{user}/edit', \App\Livewire\Admin\User\Form::class)->name('users.edit')->middleware('permission:users.edit');
+    Route::get('roles', \App\Livewire\Admin\Role\Index::class)->name('roles.index')->middleware('permission:roles.view');
+    Route::get('roles/create', \App\Livewire\Admin\Role\Form::class)->name('roles.create')->middleware('permission:roles.create');
+    Route::get('roles/{role}/edit', \App\Livewire\Admin\Role\Form::class)->name('roles.edit')->middleware('permission:roles.edit');
 });
 // Advisor Routes
 Route::prefix('advisor')->name('advisor.')->group(function () {

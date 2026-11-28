@@ -12,12 +12,13 @@
             </div>
 
             <div class="d-flex align-items-center gap-2">
+                @can('students.choose_columns')
                 <div class="dropdown">
                     <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="ti tabler-layout-columns me-1"></i> الأعمدة
                     </button>
                     <div class="dropdown-menu dropdown-menu-end p-3" style="min-width: 200px;">
-                        @foreach($availableColumns as $column)
+                        @foreach($this->allowedColumns as $column)
                             <div class="form-check mb-2">
                                 <input class="form-check-input" type="checkbox" wire:model.live="selectedColumns"
                                        value="{{ $column['key'] }}" id="col-{{ $column['key'] }}">
@@ -28,28 +29,33 @@
                         @endforeach
                     </div>
                 </div>
+                @endcan
 
+                @can('students.filter')
                 <button type="button" wire:click="toggleFilters" class="btn {{ $showFilters ? 'btn-label-primary' : 'btn-outline-primary' }}">
                     <i class="ti tabler-filter me-1"></i>
                     تصفية
                 </button>
+                @endcan
                 <div class="input-group input-group-merge w-100" style="min-width: 300px;">
                     <span class="input-group-text"><i class="ti tabler-search"></i></span>
                     <input type="text" wire:model.live.debounce.300ms="search" class="form-control"
                            placeholder="بحث باسم الطالب، كود المستخدم، الرقم القومي...">
                 </div>
-                @can('students.edit')
+                @can('students.bulk_update')
                     <a href="{{ route('students.bulk-update') }}" class="btn btn-label-success text-nowrap">
                         <i class="ti tabler-file-spreadsheet me-1"></i> تعديل بشيت Excel
                     </a>
                 @endcan
+                @can('students.create')
                 <a href="{{ route('students.create') }}" class="btn btn-primary text-nowrap">
                     <i class="ti tabler-plus me-1"></i> إضافة طالب
                 </a>
+                @endcan
             </div>
         </div>
 
-        @if($showFilters)
+        @if($showFilters && auth()->user()->can('students.filter'))
             <div class="mt-3 p-3 bg-light rounded border">
                 <div class="row g-3">
                     <div class="col-md-3">
@@ -146,8 +152,8 @@
         <table class="table table-hover">
             <thead class="table-light">
             <tr>
-                @foreach($availableColumns as $col)
-                    @if(in_array($col['key'], $selectedColumns))
+                @foreach($this->allowedColumns as $col)
+                    @if(in_array($col['key'], $visibleColumns))
                         @if(in_array($col['key'], ['name', 'username', 'score']))
                             <th class="fw-bold cursor-pointer select-none" wire:click="sortBy('{{ $col['key'] === 'score' ? 'score' : ($col['key'] === 'username' ? 'username' : 'name') }}')"
                                 style="cursor: pointer;">
@@ -161,16 +167,21 @@
                         @endif
                     @endif
                 @endforeach
+                @canany(['student_profile.view', 'students.edit', 'students.delete'])
                 <th class="fw-bold text-center">الإجراءات</th>
+                @endcanany
             </tr>
             </thead>
             <tbody class="table-border-bottom-0">
+            @php
+                $canOpenProfile = auth()->user()->can('student_profile.view');
+            @endphp
             @forelse($students as $student)
-                <tr>
-                    @if(in_array('name', $selectedColumns))
+                <tr wire:key="student-{{ $student->id }}">
+                    @if(in_array('name', $visibleColumns))
                         <td>
                             <div class="d-flex justify-content-start align-items-center">
-                                <a href="{{ route('students.show', $student) }}" class="avatar-wrapper me-3">
+                                <a href="{{ $canOpenProfile ? route('students.show', $student) : 'javascript:;' }}" class="avatar-wrapper me-3">
                                     <div class="avatar avatar-sm">
                                         @if($student->image)
                                             <img src="{{ asset('storage/' . $student->image) }}" alt="Avatar"
@@ -183,34 +194,34 @@
                                     </div>
                                 </a>
                                 <div class="d-flex flex-column">
-                                    <a href="{{ route('students.show', $student) }}" class="text-heading fw-medium text-decoration-none hover-primary">
+                                    <a href="{{ $canOpenProfile ? route('students.show', $student) : 'javascript:;' }}" class="text-heading fw-medium text-decoration-none hover-primary">
                                         {{ $student->name }}
                                     </a>
-                                    @if(!in_array('email', $selectedColumns))
+                                    @if(!in_array('email', $visibleColumns) && auth()->user()->can('students.column.email'))
                                         <small class="text-muted">{{ $student->email ?? 'لا يوجد بريد' }}</small>
                                     @endif
                                 </div>
                             </div>
                         </td>
                     @endif
-                    @if(in_array('username', $selectedColumns))
+                    @if(in_array('username', $visibleColumns))
                         <td>
                             <span class="badge bg-label-info">{{ $student->username }}</span>
                         </td>
                     @endif
-                    @if(in_array('national_id', $selectedColumns))
+                    @if(in_array('national_id', $visibleColumns))
                         <td>{{ $student->national_id }}</td>
                     @endif
-                    @if(in_array('email', $selectedColumns))
+                    @if(in_array('email', $visibleColumns))
                         <td>{{ $student->email ?? 'لا يوجد بريد' }}</td>
                     @endif
-                    @if(in_array('phone', $selectedColumns))
+                    @if(in_array('phone', $visibleColumns))
                         <td>{{ $student->phone ?? 'لا يوجد هاتف' }}</td>
                     @endif
-                    @if(in_array('gender', $selectedColumns))
+                    @if(in_array('gender', $visibleColumns))
                         <td>{{ $student->gender == 'male' ? 'ذكر' : 'أنثى' }}</td>
                     @endif
-                    @if(in_array('score', $selectedColumns))
+                    @if(in_array('score', $visibleColumns))
                         <td>
                             <div class="d-flex flex-column">
                                 <span class="fw-medium">{{ $student->score }}</span>
@@ -218,13 +229,13 @@
                             </div>
                         </td>
                     @endif
-                    @if(in_array('level', $selectedColumns))
+                    @if(in_array('level', $visibleColumns))
                         <td>{{ $student->level?->name }}</td>
                     @endif
-                    @if(in_array('section', $selectedColumns))
+                    @if(in_array('section', $visibleColumns))
                         <td>{{ $student->section?->name }}</td>
                     @endif
-                    @if(in_array('academic_advisor', $selectedColumns))
+                    @if(in_array('academic_advisor', $visibleColumns))
                         <td>
                             @if($student->academicAdvisor)
                                 <span class="badge bg-label-primary">{{ $student->academicAdvisor->name }}</span>
@@ -233,7 +244,7 @@
                             @endif
                         </td>
                     @endif
-                    @if(in_array('status', $selectedColumns))
+                    @if(in_array('status', $visibleColumns))
                         <td>
                             @php
                                 $statusClass = match($student->status?->value) {
@@ -251,76 +262,77 @@
                                 </span>
                         </td>
                     @endif
-                    @if(in_array('plain_password', $selectedColumns))
+                    @if(in_array('plain_password', $visibleColumns))
                         <td><code class="text-dark">{{ $student->plain_password }}</code></td>
                     @endif
-                    @if(in_array('national_id_place', $selectedColumns))
+                    @if(in_array('national_id_place', $visibleColumns))
                         <td>{{ $student->national_id_place }}</td>
                     @endif
-                    @if(in_array('nationality', $selectedColumns))
+                    @if(in_array('nationality', $visibleColumns))
                         <td>{{ $student->nationality?->name }}</td>
                     @endif
-                    @if(in_array('country', $selectedColumns))
+                    @if(in_array('country', $visibleColumns))
                         <td>{{ $student->country?->name }}</td>
                     @endif
-                    @if(in_array('city', $selectedColumns))
+                    @if(in_array('city', $visibleColumns))
                         <td>{{ $student->city?->name }}</td>
                     @endif
-                    @if(in_array('birth_date', $selectedColumns))
+                    @if(in_array('birth_date', $visibleColumns))
                         <td>{{ $student->birth_date ? \Carbon\Carbon::parse($student->birth_date)->format('Y-m-d') : '-' }}</td>
                     @endif
-                    @if(in_array('certificate_type', $selectedColumns))
+                    @if(in_array('certificate_type', $visibleColumns))
                         <td>{{ $student->certificateType?->name }}</td>
                     @endif
-                    @if(in_array('seat_number', $selectedColumns))
+                    @if(in_array('seat_number', $visibleColumns))
                         <td>{{ $student->seat_number }}</td>
                     @endif
-                    @if(in_array('student_scores', $selectedColumns))
+                    @if(in_array('student_scores', $visibleColumns))
                         <td>{{ $student->scores->pluck('score')->join(', ') ?: '-' }}</td>
                     @endif
-                    @if(in_array('total_score', $selectedColumns))
+                    @if(in_array('total_score', $visibleColumns))
                         <td>{{ $student->certificateType?->total_score ?? '-' }}</td>
                     @endif
-                    @if(in_array('english_score', $selectedColumns))
+                    @if(in_array('english_score', $visibleColumns))
                         <td>{{ $student->scores->where('requirement.subject_name', 'اللغة الإنجليزية')->first()?->score ?? '-' }}</td>
                     @endif
-                    @if(in_array('graduation_date', $selectedColumns))
+                    @if(in_array('graduation_date', $visibleColumns))
                         <td>{{ $student->graduation_date ? \Carbon\Carbon::parse($student->graduation_date)->format('Y-m-d') : '-' }}</td>
                     @endif
-                    @if(in_array('enrollment_date', $selectedColumns))
+                    @if(in_array('enrollment_date', $visibleColumns))
                         <td>{{ $student->created_at ? $student->created_at->format('Y-m-d') : '-' }}</td>
                     @endif
-                    @if(in_array('application_category', $selectedColumns))
+                    @if(in_array('application_category', $visibleColumns))
                         <td>{{ $student->application_category?->label() ?? '-' }}</td>
                     @endif
-                    @if(in_array('religion', $selectedColumns))
+                    @if(in_array('religion', $visibleColumns))
                         <td>{{ $student->religion ?? '-' }}</td>
                     @endif
-                    @if(in_array('address', $selectedColumns))
+                    @if(in_array('address', $visibleColumns))
                         <td>{{ $student->address ?? '-' }}</td>
                     @endif
-                    @if(in_array('landline_phone', $selectedColumns))
+                    @if(in_array('landline_phone', $visibleColumns))
                         <td>{{ $student->landline_phone ?? '-' }}</td>
                     @endif
-                    @if(in_array('guardian_job', $selectedColumns))
+                    @if(in_array('guardian_job', $visibleColumns))
                         <td>{{ $student->guardian_job ?? '-' }}</td>
                     @endif
-                    @if(in_array('guardian_phone_1', $selectedColumns))
+                    @if(in_array('guardian_phone_1', $visibleColumns))
                         <td>{{ $student->guardian_phone_1 ?? '-' }}</td>
                     @endif
-                    @if(in_array('guardian_phone_2', $selectedColumns))
+                    @if(in_array('guardian_phone_2', $visibleColumns))
                         <td>{{ $student->guardian_phone_2 ?? '-' }}</td>
                     @endif
-                    @if(in_array('study_status', $selectedColumns))
+                    @if(in_array('study_status', $visibleColumns))
                         <td>{{ $student->study_status?->label() ?? '-' }}</td>
                     @endif
-                    @if(in_array('department', $selectedColumns))
+                    @if(in_array('department', $visibleColumns))
                         <td>{{ $student->section?->department?->name ?? '-' }}</td>
                     @endif
-                    @if(in_array('is_foreign', $selectedColumns))
+                    @if(in_array('is_foreign', $visibleColumns))
                         <td>
                             <div class="form-check form-switch d-inline-block">
                                 <input class="form-check-input cursor-pointer" type="checkbox"
+                                       @cannot('students.toggle_is_foreign') disabled @endcannot
                                        wire:click="toggleBoolean({{ $student->id }}, 'is_foreign')"
                                        wire:loading.attr="disabled"
                                        wire:target="toggleBoolean({{ $student->id }}, 'is_foreign')"
@@ -328,13 +340,14 @@
                             </div>
                         </td>
                     @endif
-                    @if(in_array('status_notes', $selectedColumns))
+                    @if(in_array('status_notes', $visibleColumns))
                         <td>{{ \Illuminate\Support\Str::limit($student->status_notes, 30, '...') ?: '-' }}</td>
                     @endif
-                    @if(in_array('military_education_passed', $selectedColumns))
+                    @if(in_array('military_education_passed', $visibleColumns))
                         <td>
                             <div class="form-check form-switch d-inline-block">
                                 <input class="form-check-input cursor-pointer" type="checkbox"
+                                       @cannot('students.toggle_military') disabled @endcannot
                                        wire:click="toggleBoolean({{ $student->id }}, 'military_education_passed')"
                                        wire:loading.attr="disabled"
                                        wire:target="toggleBoolean({{ $student->id }}, 'military_education_passed')"
@@ -342,12 +355,13 @@
                             </div>
                         </td>
                     @endif
-                    @if(in_array('year', $selectedColumns))
+                    @if(in_array('year', $visibleColumns))
                         <td>{{ $student->year?->year ?? '-' }}</td>
                     @endif
-                    @if(in_array('semester', $selectedColumns))
+                    @if(in_array('semester', $visibleColumns))
                         <td>{{ $student->semester?->label() ?? '-' }}</td>
                     @endif
+                    @canany(['student_profile.view', 'students.edit', 'students.delete'])
                     <td class="text-center">
                         <div class="d-inline-block">
                             <a href="javascript:;" class="btn btn-sm btn-icon dropdown-toggle hide-arrow"
@@ -355,23 +369,30 @@
                                 <i class="ti tabler-dots-vertical"></i>
                             </a>
                             <div class="dropdown-menu dropdown-menu-end">
-                                <a href="{{ route('students.show', $student) }}" class="dropdown-item">
+                                @can('student_profile.view')
+                                <a href="{{ auth()->user()->can('student_profile.view') ? route('students.show', $student) : 'javascript:;' }}\" class="dropdown-item">
                                     <i class="ti tabler-eye me-1"></i> عرض التفاصيل
                                 </a>
+                                @endcan
+                                @can('students.edit')
                                 <a href="{{ route('students.edit', $student) }}" class="dropdown-item">
                                     <i class="ti tabler-edit me-1"></i> تعديل
                                 </a>
+                                @endcan
+                                @can('students.delete')
                                 <button type="button" class="dropdown-item text-danger"
                                         onclick="confirmDeleteStudent({{ $student->id }}, '{{ $student->name }}')">
                                     <i class="ti tabler-trash me-1"></i> حذف
                                 </button>
+                                @endcan
                             </div>
                         </div>
                     </td>
+                    @endcanany
                 </tr>
             @empty
                 <tr>
-                    <td colspan="{{ count($selectedColumns) + 1 }}" class="text-center py-5 text-muted">
+                    <td colspan="{{ count($visibleColumns) + 1 }}" class="text-center py-5 text-muted">
                         <div class="d-flex flex-column align-items-center">
                             <i class="ti tabler-user-off d-block mb-2" style="font-size: 3rem;"></i>
                             لا يوجد طلاب مطابقين للبحث

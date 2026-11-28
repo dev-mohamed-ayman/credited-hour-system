@@ -59,18 +59,31 @@
             <table class="table table-hover">
                 <thead class="table-light">
                     <tr>
+                        @if(in_array('student', $transferColumns, true))
                         <th>الطالب</th>
+                        @endif
+                        @if(in_array('from', $transferColumns, true))
                         <th>من</th>
+                        @endif
+                        @if(in_array('to', $transferColumns, true))
                         <th>إلى</th>
+                        @endif
+                        @if(in_array('refund', $transferColumns, true))
                         <th class="text-center">المسترد</th>
+                        @endif
+                        @if(in_array('status', $transferColumns, true))
                         <th class="text-center">الحالة</th>
+                        @endif
+                        @if(in_array('requested_at', $transferColumns, true))
                         <th class="text-center">تاريخ الطلب</th>
+                        @endif
                         <th class="text-center">الإجراءات</th>
                     </tr>
                 </thead>
                 <tbody class="table-border-bottom-0">
                     @forelse($requests as $request)
                         <tr>
+                            @if(in_array('student', $transferColumns, true))
                             <td>
                                 <div class="d-flex align-items-center">
                                     <div class="avatar avatar-sm me-3">
@@ -82,14 +95,20 @@
                                     </div>
                                 </div>
                             </td>
+                            @endif
+                            @if(in_array('from', $transferColumns, true))
                             <td>
                                 <div>{{ $request->fromDepartment?->name ?? '—' }}</div>
                                 <small class="text-muted">{{ $request->fromSection?->name }}</small>
                             </td>
+                            @endif
+                            @if(in_array('to', $transferColumns, true))
                             <td>
                                 <div>{{ $request->toDepartment?->name ?? '—' }}</div>
                                 <small class="text-muted">{{ $request->toSection?->name }} — {{ $request->toLevel?->name }}</small>
                             </td>
+                            @endif
+                            @if(in_array('refund', $transferColumns, true))
                             <td class="text-center">
                                 @if($request->status === \App\Enums\TransferRequestStatus::APPROVED)
                                     <span class="badge bg-label-info">{{ number_format((float) $request->refunded_amount, 2) }} ج.م</span>
@@ -97,10 +116,15 @@
                                     <span class="text-muted">—</span>
                                 @endif
                             </td>
+                            @endif
+                            @if(in_array('status', $transferColumns, true))
                             <td class="text-center">
                                 <span class="badge {{ $request->status->badgeClass() }}">{{ $request->status->label() }}</span>
                             </td>
+                            @endif
+                            @if(in_array('requested_at', $transferColumns, true))
                             <td class="text-center">{{ $request->created_at->format('Y-m-d') }}</td>
+                            @endif
                             <td class="text-center">
                                 <a href="{{ route('student-transfers.show', $request->id) }}" class="btn btn-icon btn-sm btn-label-primary" title="تفاصيل الطلب">
                                     <i class="ti tabler-eye"></i>
@@ -109,7 +133,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">
+                            <td colspan="{{ count($transferColumns) + 1 }}" class="text-center py-5 text-muted">
                                 <i class="ti tabler-arrows-exchange d-block mb-2" style="font-size: 3rem;"></i>
                                 لا توجد طلبات تحويل مطابقة للبحث
                             </td>

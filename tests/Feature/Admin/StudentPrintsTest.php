@@ -24,7 +24,7 @@ beforeEach(function () {
 
     Permission::firstOrCreate(['name' => 'students.view', 'guard_name' => 'web']);
     $this->admin = $this->world['admin'];
-    $this->admin->givePermissionTo('students.view');
+    grantWithDerivedPermissions($this->admin, 'students.view');
 
     Setting::query()->firstOrCreate([])->update([
         'cert_show_grade' => true,
