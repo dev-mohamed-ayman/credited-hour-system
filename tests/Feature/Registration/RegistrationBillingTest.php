@@ -222,6 +222,50 @@ test('rejecting a charged registration refunds everything it was charged', funct
         ->and(app(WalletService::class)->getBalance($student->refresh()))->toBe(5000.0);
 });
 
+test('deleting a charged registration refunds everything it was charged', function () {
+    ['student' => $student, 'admin' => $admin, 'year' => $year, 'courses' => $courses] = billingWorld();
+    fundWallet($student, 5000, $year);
+
+    Livewire::actingAs($admin)
+        ->test(\App\Livewire\Admin\CourseRegistration\Index::class)
+        ->set('searchCode', $student->username)
+        ->call('search')
+        ->set('selectedDue', [$courses[0]->id, $courses[1]->id])
+        ->call('save');
+
+    $registration = Registration::first();
+    expect((float) $registration->charged_amount)->toBe(1100.0)
+        ->and(app(WalletService::class)->getBalance($student->refresh()))->toBe(3900.0);
+
+    Livewire::actingAs($admin)
+        ->test(\App\Livewire\Admin\RegistrationRecord\Index::class)
+        ->call('deleteRegistration', $registration->id);
+
+    expect(Registration::find($registration->id))->toBeNull()
+        ->and(app(WalletService::class)->getBalance($student->refresh()))->toBe(5000.0)
+        ->and($student->walletTransactions()->where('type', WalletTransactionType::REFUND)->sum('amount'))->toEqual(1100);
+});
+
+test('deleting an uncharged pending registration moves no money', function () {
+    ['student' => $student, 'admin' => $admin, 'year' => $year, 'courses' => $courses] = billingWorld();
+    fundWallet($student, 5000, $year);
+
+    Livewire::actingAs($student, 'student')
+        ->test(StudentRegistrationIndex::class)
+        ->set('selectedDue', [$courses[0]->id])
+        ->call('save');
+
+    $registration = Registration::first();
+
+    Livewire::actingAs($admin)
+        ->test(\App\Livewire\Admin\RegistrationRecord\Index::class)
+        ->call('deleteRegistration', $registration->id);
+
+    expect(Registration::find($registration->id))->toBeNull()
+        ->and(app(WalletService::class)->getBalance($student->refresh()))->toBe(5000.0)
+        ->and($student->walletTransactions()->where('type', WalletTransactionType::REFUND)->count())->toBe(0);
+});
+
 test('refunds are recorded as refunds, not deposits', function () {
     ['student' => $student, 'admin' => $admin, 'year' => $year, 'courses' => $courses] = billingWorld();
     fundWallet($student, 5000, $year);

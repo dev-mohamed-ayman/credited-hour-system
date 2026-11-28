@@ -6,6 +6,7 @@ use App\Enums\Semester;
 use App\Models\Registration;
 use App\Models\Year;
 use App\Services\CourseEligibilityService;
+use App\Services\RegistrationBillingService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -56,7 +57,7 @@ class Index extends Component
         }
     }
 
-    public function deleteRegistration(int $registrationId, CourseEligibilityService $eligibilityService): void
+    public function deleteRegistration(int $registrationId, CourseEligibilityService $eligibilityService, RegistrationBillingService $billingService): void
     {
         abort_unless(auth()->user()->can('course_registrations.delete'), 403);
 
@@ -86,12 +87,14 @@ class Index extends Component
                 }
             }
 
+            $refund = $billingService->refundAll($registration, auth()->user(), 'استرداد رسوم تسجيل مواد بعد حذف سجل التسجيل');
+
             $registration->courses->each->delete();
             $registration->delete();
 
             DB::commit();
 
-            $this->dispatch('toast', message: 'تم حذف سجل التسجيل بنجاح.', type: 'success');
+            $this->dispatch('toast', message: trim('تم حذف سجل التسجيل بنجاح. '.$refund['message']), type: 'success');
         } catch (\Exception $e) {
             DB::rollBack();
             $this->dispatch('toast', message: 'حدث خطأ أثناء الحذف.', type: 'error');

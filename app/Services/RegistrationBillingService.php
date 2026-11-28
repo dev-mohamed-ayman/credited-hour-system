@@ -158,11 +158,11 @@ class RegistrationBillingService
 
     /**
      * Give back everything this registration was ever charged. Used when a
-     * registration is rejected outright.
+     * registration is rejected outright or deleted.
      *
      * @return array{success: bool, message: string, delta: float}
      */
-    public function refundAll(Registration $registration, ?Model $performedBy = null): array
+    public function refundAll(Registration $registration, ?Model $performedBy = null, string $reason = 'استرداد رسوم تسجيل مواد بعد رفض التسجيل'): array
     {
         $registration->refresh()->loadMissing('student');
 
@@ -172,13 +172,13 @@ class RegistrationBillingService
             return ['success' => true, 'message' => '', 'delta' => 0.0];
         }
 
-        DB::transaction(function () use ($registration, $charged, $performedBy) {
+        DB::transaction(function () use ($registration, $charged, $performedBy, $reason) {
             $this->walletService->refund(
                 student: $registration->student,
                 amount: $charged,
                 yearId: $registration->year_id,
                 semester: $registration->semester,
-                reason: 'استرداد رسوم تسجيل مواد بعد رفض التسجيل',
+                reason: $reason,
                 reference: $registration,
                 performedBy: $performedBy,
             );
