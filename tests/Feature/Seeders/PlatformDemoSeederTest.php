@@ -28,6 +28,10 @@ it('seeds a complete, re-runnable platform demo', function () {
     expect(Storage::disk('local')->get($material->file_path))->toStartWith('%PDF-1.4');
 
     $student = Student::where('username', 'CS250099')->firstOrFail();
-    $this->actingAs($student, 'student')->get(route('student.courses.index'))->assertSuccessful()->assertSee('مقدمة في البرمجة');
+    $this->actingAs($student, 'student')->get(route('student.courses.index'))->assertRedirect(route('student.surveys'));
+    $this->get(route('student.surveys'))->assertSuccessful()->assertSee('تقييم منتصف الترم');
+
+    \App\Models\Survey::query()->update(['is_active' => false]);
+    $this->get(route('student.courses.index'))->assertSuccessful()->assertSee('مقدمة في البرمجة');
     $this->get(route('student.exams.index'))->assertSuccessful()->assertSee('اختبار قصير (1)');
 });

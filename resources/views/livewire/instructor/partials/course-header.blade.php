@@ -32,6 +32,7 @@
         'questions' => ['label' => 'بنك الأسئلة', 'icon' => 'tabler-database', 'route' => 'instructor.courses.questions'],
         'exams' => ['label' => 'الامتحانات', 'icon' => 'tabler-checklist', 'route' => 'instructor.courses.exams'],
         'students' => ['label' => 'الطلاب', 'icon' => 'tabler-users', 'route' => 'instructor.courses.students'],
+        'surveys' => ['label' => 'الاستبيانات', 'icon' => 'tabler-clipboard-text', 'route' => 'instructor.courses.surveys'],
     ];
 @endphp
 <nav class="pf-tabs" aria-label="أقسام المادة">

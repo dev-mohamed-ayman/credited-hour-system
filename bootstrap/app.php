@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'student.active' => \App\Http\Middleware\EnsureStudentAccountIsActive::class,
             'instructor.active' => \App\Http\Middleware\EnsureInstructorAccountIsActive::class,
+            'student.surveys' => \App\Http\Middleware\EnsureStudentCompletedSurveys::class,
         ]);
 
         $middleware->redirectGuestsTo(fn (Request $request) => match (true) {

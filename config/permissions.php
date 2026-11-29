@@ -110,6 +110,10 @@ return [
             'manage_exams' => 'إدارة محاولات الامتحانات (إعادة فتح)',
         ],
     ],
+    'surveys' => [
+        'label' => 'استبيانات المواد',
+        'actions' => ['view' => 'عرض والنتائج', 'create' => 'إنشاء', 'edit' => 'تعديل', 'delete' => 'حذف'],
+    ],
     'military_education' => [
         'label' => 'دورات التربية العسكرية',
         'actions' => ['view' => 'عرض', 'create' => 'إنشاء', 'edit' => 'تعديل', 'delete' => 'حذف'],

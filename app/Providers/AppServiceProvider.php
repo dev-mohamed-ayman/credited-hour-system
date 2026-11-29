@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Http\Middleware\EnsureInstructorAccountIsActive;
 use App\Http\Middleware\EnsureStudentAccountIsActive;
+use App\Http\Middleware\EnsureStudentCompletedSurveys;
 use App\Models\Grade;
 use App\Models\MilitaryEducationCourse;
 use App\Observers\GradeObserver;
@@ -33,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
         Livewire::addPersistentMiddleware([
             EnsureStudentAccountIsActive::class,
             EnsureInstructorAccountIsActive::class,
+            EnsureStudentCompletedSurveys::class,
         ]);
 
         Gate::before(function ($user, $ability) {

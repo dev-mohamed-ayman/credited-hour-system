@@ -10,6 +10,7 @@ use App\Enums\MaterialDownloadPolicy;
 use App\Enums\QuestionType;
 use App\Enums\RegistrationStatus;
 use App\Enums\Semester;
+use App\Enums\SurveyQuestionType;
 use App\Models\Course;
 use App\Models\CourseInstructor;
 use App\Models\CourseMaterial;
@@ -22,10 +23,12 @@ use App\Models\Question;
 use App\Models\Registration;
 use App\Models\RegistrationCourse;
 use App\Models\Student;
+use App\Models\Survey;
 use App\Models\Venue;
 use App\Models\Year;
 use App\Services\Platform\ExamAttemptService;
 use App\Services\Platform\QuestionBankService;
+use App\Services\Platform\SurveyService;
 use App\Support\AcademicTerm;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
@@ -62,11 +65,13 @@ class PlatformDemoSeeder extends Seeder
         $this->seedMaterials($courses, $term, $instructors);
         $this->seedQuestionBanks($courses, $instructors);
         $this->seedExams($courses, $term, $instructors, $student);
+        $this->seedSurvey($courses, $term);
 
         $this->command?->newLine();
         $this->command?->info('تم تجهيز بيانات المنصة التعليمية.');
         $this->command?->table(['الحساب', 'اسم المستخدم', 'الرابط', 'ماذا تجرب'], [
-            ['طالب المنصة', self::STUDENT_USERNAME, '/student/login', '4 مواد معتمدة، ملفات، جدول، امتحان متاح الآن وآخر بنتيجة'],
+            ['طالب المنصة', self::STUDENT_USERNAME, '/student/login', 'أول دخول: استبيانان إجباريان، ثم 4 مواد وملفات وجدول وامتحانات'],
+            ['الأدمن', '—', '/surveys', 'نتائج استبيان تقييم منتصف الترم'],
             ['د. أحمد سامي', 'dr.ahmed', '/instructor/login', 'CS101 + CS102: محتوى، بنك أسئلة، امتحانات بنتائج'],
             ['أ.د. منى عادل', 'dr.mona', '/instructor/login', 'CS103 + CS104 + CS105'],
             ['د. خالد فؤاد', 'dr.khaled', '/instructor/login', 'مواد الفرقة الثانية (بدون محتوى) لتجربة البداية من الصفر'],
@@ -362,6 +367,59 @@ class PlatformDemoSeeder extends Seeder
         }
 
         $finished->update(['starts_at' => now()->subDays(7)->setTime(10, 0), 'ends_at' => now()->subDays(7)->setTime(12, 0)]);
+    }
+
+    /**
+     * An active course-evaluation survey on CS101 + CS102, already answered by the other demo students.
+     *
+     * @param  Collection<string, Course>  $courses
+     */
+    private function seedSurvey(Collection $courses, AcademicTerm $term): void
+    {
+        $survey = Survey::firstOrCreate(
+            ['title' => 'تقييم منتصف الترم', 'year_id' => $term->yearId, 'semester' => $term->semester->value],
+            ['description' => 'رأيك يساعدنا على تحسين المواد وطريقة التدريس. الإجابات سرية ولا تظهر باسمك.', 'is_active' => true, 'show_results_to_instructors' => true]
+        );
+
+        $survey->courses()->syncWithoutDetaching([$courses['CS101']->id, $courses['CS102']->id]);
+
+        if ($survey->questions()->doesntExist()) {
+            $questions = [
+                [SurveyQuestionType::RATING, 'وضوح شرح عضو هيئة التدريس للمادة', null, true],
+                [SurveyQuestionType::RATING, 'مدى فائدة المحتوى والملفات المرفوعة على المنصة', null, true],
+                [SurveyQuestionType::RATING, 'عدالة الامتحانات القصيرة', null, true],
+                [SurveyQuestionType::CHOICE, 'مستوى صعوبة المادة بالنسبة لك', ['سهلة', 'متوسطة', 'صعبة'], true],
+                [SurveyQuestionType::TEXT, 'اقتراحات لتحسين المادة', null, false],
+            ];
+
+            foreach ($questions as $order => [$type, $body, $options, $required]) {
+                $survey->questions()->create(['type' => $type, 'body' => $body, 'options' => $options, 'is_required' => $required, 'sort_order' => $order + 1]);
+            }
+        }
+
+        if ($survey->responses()->exists()) {
+            return;
+        }
+
+        $service = app(SurveyService::class);
+        $comments = ['الشرح ممتاز لكن نحتاج أمثلة أكثر', 'الملفات منظمة جدًا', null, 'ياريت امتحانات قصيرة أكثر'];
+        $questionIds = $survey->questions()->pluck('id')->all();
+
+        foreach (Student::whereIn('username', ['CS250004', 'FS250101', 'FS250102'])->get() as $index => $respondent) {
+            foreach ($service->pendingFor($respondent) as $item) {
+                if ($item['survey']->id !== $survey->id) {
+                    continue;
+                }
+
+                $service->submit($respondent, $survey, $item['course'], [
+                    $questionIds[0] => [5, 4, 3][$index % 3],
+                    $questionIds[1] => [4, 5, 4][$index % 3],
+                    $questionIds[2] => [3, 4, 5][$index % 3],
+                    $questionIds[3] => $index % 3,
+                    $questionIds[4] => $comments[$index % 4],
+                ]);
+            }
+        }
     }
 
     /**

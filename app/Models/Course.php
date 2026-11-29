@@ -52,6 +52,11 @@ class Course extends Model
         return $this->hasMany(Question::class);
     }
 
+    public function surveys(): BelongsToMany
+    {
+        return $this->belongsToMany(Survey::class, 'course_survey')->withTimestamps();
+    }
+
     public function exams(): HasMany
     {
         return $this->hasMany(Exam::class);

@@ -305,8 +305,8 @@
         </li>
         @endcanany
 
-        @canany(['instructors.view', 'instructors.assign_courses', 'learning_platform.view'])
-        <li class="menu-item {{isActiveRoute(['instructors.*', 'platform.*'], true)}}">
+        @canany(['instructors.view', 'instructors.assign_courses', 'learning_platform.view', 'surveys.view'])
+        <li class="menu-item {{isActiveRoute(['instructors.*', 'platform.*', 'surveys.*'], true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon icon-base ti tabler-school"></i>
                 <div data-i18n="المنصة التعليمية">المنصة التعليمية</div>
@@ -335,6 +335,13 @@
                 <li class="menu-item {{isActiveRoute('platform.exams*')}}">
                     <a href="{{route('platform.exams')}}" class="menu-link">
                         <div data-i18n="امتحانات المنصة">امتحانات المنصة</div>
+                    </a>
+                </li>
+                @endcan
+                @can('surveys.view')
+                <li class="menu-item {{isActiveRoute('surveys.*')}}">
+                    <a href="{{route('surveys.index')}}" class="menu-link">
+                        <div data-i18n="استبيانات المواد">استبيانات المواد</div>
                     </a>
                 </li>
                 @endcan
