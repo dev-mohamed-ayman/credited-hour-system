@@ -67,3 +67,13 @@ it('keeps the guards isolated between portals', function () {
     auth('student')->logout();
     $this->actingAs($world['instructor'], 'instructor')->get(route('student.courses.index'))->assertRedirect(route('student.login'));
 });
+
+it('serves every portal login page to guests without redirect loops', function (string $loginRoute, string $protectedRoute) {
+    $this->get(route($loginRoute))->assertSuccessful();
+    $this->get(route($protectedRoute))->assertRedirect(route($loginRoute));
+})->with([
+    'instructor' => ['instructor.login', 'instructor.home'],
+    'student' => ['student.login', 'student.dashboard'],
+    'advisor' => ['advisor.login', 'advisor.dashboard'],
+    'admin' => ['login', 'dashboard'],
+]);
