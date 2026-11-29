@@ -91,6 +91,25 @@ return [
         'label' => 'المرشدين الأكاديميين',
         'actions' => ['view' => 'عرض', 'create' => 'إنشاء', 'edit' => 'تعديل', 'delete' => 'حذف'],
     ],
+    'instructors' => [
+        'label' => 'أعضاء هيئة التدريس',
+        'actions' => [
+            'view' => 'عرض',
+            'create' => 'إنشاء',
+            'edit' => 'تعديل',
+            'delete' => 'حذف',
+            'assign_courses' => ['label' => 'توزيع المواد على الدكاترة', 'default_from' => 'instructors.edit'],
+        ],
+    ],
+    'learning_platform' => [
+        'label' => 'المنصة التعليمية',
+        'actions' => [
+            'view' => 'متابعة المحتوى والامتحانات',
+            'manage_downloads' => 'التحكم في السماح بتحميل الملفات',
+            'delete_materials' => 'حذف محتوى المواد',
+            'manage_exams' => 'إدارة محاولات الامتحانات (إعادة فتح)',
+        ],
+    ],
     'military_education' => [
         'label' => 'دورات التربية العسكرية',
         'actions' => ['view' => 'عرض', 'create' => 'إنشاء', 'edit' => 'تعديل', 'delete' => 'حذف'],

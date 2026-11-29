@@ -124,6 +124,40 @@ Route::middleware(['auth'])->group(function () {
     // Transfer Equivalency Routes
     Route::get('transfer-equivalency', \App\Livewire\Admin\TransferEquivalency\Index::class)->name('admin.transfer-equivalency.index')->middleware('permission:transfer_equivalency.view');
 
+    // Instructor (doctor) platform
+    Route::prefix('instructor')->name('instructor.')->group(function () {
+        Route::middleware('guest:instructor')->group(function () {
+            Route::get('login', \App\Livewire\Instructor\Auth\Login::class)->name('login');
+        });
+
+        Route::middleware(['auth:instructor', 'instructor.active'])->group(function () {
+            Route::post('logout', function () {
+                Auth::guard('instructor')->logout();
+                request()->session()->invalidate();
+                request()->session()->regenerateToken();
+
+                return redirect()->route('instructor.login');
+            })->name('logout');
+
+            Route::get('', \App\Livewire\Instructor\Home::class)->name('home');
+            Route::get('timetable', \App\Livewire\Instructor\Timetable::class)->name('timetable');
+            Route::get('change-password', \App\Livewire\Instructor\ChangePassword::class)->name('change-password');
+
+            Route::get('courses/{course}', fn (\App\Models\Course $course) => redirect()->route('instructor.courses.materials', [$course, ...request()->only('term')]))->name('courses.show');
+            Route::get('courses/{course}/materials', \App\Livewire\Instructor\Course\Materials::class)->name('courses.materials');
+            Route::get('courses/{course}/questions', \App\Livewire\Instructor\Course\Questions::class)->name('courses.questions');
+            Route::get('courses/{course}/questions/template', [\App\Http\Controllers\Instructor\QuestionTemplateController::class, 'show'])->name('courses.questions.template');
+            Route::get('courses/{course}/exams', \App\Livewire\Instructor\Course\Exams::class)->name('courses.exams');
+            Route::get('courses/{course}/students', \App\Livewire\Instructor\Course\Students::class)->name('courses.students');
+            Route::get('courses/{course}/exams/create', \App\Livewire\Instructor\Exam\Form::class)->name('exams.create');
+            Route::get('exams/{exam}/edit', \App\Livewire\Instructor\Exam\Form::class)->name('exams.edit');
+            Route::get('exams/{exam}/results', \App\Livewire\Instructor\Exam\Results::class)->name('exams.results');
+            Route::get('exams/{exam}/export', [\App\Http\Controllers\Instructor\ExamExportController::class, 'show'])->name('exams.export');
+            Route::get('attempts/{attempt}', \App\Livewire\Instructor\Exam\AttemptShow::class)->name('attempts.show');
+            Route::get('materials/{material}/file', [\App\Http\Controllers\Instructor\MaterialFileController::class, 'show'])->name('materials.file');
+        });
+    });
+
     // Student Routes
     Route::get('students/print-cards', [StudentController::class, 'printCardsIndex'])->name('print.student.cards.index')->middleware('permission:student_cards_print.view');
     Route::post('students/print-cards', [StudentController::class, 'printCards'])->name('print.student.cards.print')->middleware('permission:student_cards_print.view');
@@ -155,6 +189,18 @@ Route::middleware(['auth'])->group(function () {
 
     // Academic Advisor Routes
     Route::resource('academic-advisors', AcademicAdvisorController::class)->except(['show'])->middleware('permission:academic_advisors.view');
+
+    // Learning platform: instructors and oversight
+    Route::get('instructors', \App\Livewire\Admin\Instructor\Index::class)->name('instructors.index')->middleware('permission:instructors.view');
+    Route::get('instructors/create', \App\Livewire\Admin\Instructor\Form::class)->name('instructors.create')->middleware('permission:instructors.create');
+    Route::get('instructors/assignments', \App\Livewire\Admin\Instructor\CourseAssignments::class)->name('instructors.assignments')->middleware('permission:instructors.assign_courses');
+    Route::get('instructors/{instructor}/edit', \App\Livewire\Admin\Instructor\Form::class)->name('instructors.edit')->middleware('permission:instructors.edit');
+    Route::get('learning-platform/materials', \App\Livewire\Admin\Platform\Materials::class)->name('platform.materials')->middleware('permission:learning_platform.view');
+    Route::get('learning-platform/materials/{material}/preview', [\App\Http\Controllers\Admin\PlatformMaterialController::class, 'show'])->name('platform.materials.preview')->middleware('permission:learning_platform.view');
+    Route::get('learning-platform/exams', \App\Livewire\Admin\Platform\Exams::class)->name('platform.exams')->middleware('permission:learning_platform.view');
+    Route::get('learning-platform/exams/{exam}', \App\Livewire\Admin\Platform\ExamResults::class)->name('platform.exams.results')->middleware('permission:learning_platform.view');
+    Route::get('learning-platform/exams/{exam}/export', [\App\Http\Controllers\Admin\PlatformExamExportController::class, 'show'])->name('platform.exams.export')->middleware('permission:learning_platform.view');
+    Route::get('learning-platform/attempts/{attempt}', \App\Livewire\Admin\Platform\AttemptShow::class)->name('platform.attempts.show')->middleware('permission:learning_platform.view');
 
     // Military Education Courses Routes
     Route::get('military-education-courses', \App\Livewire\Admin\MilitaryEducationCourses\Index::class)->name('military-education-courses.index')->middleware('permission:military_education.view');
@@ -238,6 +284,16 @@ Route::prefix('student')->name('student.')->group(function () {
             Route::get('change-password', \App\Livewire\Student\ChangePassword::class)->name('change-password');
             Route::get('exam-schedule', \App\Livewire\Student\ExamSchedule::class)->name('exam-schedule');
             Route::get('print-seat-number', \App\Http\Controllers\Student\SeatNumberPrintController::class)->name('print-seat-number');
+
+            // Learning platform
+            Route::get('courses', \App\Livewire\Student\Platform\Courses::class)->name('courses.index');
+            Route::get('courses/{course}', \App\Livewire\Student\Platform\CourseShow::class)->name('courses.show');
+            Route::get('timetable', \App\Livewire\Student\Platform\Timetable::class)->name('timetable');
+            Route::get('exams', \App\Livewire\Student\Platform\Exams::class)->name('exams.index');
+            Route::get('exams/{exam}', \App\Livewire\Student\Platform\ExamRoom::class)->name('exams.take');
+            Route::get('materials/{material}', [\App\Http\Controllers\Student\MaterialController::class, 'show'])->name('materials.show');
+            Route::get('materials/{material}/file', [\App\Http\Controllers\Student\MaterialController::class, 'stream'])->name('materials.stream')->middleware(['signed', 'throttle:60,1']);
+            Route::get('materials/{material}/download', [\App\Http\Controllers\Student\MaterialController::class, 'download'])->name('materials.download')->middleware('throttle:20,1');
         });
     });
 });

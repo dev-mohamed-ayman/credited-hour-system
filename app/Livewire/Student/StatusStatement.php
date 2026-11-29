@@ -50,7 +50,7 @@ class StatusStatement extends Component
             'selectedRegistration' => $selectedRegistration,
             'publishedTerms' => ResultPublication::publishedTermKeys(),
         ])
-            ->extends('student.layouts.app')
+            ->extends('student.layouts.platform', ['title' => 'بيان الحالة'])
             ->section('content');
     }
 }

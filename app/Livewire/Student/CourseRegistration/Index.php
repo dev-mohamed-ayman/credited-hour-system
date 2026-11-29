@@ -291,7 +291,7 @@ class Index extends Component
         }
 
         return view('livewire.student.course-registration.index')
-            ->extends('student.layouts.app')
+            ->extends('student.layouts.platform', ['title' => 'تسجيل المقررات'])
             ->section('content');
     }
 }

@@ -88,6 +88,12 @@
             window.toast('error', Array.isArray(message) ? message[0] : message);
         });
     });
+
+    @foreach (['success', 'error', 'warning', 'info'] as $flashType)
+        @if (session($flashType))
+            document.addEventListener('DOMContentLoaded', () => window.toast(@js($flashType), @js(session($flashType)), {timer: 5000}));
+        @endif
+    @endforeach
 </script>
 
 @livewireScripts

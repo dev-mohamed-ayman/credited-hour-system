@@ -123,7 +123,25 @@ class Dashboard extends Component
             default => 'text-success',
         };
 
+        $term = \App\Support\AcademicTerm::current();
+        $platform = app(\App\Services\Platform\StudentPlatformService::class);
+        $platformEnabled = $term !== null && ! $student->isPortalReadOnly();
+        $todayKey = \App\Services\Platform\TimetableService::todayKey();
+        $todayLectures = $platformEnabled && $todayKey
+            ? app(\App\Services\Platform\TimetableService::class)->forStudent($student, $term)
+                ->filter(fn ($lecture) => $lecture->day->value === $todayKey)
+                ->sortBy('start_time')
+                ->values()
+            : collect();
+
         return view('livewire.student.dashboard', [
+            'term' => $term,
+            'platformEnabled' => $platformEnabled,
+            'courseCards' => $platformEnabled ? $platform->courseCards($student, $term) : collect(),
+            'platformExams' => $platformEnabled ? $platform->openOrUpcomingExams($student)->take(4) : collect(),
+            'recentMaterials' => $platformEnabled ? $platform->recentMaterials($student, $term, 6) : collect(),
+            'todayLectures' => $todayLectures,
+            'platform' => $platform,
             'student' => $student,
             'examSeat' => $examSeat,
             'stats' => $stats,
@@ -143,7 +161,7 @@ class Dashboard extends Component
             'walletBalance' => $walletBalance,
             'walletTransactions' => $walletTransactions,
         ])
-            ->extends('student.layouts.app')
+            ->extends('student.layouts.platform', ['title' => 'الرئيسية'])
             ->section('content');
     }
 }

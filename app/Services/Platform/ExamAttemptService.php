@@ -1,0 +1,299 @@
+<?php
+
+namespace App\Services\Platform;
+
+use App\Enums\ExamAttemptStatus;
+use App\Enums\QuestionType;
+use App\Exceptions\ExamAccessException;
+use App\Models\Exam;
+use App\Models\ExamAttempt;
+use App\Models\ExamAttemptQuestion;
+use App\Models\Question;
+use App\Models\QuestionOption;
+use App\Models\Student;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+
+/**
+ * Server-authoritative exam engine: question drawing, timing, answers and grading.
+ *
+ * The correct option of each drawn question lives only in
+ * exam_attempt_questions.correct_option_id and never leaves the server.
+ */
+class ExamAttemptService
+{
+    /**
+     * Seconds of network latency tolerated after expires_at before answers are refused.
+     */
+    public const GRACE_SECONDS = 5;
+
+    public function __construct(private CourseAccessService $access) {}
+
+    /**
+     * Start the student's single attempt, or resume it on this device.
+     *
+     * @throws ExamAccessException
+     */
+    public function start(Exam $exam, Student $student, string $deviceToken, ?string $ip = null, ?string $userAgent = null): ExamAttempt
+    {
+        $existing = $this->attemptFor($exam, $student);
+
+        if ($existing !== null) {
+            return $this->resume($existing, $deviceToken);
+        }
+
+        $this->ensureCanStart($exam, $student);
+
+        try {
+            return DB::transaction(fn () => $this->createAttempt($exam, $student, $deviceToken, $ip, $userAgent));
+        } catch (UniqueConstraintViolationException) {
+            return $this->resume($this->attemptFor($exam, $student), $deviceToken);
+        }
+    }
+
+    public function attemptFor(Exam $exam, Student $student): ?ExamAttempt
+    {
+        return ExamAttempt::query()->where('exam_id', $exam->id)->where('student_id', $student->id)->first();
+    }
+
+    /**
+     * Whether the student can start right now (throws the reason when not).
+     *
+     * @throws ExamAccessException
+     */
+    public function ensureCanStart(Exam $exam, Student $student): void
+    {
+        if (! $this->access->studentCanAccessExam($student, $exam)) {
+            throw new ExamAccessException('هذا الامتحان غير متاح لك.');
+        }
+
+        if ($exam->isUpcoming()) {
+            throw new ExamAccessException('لم يبدأ الامتحان بعد، يبدأ '.$exam->starts_at->copy()->locale('ar')->translatedFormat('l j F — g:i A').'.');
+        }
+
+        if ($exam->hasEnded()) {
+            throw new ExamAccessException('انتهى موعد هذا الامتحان.');
+        }
+
+        if ($exam->eligibleQuestions()->count() < $exam->questions_count) {
+            throw new ExamAccessException('الامتحان غير جاهز حاليًا، برجاء التواصل مع دكتور المادة.');
+        }
+    }
+
+    /**
+     * @throws ExamAccessException
+     */
+    private function resume(ExamAttempt $attempt, string $deviceToken): ExamAttempt
+    {
+        $attempt = $this->finalizeIfExpired($attempt);
+
+        if ($attempt->isFinished()) {
+            return $attempt;
+        }
+
+        if (! hash_equals((string) $attempt->session_token, $deviceToken)) {
+            $attempt->forceFill([
+                'session_token' => $deviceToken,
+                'device_switches' => $attempt->device_switches + 1,
+            ])->save();
+        }
+
+        return $attempt;
+    }
+
+    private function createAttempt(Exam $exam, Student $student, string $deviceToken, ?string $ip, ?string $userAgent): ExamAttempt
+    {
+        $questions = $exam->eligibleQuestions()
+            ->with('options')
+            ->inRandomOrder()
+            ->limit($exam->questions_count)
+            ->get();
+
+        if ($questions->count() < $exam->questions_count) {
+            throw new ExamAccessException('الامتحان غير جاهز حاليًا، برجاء التواصل مع دكتور المادة.');
+        }
+
+        $now = now();
+        $expiresAt = $now->copy()->addMinutes($exam->duration_minutes);
+
+        if ($expiresAt->gt($exam->ends_at)) {
+            $expiresAt = $exam->ends_at->copy();
+        }
+
+        $attempt = ExamAttempt::create([
+            'exam_id' => $exam->id,
+            'student_id' => $student->id,
+            'started_at' => $now,
+            'expires_at' => $expiresAt,
+            'status' => ExamAttemptStatus::IN_PROGRESS,
+            'session_token' => $deviceToken,
+            'ip' => $ip,
+            'user_agent' => $userAgent ? Str::limit($userAgent, 250, '') : null,
+        ]);
+
+        foreach ($questions->values() as $index => $question) {
+            /** @var Question $question */
+            $options = $question->options;
+
+            if ($exam->shuffle_options && $question->type !== QuestionType::TRUE_FALSE) {
+                $options = $options->shuffle();
+            }
+
+            $attempt->questions()->create([
+                'question_id' => $question->id,
+                'sort_order' => $index + 1,
+                'snapshot' => [
+                    'type' => $question->type->value,
+                    'body' => $question->body,
+                    'options' => $options->map(fn (QuestionOption $option) => ['id' => $option->id, 'body' => $option->body])->values()->all(),
+                ],
+                'correct_option_id' => $options->firstWhere('is_correct', true)->id,
+            ]);
+        }
+
+        return $attempt;
+    }
+
+    /**
+     * Record (or clear, with null) the student's choice for one question.
+     *
+     * @throws ExamAccessException
+     */
+    public function answer(ExamAttempt $attempt, int $attemptQuestionId, ?int $optionId): ExamAttemptQuestion
+    {
+        $this->ensureWritable($attempt);
+
+        $item = $attempt->questions()->whereKey($attemptQuestionId)->first();
+
+        if ($item === null) {
+            throw new ExamAccessException('السؤال غير موجود.');
+        }
+
+        if ($optionId !== null && ! collect($item->options())->pluck('id')->map(fn ($id) => (int) $id)->contains($optionId)) {
+            throw new ExamAccessException('اختيار غير صالح.');
+        }
+
+        $item->forceFill([
+            'selected_option_id' => $optionId,
+            'answered_at' => $optionId === null ? null : now(),
+        ])->save();
+
+        return $item;
+    }
+
+    /**
+     * @throws ExamAccessException
+     */
+    public function toggleFlag(ExamAttempt $attempt, int $attemptQuestionId): bool
+    {
+        $this->ensureWritable($attempt);
+
+        $item = $attempt->questions()->whereKey($attemptQuestionId)->firstOrFail();
+        $item->forceFill(['flagged' => ! $item->flagged])->save();
+
+        return $item->flagged;
+    }
+
+    public function recordFocusLoss(ExamAttempt $attempt): void
+    {
+        if (! $attempt->isFinished()) {
+            $attempt->increment('focus_lost_count');
+        }
+    }
+
+    /**
+     * Grade and close the attempt. Idempotent.
+     */
+    public function submit(ExamAttempt $attempt, bool $expired = false): ExamAttempt
+    {
+        return DB::transaction(function () use ($attempt, $expired) {
+            $attempt = ExamAttempt::query()->whereKey($attempt->id)->lockForUpdate()->firstOrFail();
+
+            if ($attempt->isFinished()) {
+                return $attempt;
+            }
+
+            $attempt->loadMissing('exam');
+            $items = $attempt->questions()->get();
+
+            foreach ($items as $item) {
+                $item->forceFill(['is_correct' => $item->selected_option_id !== null && $item->selected_option_id === $item->correct_option_id])->save();
+            }
+
+            $total = max($items->count(), 1);
+            $correct = $items->where('is_correct', true)->count();
+
+            $attempt->forceFill([
+                'status' => $expired ? ExamAttemptStatus::EXPIRED : ExamAttemptStatus::SUBMITTED,
+                'submitted_at' => $expired ? $attempt->expires_at : now()->min($attempt->expires_at->copy()->addSeconds(self::GRACE_SECONDS)),
+                'correct_count' => $correct,
+                'score' => round($correct / $total * (float) $attempt->exam->total_marks, 2),
+            ])->save();
+
+            return $attempt;
+        });
+    }
+
+    public function finalizeIfExpired(ExamAttempt $attempt): ExamAttempt
+    {
+        if (! $attempt->isFinished() && now()->gte($attempt->expires_at->copy()->addSeconds(self::GRACE_SECONDS))) {
+            return $this->submit($attempt, expired: true);
+        }
+
+        return $attempt;
+    }
+
+    /**
+     * Close every abandoned attempt whose time ran out (scheduled every minute).
+     */
+    public function closeExpiredAttempts(): int
+    {
+        $closed = 0;
+
+        ExamAttempt::query()
+            ->where('status', ExamAttemptStatus::IN_PROGRESS->value)
+            ->where('expires_at', '<=', now()->subSeconds(self::GRACE_SECONDS))
+            ->chunkById(100, function ($attempts) use (&$closed) {
+                foreach ($attempts as $attempt) {
+                    $this->submit($attempt, expired: true);
+                    $closed++;
+                }
+            });
+
+        return $closed;
+    }
+
+    /**
+     * Delete the attempt so the student can sit the exam again (excused re-entry).
+     */
+    public function reset(ExamAttempt $attempt, string $resetBy): void
+    {
+        Log::info('Exam attempt reset', [
+            'attempt_id' => $attempt->id,
+            'exam_id' => $attempt->exam_id,
+            'student_id' => $attempt->student_id,
+            'score' => $attempt->score,
+            'reset_by' => $resetBy,
+        ]);
+
+        $attempt->delete();
+    }
+
+    /**
+     * @throws ExamAccessException
+     */
+    private function ensureWritable(ExamAttempt $attempt): void
+    {
+        if ($attempt->isFinished()) {
+            throw new ExamAccessException('تم تسليم الامتحان بالفعل.');
+        }
+
+        if (now()->gte($attempt->expires_at->copy()->addSeconds(self::GRACE_SECONDS))) {
+            $this->submit($attempt, expired: true);
+
+            throw new ExamAccessException('انتهى وقت الامتحان وتم تسليم إجاباتك تلقائيًا.');
+        }
+    }
+}

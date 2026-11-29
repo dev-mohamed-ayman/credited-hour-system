@@ -70,7 +70,7 @@ class ChangePassword extends Component
     public function render()
     {
         return view('livewire.student.change-password')
-            ->extends('student.layouts.app')
+            ->extends('student.layouts.platform', ['title' => 'تغيير كلمة المرور'])
             ->section('content');
     }
 

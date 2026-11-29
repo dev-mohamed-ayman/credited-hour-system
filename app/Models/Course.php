@@ -21,11 +21,13 @@ class Course extends Model
         'department_id',
         'level_id',
         'semester',
+        'allow_material_downloads',
     ];
 
     protected $casts = [
         'is_selected' => 'boolean',
         'is_active' => 'boolean',
+        'allow_material_downloads' => 'boolean',
     ];
 
     protected $blockingRelations = ['sections', 'registrationCourses', 'dependents', 'lectureSchedules', 'examSessions'];
@@ -33,6 +35,26 @@ class Course extends Model
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);
+    }
+
+    public function instructorAssignments(): HasMany
+    {
+        return $this->hasMany(CourseInstructor::class);
+    }
+
+    public function materials(): HasMany
+    {
+        return $this->hasMany(CourseMaterial::class);
+    }
+
+    public function questions(): HasMany
+    {
+        return $this->hasMany(Question::class);
+    }
+
+    public function exams(): HasMany
+    {
+        return $this->hasMany(Exam::class);
     }
 
     public function lectureSchedules(): HasMany

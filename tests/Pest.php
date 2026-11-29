@@ -498,3 +498,79 @@ function examSessionAttributes(array $world, array $overrides = []): array
         'end_time' => '11:00',
     ], $overrides);
 }
+
+/**
+ * Learning-platform world on top of billingWorld(): an instructor assigned to
+ * the first course in the current term, and the student approved in it.
+ *
+ * @return array<string, mixed>
+ */
+function platformWorld(): array
+{
+    $world = billingWorld();
+    $course = $world['courses']->first();
+
+    $instructor = \App\Models\Instructor::factory()->create(['username' => 'dr.test']);
+
+    \App\Models\CourseInstructor::create([
+        'course_id' => $course->id,
+        'instructor_id' => $instructor->id,
+        'year_id' => $world['year']->id,
+        'semester' => Semester::FIRST,
+    ]);
+
+    $registration = platformRegister($world['student'], $world['year'], [$course]);
+
+    return $world + ['instructor' => $instructor, 'course' => $course, 'registration' => $registration];
+}
+
+/**
+ * Register a student in courses for the year's first semester (approved by default).
+ *
+ * @param  iterable<int, Course>  $courses
+ */
+function platformRegister(Student $student, Year $year, iterable $courses, \App\Enums\RegistrationStatus $status = \App\Enums\RegistrationStatus::APPROVED, Semester $semester = Semester::FIRST): \App\Models\Registration
+{
+    $registration = \App\Models\Registration::create([
+        'student_id' => $student->id,
+        'year_id' => $year->id,
+        'semester' => $semester,
+        'status' => $status,
+    ]);
+
+    $grade = Grade::where('is_pending_default', true)->first() ?? Grade::create(['name' => 'Pending', 'is_pending_default' => true, 'order' => 0]);
+
+    foreach ($courses as $course) {
+        $registration->courses()->create(['course_id' => $course->id, 'grade_id' => $grade->id]);
+    }
+
+    return $registration;
+}
+
+/**
+ * Fill the course's bank with active single-choice questions (first option correct).
+ */
+function seedQuestionBank(Course $course, int $count = 10, ?string $topic = null): void
+{
+    \App\Models\Question::factory()->count($count)->withOptions()->create(['course_id' => $course->id, 'topic' => $topic]);
+}
+
+/**
+ * A 2-page-ish minimal valid PDF on the private disk, returned as a material.
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function platformMaterial(array $world, array $attributes = []): \App\Models\CourseMaterial
+{
+    $path = 'course-materials/'.$world['course']->id.'/'.\Illuminate\Support\Str::uuid().'.pdf';
+    \Illuminate\Support\Facades\Storage::disk('local')->put($path, "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF");
+
+    return \App\Models\CourseMaterial::factory()->create([
+        'course_id' => $world['course']->id,
+        'year_id' => $world['year']->id,
+        'semester' => Semester::FIRST,
+        'instructor_id' => $world['instructor']->id,
+        'file_path' => $path,
+        ...$attributes,
+    ]);
+}

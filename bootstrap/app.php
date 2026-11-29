@@ -16,17 +16,20 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'student.active' => \App\Http\Middleware\EnsureStudentAccountIsActive::class,
+            'instructor.active' => \App\Http\Middleware\EnsureInstructorAccountIsActive::class,
         ]);
 
         $middleware->redirectGuestsTo(fn (Request $request) => match (true) {
             $request->is('student', 'student/*') => route('student.login'),
             $request->is('advisor', 'advisor/*') => route('advisor.login'),
+            $request->is('instructor', 'instructor/*') => route('instructor.login'),
             default => route('login'),
         });
 
         $middleware->redirectUsersTo(fn (Request $request) => match (true) {
             $request->is('student', 'student/*') => route('student.dashboard'),
             $request->is('advisor', 'advisor/*') => route('advisor.dashboard'),
+            $request->is('instructor', 'instructor/*') => route('instructor.home'),
             default => route('dashboard'),
         });
     })

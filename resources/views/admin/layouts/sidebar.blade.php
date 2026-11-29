@@ -305,6 +305,43 @@
         </li>
         @endcanany
 
+        @canany(['instructors.view', 'instructors.assign_courses', 'learning_platform.view'])
+        <li class="menu-item {{isActiveRoute(['instructors.*', 'platform.*'], true)}}">
+            <a href="javascript:void(0);" class="menu-link menu-toggle">
+                <i class="menu-icon icon-base ti tabler-school"></i>
+                <div data-i18n="المنصة التعليمية">المنصة التعليمية</div>
+            </a>
+            <ul class="menu-sub">
+                @can('instructors.view')
+                <li class="menu-item {{isActiveRoute(['instructors.index', 'instructors.create', 'instructors.edit'])}}">
+                    <a href="{{route('instructors.index')}}" class="menu-link">
+                        <div data-i18n="أعضاء هيئة التدريس">أعضاء هيئة التدريس</div>
+                    </a>
+                </li>
+                @endcan
+                @can('instructors.assign_courses')
+                <li class="menu-item {{isActiveRoute('instructors.assignments')}}">
+                    <a href="{{route('instructors.assignments')}}" class="menu-link">
+                        <div data-i18n="توزيع المواد">توزيع المواد</div>
+                    </a>
+                </li>
+                @endcan
+                @can('learning_platform.view')
+                <li class="menu-item {{isActiveRoute('platform.materials*')}}">
+                    <a href="{{route('platform.materials')}}" class="menu-link">
+                        <div data-i18n="محتوى المواد">محتوى المواد</div>
+                    </a>
+                </li>
+                <li class="menu-item {{isActiveRoute('platform.exams*')}}">
+                    <a href="{{route('platform.exams')}}" class="menu-link">
+                        <div data-i18n="امتحانات المنصة">امتحانات المنصة</div>
+                    </a>
+                </li>
+                @endcan
+            </ul>
+        </li>
+        @endcanany
+
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">الإدارة المالية</span>
         </li>

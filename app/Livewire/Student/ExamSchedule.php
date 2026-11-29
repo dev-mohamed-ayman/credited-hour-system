@@ -26,7 +26,7 @@ class ExamSchedule extends Component
         ]);
 
         return request()->routeIs('student.exam-schedule')
-            ? $view->extends('student.layouts.app')->section('content')
+            ? $view->extends('student.layouts.platform', ['title' => 'جدول الامتحانات النهائية'])->section('content')
             : $view;
     }
 }

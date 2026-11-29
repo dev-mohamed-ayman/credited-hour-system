@@ -65,7 +65,7 @@ class Index extends Component
             'registrations' => $registrations,
             'years' => $years,
         ])
-            ->extends('student.layouts.app')
+            ->extends('student.layouts.platform', ['title' => 'سجلات التسجيل'])
             ->section('content');
     }
 }
