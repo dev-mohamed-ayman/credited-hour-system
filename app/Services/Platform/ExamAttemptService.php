@@ -3,6 +3,7 @@
 namespace App\Services\Platform;
 
 use App\Enums\ExamAttemptStatus;
+use App\Enums\ExamViolationType;
 use App\Enums\QuestionType;
 use App\Exceptions\ExamAccessException;
 use App\Models\Exam;
@@ -28,6 +29,13 @@ class ExamAttemptService
      * Seconds of network latency tolerated after expires_at before answers are refused.
      */
     public const GRACE_SECONDS = 5;
+
+    /**
+     * Counted violations closer together than this are treated as one.
+     */
+    public const VIOLATION_DEBOUNCE_SECONDS = 3;
+
+    public const MAX_LOGGED_EVENTS = 300;
 
     public function __construct(private CourseAccessService $access) {}
 
@@ -196,19 +204,53 @@ class ExamAttemptService
         return $item->flagged;
     }
 
-    public function recordFocusLoss(ExamAttempt $attempt): void
+    /**
+     * Log an anti-cheating event; counted events auto-submit the attempt once the exam's limit is reached.
+     *
+     * Bursts are collapsed (switching tabs fires both blur and visibilitychange) and
+     * the log is capped so a tampered client cannot flood it.
+     */
+    public function recordViolation(ExamAttempt $attempt, ExamViolationType $type): ExamAttempt
     {
-        if (! $attempt->isFinished()) {
-            $attempt->increment('focus_lost_count');
-        }
+        return DB::transaction(function () use ($attempt, $type) {
+            $attempt = ExamAttempt::query()->whereKey($attempt->id)->lockForUpdate()->firstOrFail();
+
+            if ($attempt->isFinished() || $attempt->events()->count() >= self::MAX_LOGGED_EVENTS) {
+                return $attempt;
+            }
+
+            $recent = $attempt->events()->where('created_at', '>=', now()->subSeconds(self::VIOLATION_DEBOUNCE_SECONDS));
+            $isDuplicate = $type->counts()
+                ? $recent->clone()->where('counted', true)->exists()
+                : $recent->clone()->where('type', $type->value)->exists();
+
+            if ($isDuplicate || ($type->loggedOnce() && $attempt->events()->where('type', $type->value)->exists())) {
+                return $attempt;
+            }
+
+            $attempt->events()->create(['type' => $type, 'counted' => $type->counts()]);
+
+            if (! $type->counts()) {
+                return $attempt;
+            }
+
+            $attempt->forceFill(['focus_lost_count' => $attempt->focus_lost_count + 1])->save();
+            $limit = $attempt->exam()->value('max_violations');
+
+            if ($limit !== null && $attempt->focus_lost_count >= $limit) {
+                return $this->submit($attempt, terminated: true);
+            }
+
+            return $attempt;
+        });
     }
 
     /**
      * Grade and close the attempt. Idempotent.
      */
-    public function submit(ExamAttempt $attempt, bool $expired = false): ExamAttempt
+    public function submit(ExamAttempt $attempt, bool $expired = false, bool $terminated = false): ExamAttempt
     {
-        return DB::transaction(function () use ($attempt, $expired) {
+        return DB::transaction(function () use ($attempt, $expired, $terminated) {
             $attempt = ExamAttempt::query()->whereKey($attempt->id)->lockForUpdate()->firstOrFail();
 
             if ($attempt->isFinished()) {
@@ -226,7 +268,11 @@ class ExamAttemptService
             $correct = $items->where('is_correct', true)->count();
 
             $attempt->forceFill([
-                'status' => $expired ? ExamAttemptStatus::EXPIRED : ExamAttemptStatus::SUBMITTED,
+                'status' => match (true) {
+                    $expired => ExamAttemptStatus::EXPIRED,
+                    $terminated => ExamAttemptStatus::TERMINATED,
+                    default => ExamAttemptStatus::SUBMITTED,
+                },
                 'submitted_at' => $expired ? $attempt->expires_at : now()->min($attempt->expires_at->copy()->addSeconds(self::GRACE_SECONDS)),
                 'correct_count' => $correct,
                 'score' => round($correct / $total * (float) $attempt->exam->total_marks, 2),

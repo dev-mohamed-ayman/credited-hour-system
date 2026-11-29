@@ -48,6 +48,11 @@ class ExamAttempt extends Model
         return $this->hasMany(ExamAttemptQuestion::class)->orderBy('sort_order');
     }
 
+    public function events(): HasMany
+    {
+        return $this->hasMany(ExamAttemptEvent::class)->orderBy('created_at')->orderBy('id');
+    }
+
     public function isFinished(): bool
     {
         return $this->status->isFinished();

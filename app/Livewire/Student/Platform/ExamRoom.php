@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Student\Platform;
 
+use App\Enums\ExamAttemptStatus;
+use App\Enums\ExamViolationType;
 use App\Exceptions\ExamAccessException;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
@@ -86,14 +88,31 @@ class ExamRoom extends Component
         return $this->guarded(fn (ExamAttempt $attempt) => ['ok' => true, 'flagged' => $service->toggleFlag($attempt, $attemptQuestionId)]);
     }
 
+    /**
+     * @return array{ok: bool, violations?: int, limit?: int|null, finished?: bool}
+     */
     #[Renderless]
-    public function focusLost(ExamAttemptService $service): void
+    public function reportViolation(string $type, ExamAttemptService $service): array
     {
+        $violation = ExamViolationType::tryFrom($type);
         $attempt = $this->currentAttempt();
 
-        if ($attempt !== null && $this->ownsDevice($attempt)) {
-            $service->recordFocusLoss($attempt);
+        if ($violation === null || $attempt === null || $attempt->isFinished() || ! $this->ownsDevice($attempt)) {
+            return ['ok' => false, 'finished' => $attempt?->isFinished() ?? true];
         }
+
+        $attempt = $service->recordViolation($attempt, $violation);
+
+        if ($attempt->status === ExamAttemptStatus::TERMINATED) {
+            session()->flash('error', 'تم تسليم الامتحان تلقائيًا بسبب تكرار الخروج من صفحة الامتحان.');
+        }
+
+        return [
+            'ok' => true,
+            'violations' => $attempt->focus_lost_count,
+            'limit' => $attempt->exam()->value('max_violations'),
+            'finished' => $attempt->isFinished(),
+        ];
     }
 
     /**

@@ -7,6 +7,7 @@ enum ExamAttemptStatus: string
     case IN_PROGRESS = 'in_progress';
     case SUBMITTED = 'submitted';
     case EXPIRED = 'expired';
+    case TERMINATED = 'terminated';
 
     public function label(): string
     {
@@ -14,6 +15,7 @@ enum ExamAttemptStatus: string
             self::IN_PROGRESS => 'جاري الحل',
             self::SUBMITTED => 'تم التسليم',
             self::EXPIRED => 'سُلّم تلقائيًا (انتهى الوقت)',
+            self::TERMINATED => 'سُلّم تلقائيًا (تجاوز حد المخالفات)',
         };
     }
 

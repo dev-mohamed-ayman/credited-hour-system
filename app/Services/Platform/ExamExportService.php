@@ -31,7 +31,7 @@ class ExamExportService
         $sheet->setColumnWidth(32, 1);
         $sheet->setColumnWidthForRange(16, 2, 10);
 
-        $writer->addRow(Row::fromValuesWithStyle(['اسم الطالب', 'الكود', 'السكشن', 'الحالة', 'الدرجة', 'من', 'إجابات صحيحة', 'عدد الأسئلة', 'المدة (دقيقة)', 'مغادرة الصفحة', 'تغيير الجهاز'], $headerStyle));
+        $writer->addRow(Row::fromValuesWithStyle(['اسم الطالب', 'الكود', 'السكشن', 'الحالة', 'الدرجة', 'من', 'إجابات صحيحة', 'عدد الأسئلة', 'المدة (دقيقة)', 'المخالفات', 'تغيير الجهاز'], $headerStyle));
 
         foreach ($this->reports->attempts($exam) as $attempt) {
             /** @var ExamAttempt $attempt */

@@ -73,12 +73,12 @@
                                     @if($attempt->student?->section_number)<small class="text-muted"> · سكشن {{ $attempt->student->section_number }}</small>@endif
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge {{ $attempt->isFinished() ? ($attempt->status === \App\Enums\ExamAttemptStatus::EXPIRED ? 'bg-label-warning' : 'bg-label-success') : 'bg-label-danger' }}">{{ $attempt->status->label() }}</span>
+                                    <span class="badge {{ $attempt->isFinished() ? (match ($attempt->status) { \App\Enums\ExamAttemptStatus::EXPIRED => 'bg-label-warning', \App\Enums\ExamAttemptStatus::TERMINATED => 'bg-label-danger', default => 'bg-label-success' }) : 'bg-label-danger' }}">{{ $attempt->status->label() }}</span>
                                 </td>
                                 <td class="text-center fw-bold">{{ $attempt->isFinished() ? formatMark($attempt->score).' / '.formatMark($exam->total_marks) : '—' }}</td>
                                 <td class="text-center d-none d-md-table-cell small">{{ $attempt->durationInMinutes() !== null ? $attempt->durationInMinutes().' د' : 'متبقي '.ceil($attempt->remainingSeconds() / 60).' د' }}</td>
                                 <td class="text-center d-none d-md-table-cell">
-                                    @if($attempt->focus_lost_count > 0)<span class="badge bg-label-warning" title="غادر صفحة الامتحان"><i class="ti tabler-eye-off"></i> {{ $attempt->focus_lost_count }}</span>@endif
+                                    @if($attempt->focus_lost_count > 0)<span class="badge bg-label-warning" title="مخالفات (خروج من الامتحان / لقطة شاشة)"><i class="ti tabler-eye-off"></i> {{ $attempt->focus_lost_count }}</span>@endif
                                     @if($attempt->device_switches > 0)<span class="badge bg-label-danger" title="فتح الامتحان من جهاز آخر"><i class="ti tabler-devices"></i> {{ $attempt->device_switches }}</span>@endif
                                     @if($attempt->focus_lost_count === 0 && $attempt->device_switches === 0)<span class="text-muted">—</span>@endif
                                 </td>

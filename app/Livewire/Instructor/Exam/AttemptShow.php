@@ -37,7 +37,7 @@ class AttemptShow extends Component
 
     public function render(): View
     {
-        $attempt = ExamAttempt::with(['exam.course:id,code,name', 'student:id,name,username,section_number'])->find($this->attemptId);
+        $attempt = ExamAttempt::with(['exam.course:id,code,name', 'student:id,name,username,section_number', 'events'])->find($this->attemptId);
 
         if ($attempt === null || ! $this->canView($attempt)) {
             return view('livewire.instructor.unavailable')->extends('instructor.layouts.platform', ['title' => 'غير متاح'])->section('content');

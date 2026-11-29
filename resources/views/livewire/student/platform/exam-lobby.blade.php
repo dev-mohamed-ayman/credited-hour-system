@@ -44,7 +44,7 @@
                             @endif
                             <p class="small text-muted mt-3 mb-0">
                                 <i class="ti tabler-clock"></i> سُلّم {{ arDate($attempt->submitted_at, 'l j F — g:i A') }}
-                                @if($attempt->status === \App\Enums\ExamAttemptStatus::EXPIRED) (تلقائيًا عند انتهاء الوقت) @endif
+                                @if($attempt->status === \App\Enums\ExamAttemptStatus::EXPIRED) (تلقائيًا عند انتهاء الوقت) @elseif($attempt->status === \App\Enums\ExamAttemptStatus::TERMINATED) (تلقائيًا بسبب تكرار المخالفات) @endif
                             </p>
                         </div>
                     @elseif($startError)
@@ -63,7 +63,15 @@
                             <li class="d-flex gap-2"><i class="ti tabler-clock text-warning fs-5"></i> <span>مدة الامتحان <strong>{{ $exam->duration_minutes }} دقيقة</strong>، وأقصى موعد للتسليم {{ arDate($exam->ends_at, 'l j F — g:i A') }}.</span></li>
                             <li class="d-flex gap-2"><i class="ti tabler-device-floppy text-success fs-5"></i> <span>إجاباتك <strong>تُحفظ تلقائيًا</strong> فور اختيارها، ولو انقطع الإنترنت أو أُغلق المتصفح ارجع لنفس الصفحة وكمّل.</span></li>
                             <li class="d-flex gap-2"><i class="ti tabler-send text-primary fs-5"></i> <span>عند انتهاء الوقت تُسلَّم إجاباتك تلقائيًا.</span></li>
-                            <li class="d-flex gap-2"><i class="ti tabler-eye text-info fs-5"></i> <span>الخروج من صفحة الامتحان أو فتحه على جهاز آخر يُسجَّل ويظهر للدكتور.</span></li>
+                            @if($exam->require_fullscreen)
+                                <li class="d-flex gap-2"><i class="ti tabler-arrows-maximize text-info fs-5"></i> <span>الامتحان يعمل في <strong>وضع ملء الشاشة</strong>، ولن تظهر الأسئلة خارجه.</span></li>
+                            @endif
+                            <li class="d-flex gap-2"><i class="ti tabler-eye-off text-danger fs-5"></i> <span>الخروج من تبويب الامتحان أو من المتصفح أو محاولة أخذ لقطة شاشة <strong>تُسجَّل كمخالفة</strong> بتوقيتها وتظهر للدكتور، وكذلك فتح الامتحان على جهاز آخر.</span></li>
+                            @if($exam->max_violations)
+                                <li class="d-flex gap-2"><i class="ti tabler-ban text-danger fs-5"></i> <span>عند الوصول إلى <strong>{{ $exam->max_violations }} مخالفات</strong> يُسلَّم امتحانك تلقائيًا بالإجابات الحالية.</span></li>
+                            @endif
+                            <li class="d-flex gap-2"><i class="ti tabler-id text-info fs-5"></i> <span>صفحة الامتحان تحمل اسمك وكودك كعلامة مائية، فأي صورة منها تُنسب إليك.</span></li>
+                            <li class="d-flex gap-2"><i class="ti tabler-bell-off text-warning fs-5"></i> <span>أغلق التطبيقات والإشعارات الأخرى قبل البدء حتى لا تُحسب عليك مخالفة بالخطأ.</span></li>
                         </ul>
                         <button type="button" class="btn btn-gold btn-lg w-100 btn-icon-text justify-content-center" wire:loading.attr="disabled" wire:target="start"
                                 onclick="confirmAction('بدء الامتحان', 'سيبدأ العد التنازلي ({{ $exam->duration_minutes }} دقيقة) فور التأكيد. هل أنت مستعد؟', () => @this.call('start'), false, 'ابدأ الآن')">

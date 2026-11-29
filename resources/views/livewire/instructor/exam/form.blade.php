@@ -104,6 +104,22 @@
                         </div>
                     </div>
                 </section>
+
+                <section class="pf-card">
+                    <div class="pf-card__head"><h2><i class="ti tabler-shield-lock"></i> الحماية ومنع الغش</h2></div>
+                    <div class="pf-card__body d-grid gap-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="requireFullscreen" wire:model="require_fullscreen" @disabled($locked)>
+                            <label class="form-check-label" for="requireFullscreen">إجبار الطالب على وضع ملء الشاشة <small class="text-muted">(على الأجهزة التي تدعمه — الآيفون لا يدعمه)</small></label>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">التسليم التلقائي بعد عدد مخالفات</label>
+                            <input type="number" min="1" max="50" class="form-control @error('max_violations') is-invalid @enderror" wire:model="max_violations" placeholder="بدون تسليم تلقائي" @disabled($locked)>
+                            @error('max_violations')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <p class="small text-muted mb-0"><i class="ti tabler-info-circle"></i> المخالفة = الخروج من تبويب الامتحان، أو من نافذة المتصفح لأكثر من ثانيتين، أو الضغط على زر لقطة الشاشة. كل مخالفة تُسجَّل بتوقيتها وتظهر في نتيجة الطالب. اترك الحقل فارغًا للتسجيل فقط بدون تسليم تلقائي.</p>
+                    </div>
+                </section>
             </div>
 
             <div class="col-lg-4">

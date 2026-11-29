@@ -20,7 +20,7 @@ class AttemptShow extends Component
 
     public function render(): View
     {
-        $attempt = ExamAttempt::with(['exam.course:id,code,name', 'student:id,name,username,section_number'])->findOrFail($this->attemptId);
+        $attempt = ExamAttempt::with(['exam.course:id,code,name', 'student:id,name,username,section_number', 'events'])->findOrFail($this->attemptId);
 
         return view('livewire.admin.platform.attempt-show', [
             'attempt' => $attempt,

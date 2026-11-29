@@ -6,6 +6,10 @@
     ])->values();
     $answersPayload = $items->mapWithKeys(fn ($item) => [$item->id => $item->selected_option_id])->all();
     $flagsPayload = $items->mapWithKeys(fn ($item) => [$item->id => (bool) $item->flagged])->all();
+    $watermarkSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="340" height="190"><g transform="rotate(-22 170 95)" font-family="Tahoma, Arial, sans-serif" text-anchor="middle" fill="#144935" fill-opacity="0.08">'
+        .'<text x="170" y="92" font-size="17" font-weight="700">'.e($student->name).'</text>'
+        .'<text x="170" y="116" font-size="13" direction="ltr">'.e($student->username.' · #'.$attempt->id.' · '.$attempt->started_at->format('Y-m-d H:i')).'</text>'
+        .'</g></svg>';
 @endphp
 <div class="pf-exam" x-data="examRoom({
         remaining: {{ $remaining }},
@@ -13,8 +17,11 @@
         answers: @js((object) $answersPayload),
         flags: @js((object) $flagsPayload),
         locked: @js(! $ownsDevice),
+        violations: {{ (int) $attempt->focus_lost_count }},
+        limit: @js($exam->max_violations),
+        requireFullscreen: @js($exam->require_fullscreen),
         storageKey: 'exam-{{ $attempt->id }}-current',
-    })" x-cloak>
+    })" :class="{ 'is-shielded': shield }" x-cloak>
     <style>
         [x-cloak] { display: none !important; }
         .pf-exam { min-height: 100vh; display: flex; flex-direction: column; }
@@ -31,7 +38,14 @@
         .pfx-progress > div { height: 100%; background: linear-gradient(90deg, #ffd700, var(--pf-gold)); transition: width .3s; }
         .pfx-main { flex: 1; padding: 1.25rem 0 7rem; }
         .pfx-question { position: relative; overflow: hidden; }
-        .pfx-question::before { content: @js($student->name.' · '.$student->username); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; font-weight: 700; color: rgba(20,73,53,.04); transform: rotate(-18deg); pointer-events: none; white-space: nowrap; }
+        .pfx-watermark { position: fixed; inset: 0; z-index: 40; pointer-events: none; background-image: url("data:image/svg+xml;base64,{{ base64_encode($watermarkSvg) }}"); background-repeat: repeat; }
+        .pfx-shield { position: fixed; inset: 0; z-index: 60; background: var(--pf-green-dark); color: #fff; display: flex; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; }
+        .pfx-shield__box { max-width: 32rem; }
+        .pfx-shield__icon { width: 4.5rem; height: 4.5rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 2.2rem; background: rgba(255,255,255,.12); margin-bottom: 1rem; }
+        .pfx-shield__icon.is-danger { background: #dc2626; }
+        .pfx-shield h3 { color: #fff; font-weight: 700; }
+        .pfx-shield p { color: rgba(255,255,255,.8); line-height: 1.9; }
+        .pf-exam.is-shielded .pfx-head, .pf-exam.is-shielded .pfx-main, .pf-exam.is-shielded .pfx-foot { visibility: hidden; }
         .pfx-qnum { color: var(--pf-gold); font-weight: 700; font-size: .9rem; }
         .pfx-qbody { font-size: 1.15rem; font-weight: 700; line-height: 1.9; white-space: pre-line; overflow-wrap: anywhere; }
         .pfx-option { display: flex; align-items: center; gap: .85rem; width: 100%; text-align: start; padding: .95rem 1rem; border: 2px solid var(--pf-border); border-radius: .9rem; background: #fff; font-size: 1rem; transition: border-color .15s, background .15s; min-height: 3.5rem; }
@@ -52,6 +66,36 @@
         @media (max-width: 991.98px) { .pfx-side { display: none; } }
         @media print { body * { display: none !important; } }
     </style>
+
+    <div class="pfx-watermark" aria-hidden="true"></div>
+
+    <div class="pfx-shield" x-show="shield" role="alertdialog" aria-modal="true" @click="shield === 'blurred' && resume()">
+        <div class="pfx-shield__box">
+            <template x-if="shield === 'fullscreen'">
+                <div>
+                    <div class="pfx-shield__icon"><i class="ti tabler-arrows-maximize"></i></div>
+                    <h3>الامتحان يعمل في وضع ملء الشاشة</h3>
+                    <p>لن تظهر الأسئلة إلا في وضع ملء الشاشة. الخروج من الصفحة أو التبديل لتطبيق آخر يُسجَّل كمخالفة.</p>
+                    <button type="button" class="btn btn-gold btn-lg mt-2" @click="resume()"><i class="ti tabler-arrows-maximize"></i> متابعة الامتحان</button>
+                </div>
+            </template>
+            <template x-if="shield === 'away'">
+                <div>
+                    <div class="pfx-shield__icon is-danger"><i class="ti tabler-alert-triangle"></i></div>
+                    <h3>تم تسجيل خروجك من صفحة الامتحان</h3>
+                    <p x-text="warningText"></p>
+                    <button type="button" class="btn btn-gold btn-lg mt-2" @click="resume()"><i class="ti tabler-arrow-back-up"></i> الرجوع للامتحان</button>
+                </div>
+            </template>
+            <template x-if="shield === 'blurred'">
+                <div>
+                    <div class="pfx-shield__icon"><i class="ti tabler-eye-off"></i></div>
+                    <h3>الأسئلة مخفية</h3>
+                    <p>اضغط في أي مكان للرجوع إلى الامتحان. البقاء خارج نافذة الامتحان يُسجَّل كمخالفة.</p>
+                </div>
+            </template>
+        </div>
+    </div>
 
     <header class="pfx-head">
         <div class="pf-container pfx-head__inner">
@@ -192,11 +236,32 @@
             warned: {five: config.remaining <= 300, one: config.remaining <= 60},
             ending: false,
             submitting: false,
-            lastFocusReport: 0,
+            violations: config.violations,
+            limit: config.limit,
+            shield: null,
+            away: false,
+            awayTimer: null,
+            graceUntil: 0,
+            lastCountedReport: 0,
+            fullscreenFailed: false,
             letters: ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'],
 
             get answeredCount() {
                 return this.questions.filter((question) => this.answers[question.id]).length;
+            },
+            get fullscreenRequired() {
+                const root = document.documentElement;
+                const supported = (document.fullscreenEnabled || document.webkitFullscreenEnabled) && (root.requestFullscreen || root.webkitRequestFullscreen);
+                return config.requireFullscreen && Boolean(supported) && !this.fullscreenFailed;
+            },
+            get isFullscreen() {
+                return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            },
+            get warningText() {
+                if (this.limit) {
+                    return `هذه المخالفة رقم ${this.violations} من ${this.limit}. عند الوصول إلى ${this.limit} مخالفات يُسلَّم امتحانك تلقائيًا بالإجابات الحالية.`;
+                }
+                return `تم تسجيل ${this.violations} مخالفة وتظهر لدكتور المادة مع توقيت كل مرة.`;
             },
             get clock() {
                 const hours = Math.floor(this.left / 3600);
@@ -214,13 +279,32 @@
                 setInterval(() => this.tick(), 1000);
                 setInterval(() => this.retryPending(), 5000);
 
+                if (!this.locked && this.needsFullscreen()) { this.shield = 'fullscreen'; }
+
                 document.addEventListener('visibilitychange', () => {
                     if (document.visibilityState === 'hidden') {
-                        this.reportFocusLoss();
+                        if (this.leave()) { this.report('tab_hidden'); }
                     } else {
                         this.resync();
+                        this.comeBack();
                     }
                 });
+                window.addEventListener('blur', () => {
+                    if (!this.leave()) { return; }
+                    clearTimeout(this.awayTimer);
+                    this.awayTimer = setTimeout(() => { if (!document.hasFocus()) { this.report('window_blur'); } }, 2000);
+                });
+                window.addEventListener('focus', () => this.comeBack());
+                ['fullscreenchange', 'webkitfullscreenchange'].forEach((name) => document.addEventListener(name, () => {
+                    this.graceUntil = Date.now() + 1500;
+                    if (this.isFullscreen || !this.watching() || !this.fullscreenRequired) { return; }
+                    if (this.shield !== 'away') { this.shield = 'fullscreen'; }
+                    this.report('fullscreen_exit');
+                }));
+                if (window.screen && window.screen.isExtended === true && !this.locked) {
+                    this.report('multiple_screens');
+                    window.toast('warning', 'يبدو أنك تستخدم أكثر من شاشة — تم تسجيل ذلك وسيظهر لدكتور المادة.', {timer: 8000});
+                }
                 window.addEventListener('online', () => { this.resync(); this.retryPending(); });
                 window.addEventListener('beforeunload', (event) => {
                     if (!this.submitting && !this.ending && Object.keys(this.pending).length > 0) {
@@ -229,11 +313,22 @@
                     }
                 });
                 document.addEventListener('keydown', (event) => {
-                    if ((event.ctrlKey || event.metaKey) && ['c', 'p', 's', 'a'].includes(event.key.toLowerCase())) {
+                    const key = event.key.toLowerCase();
+                    const modifier = event.ctrlKey || event.metaKey;
+                    const devtools = event.key === 'F12' || (modifier && (event.shiftKey || event.altKey) && ['KeyI', 'KeyJ', 'KeyC'].includes(event.code));
+                    if (event.metaKey && event.shiftKey && ['3', '4', '5', 's'].includes(key)) {
+                        event.preventDefault();
+                        this.screenshotAttempt();
+                        return;
+                    }
+                    if (devtools || (modifier && ['c', 'x', 'p', 's', 'a', 'u'].includes(key))) {
                         event.preventDefault();
                     }
                 });
-                document.addEventListener('copy', (event) => event.preventDefault());
+                document.addEventListener('keyup', (event) => {
+                    if (event.key === 'PrintScreen') { this.screenshotAttempt(); }
+                });
+                ['copy', 'cut', 'contextmenu', 'selectstart', 'dragstart'].forEach((name) => document.addEventListener(name, (event) => event.preventDefault()));
             },
 
             go(index) {
@@ -321,10 +416,67 @@
                 if (result.finished) { setTimeout(() => window.location.reload(), 1500); }
             },
 
-            reportFocusLoss() {
-                if (Date.now() - this.lastFocusReport < 5000 || this.locked) { return; }
-                this.lastFocusReport = Date.now();
-                this.$wire.focusLost().catch(() => {});
+            watching() {
+                return !this.locked && !this.ending && !this.submitting && Date.now() >= this.graceUntil;
+            },
+
+            needsFullscreen() {
+                return this.fullscreenRequired && !this.isFullscreen;
+            },
+
+            leave() {
+                if (!this.watching()) { return false; }
+                this.away = true;
+                if (!this.shield) { this.shield = 'blurred'; }
+                return true;
+            },
+
+            comeBack() {
+                if (!this.away || document.visibilityState !== 'visible' || !document.hasFocus()) { return; }
+                this.away = false;
+                clearTimeout(this.awayTimer);
+                if (this.shield === 'blurred') { this.shield = this.needsFullscreen() ? 'fullscreen' : null; }
+            },
+
+            async resume() {
+                this.shield = null;
+                if (!this.needsFullscreen()) { return; }
+                this.graceUntil = Date.now() + 1500;
+                const root = document.documentElement;
+                try {
+                    await (root.requestFullscreen ? root.requestFullscreen({navigationUI: 'hide'}) : root.webkitRequestFullscreen());
+                } catch (error) {
+                    this.fullscreenFailed = true;
+                }
+            },
+
+            screenshotAttempt() {
+                if (navigator.clipboard) { navigator.clipboard.writeText('').catch(() => {}); }
+                if (this.locked || this.ending || this.submitting) { return; }
+                this.shield = 'blurred';
+                this.report('screenshot_key');
+            },
+
+            async report(type) {
+                if (this.locked || this.ending || this.submitting) { return; }
+                const counted = ['tab_hidden', 'window_blur', 'screenshot_key'].includes(type);
+                if (counted) {
+                    if (Date.now() - this.lastCountedReport < 3000) { return; }
+                    this.lastCountedReport = Date.now();
+                }
+                try {
+                    const result = await this.$wire.reportViolation(type);
+                    if (!result) { return; }
+                    if (result.finished) {
+                        this.ending = true;
+                        window.location.reload();
+                        return;
+                    }
+                    if (!result.ok || !counted) { return; }
+                    this.violations = result.violations;
+                    this.limit = result.limit;
+                    this.shield = 'away';
+                } catch (error) { /* offline: nothing to record */ }
             },
 
             confirmSubmit() {

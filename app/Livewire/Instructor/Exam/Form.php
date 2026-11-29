@@ -52,6 +52,10 @@ class Form extends Component
 
     public bool $shuffle_options = true;
 
+    public bool $require_fullscreen = true;
+
+    public string $max_violations = '3';
+
     public string $result_visibility = 'immediate';
 
     public bool $show_correct_answers = false;
@@ -75,7 +79,8 @@ class Form extends Component
             $this->courseId = $model->course_id;
             $this->termKey = $term->key();
             $this->locked = $model->isLocked();
-            $this->fill($model->only(['title', 'duration_minutes', 'questions_count', 'shuffle_options', 'show_correct_answers']));
+            $this->fill($model->only(['title', 'duration_minutes', 'questions_count', 'shuffle_options', 'require_fullscreen', 'show_correct_answers']));
+            $this->max_violations = (string) ($model->max_violations ?? '');
             $this->instructions = (string) $model->instructions;
             $this->total_marks = formatMark($model->total_marks);
             $this->topics = $model->topics ?? [];
@@ -125,6 +130,8 @@ class Form extends Component
                 'topics' => ['array'],
                 'topics.*' => ['string'],
                 'shuffle_options' => ['boolean'],
+                'require_fullscreen' => ['boolean'],
+                'max_violations' => ['nullable', 'integer', 'min:1', 'max:50'],
             ];
         }
 
@@ -144,6 +151,8 @@ class Form extends Component
             'duration_minutes.min' => 'المدة يجب أن تكون دقيقة على الأقل',
             'questions_count.min' => 'عدد الأسئلة يجب أن يكون سؤالًا واحدًا على الأقل',
             'total_marks.required' => 'الدرجة الكلية مطلوبة',
+            'max_violations.min' => 'حد المخالفات يجب أن يكون مخالفة واحدة على الأقل',
+            'max_violations.max' => 'حد المخالفات لا يزيد عن 50',
         ];
     }
 
@@ -202,6 +211,8 @@ class Form extends Component
                 'total_marks' => $this->total_marks,
                 'topics' => array_values($this->topics) ?: null,
                 'shuffle_options' => $this->shuffle_options,
+                'require_fullscreen' => $this->require_fullscreen,
+                'max_violations' => $this->max_violations === '' ? null : (int) $this->max_violations,
             ];
         }
 

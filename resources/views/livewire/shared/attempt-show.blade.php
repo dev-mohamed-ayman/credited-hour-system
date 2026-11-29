@@ -12,7 +12,8 @@
                 <span class="pf-chip pf-chip--success fs-6">{{ formatMark($attempt->score) }} / {{ formatMark($exam->total_marks) }}</span>
                 <span class="pf-chip pf-chip--muted">{{ $attempt->correct_count }} / {{ $items->count() }} صحيح</span>
                 <span class="pf-chip pf-chip--muted"><i class="ti tabler-clock"></i> {{ $attempt->durationInMinutes() ?? '—' }} دقيقة</span>
-                @if($attempt->focus_lost_count)<span class="pf-chip pf-chip--gold"><i class="ti tabler-eye-off"></i> غادر الصفحة {{ $attempt->focus_lost_count }} مرة</span>@endif
+                @if($attempt->focus_lost_count)<span class="pf-chip pf-chip--gold"><i class="ti tabler-eye-off"></i> {{ $attempt->focus_lost_count }} مخالفة {{ $exam->max_violations ? "من {$exam->max_violations}" : "" }}</span>@endif
+                @if($attempt->status === \App\Enums\ExamAttemptStatus::TERMINATED)<span class="pf-chip pf-chip--danger"><i class="ti tabler-ban"></i> سُلّم تلقائيًا بسبب المخالفات</span>@endif
                 @if($attempt->device_switches)<span class="pf-chip pf-chip--danger"><i class="ti tabler-devices"></i> غيّر الجهاز {{ $attempt->device_switches }} مرة</span>@endif
             </div>
         </div>
@@ -21,6 +22,25 @@
             @if($attempt->ip) · IP: <span dir="ltr">{{ $attempt->ip }}</span>@endif
         </div>
     </div>
+
+    @if($attempt->events->isNotEmpty())
+        <div class="pf-card mb-4">
+            <div class="pf-card__head"><h2><i class="ti tabler-shield-exclamation"></i> سجل المراقبة ({{ $attempt->events->count() }})</h2></div>
+            <div class="pf-card__body">
+                <ul class="list-unstyled d-grid gap-2 mb-0">
+                    @foreach($attempt->events as $event)
+                        <li class="d-flex align-items-center gap-2 small">
+                            <i class="ti {{ $event->type->icon() }} fs-5 {{ $event->counted ? 'text-danger' : 'text-muted' }}"></i>
+                            <span class="{{ $event->counted ? 'fw-bold' : 'text-muted' }}">{{ $event->type->label() }}</span>
+                            @unless($event->counted)<span class="badge bg-label-secondary">للعلم فقط</span>@endunless
+                            <span class="ms-auto text-muted" dir="ltr">{{ $event->created_at->format('H:i:s') }}</span>
+                            <span class="text-muted">(بعد {{ (int) $attempt->started_at->diffInMinutes($event->created_at) }} دقيقة من البدء)</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    @endif
 
     @foreach($items as $item)
         <div class="pf-card mb-3">
