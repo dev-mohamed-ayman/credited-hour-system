@@ -19,6 +19,7 @@ use App\Models\StudentFeeTicket;
 use App\Models\Year;
 use App\Services\DiscountService;
 use App\Services\FeeTicketService;
+use App\Services\StudentNotifier;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
@@ -313,6 +314,7 @@ class Index extends Component
             return;
         }
 
+        app(StudentNotifier::class)->discountGranted($discount);
         $settled = app(FeeTicketService::class)->settleFullyDiscountedFees($discount, auth()->user());
 
         $this->showModal = false;

@@ -7,6 +7,7 @@ use App\Models\CourseMaterial;
 use App\Models\CourseMaterialView;
 use App\Services\Platform\CourseAccessService;
 use App\Services\Platform\CourseMaterialService;
+use App\Services\StudentNotifier;
 use App\Support\AcademicTerm;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -105,10 +106,11 @@ class Materials extends Component
         $course = $this->course();
         $term = $this->term();
         $saved = 0;
+        $stored = [];
 
         foreach ($this->uploads as $index => $file) {
             try {
-                $materials->store($course, $term, $this->instructor(), $file, [
+                $stored[] = $materials->store($course, $term, $this->instructor(), $file, [
                     'title' => $this->uploadTitles[$index],
                     'description' => $this->uploadDescription ?: null,
                     'section_title' => trim($this->uploadSection) ?: null,
@@ -119,6 +121,8 @@ class Materials extends Component
                 $this->setErrorBag($exception->errors());
             }
         }
+
+        app(StudentNotifier::class)->materialsPublished($stored);
 
         if ($saved > 0) {
             $this->reset(['uploads', 'uploadTitles', 'uploadDescription', 'showUploader']);
@@ -155,6 +159,8 @@ class Materials extends Component
             'published_at' => $this->editPublished ? ($material->published_at ?? now()) : null,
         ]);
 
+        app(StudentNotifier::class)->materialsPublished([$material]);
+
         $this->editingId = null;
         $this->dispatch('toast', message: 'تم حفظ التعديلات', type: 'success');
     }
@@ -168,6 +174,7 @@ class Materials extends Component
             'published_at' => $material->is_published ? null : ($material->published_at ?? now()),
         ]);
 
+        app(StudentNotifier::class)->materialsPublished([$material]);
         $this->dispatch('toast', message: $material->is_published ? 'الملف ظاهر للطلاب الآن' : 'تم إخفاء الملف عن الطلاب', type: 'success');
     }
 

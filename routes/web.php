@@ -163,6 +163,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('instructors/{instructor}/edit', \App\Livewire\Admin\Instructor\Form::class)->name('instructors.edit')->middleware('permission:instructors.edit');
     Route::get('learning-platform/materials', \App\Livewire\Admin\Platform\Materials::class)->name('platform.materials')->middleware('permission:learning_platform.view');
     Route::get('learning-platform/materials/{material}/preview', [\App\Http\Controllers\Admin\PlatformMaterialController::class, 'show'])->name('platform.materials.preview')->middleware('permission:learning_platform.view');
+    Route::get('learning-platform/student-notifications', \App\Livewire\Admin\Platform\StudentNotifications::class)->name('platform.student-notifications')->middleware('permission:student_notifications.view');
     Route::get('learning-platform/exams', \App\Livewire\Admin\Platform\Exams::class)->name('platform.exams')->middleware('permission:learning_platform.view');
     Route::get('learning-platform/exams/{exam}', \App\Livewire\Admin\Platform\ExamResults::class)->name('platform.exams.results')->middleware('permission:learning_platform.view');
     Route::get('learning-platform/exams/{exam}/export', [\App\Http\Controllers\Admin\PlatformExamExportController::class, 'show'])->name('platform.exams.export')->middleware('permission:learning_platform.view');
@@ -255,6 +256,7 @@ Route::prefix('instructor')->name('instructor.')->group(function () {
         Route::get('courses/{course}/exams', \App\Livewire\Instructor\Course\Exams::class)->name('courses.exams');
         Route::get('courses/{course}/students', \App\Livewire\Instructor\Course\Students::class)->name('courses.students');
         Route::get('courses/{course}/surveys', \App\Livewire\Instructor\Course\Surveys::class)->name('courses.surveys');
+        Route::get('courses/{course}/announcements', \App\Livewire\Instructor\Course\Announcements::class)->name('courses.announcements');
         Route::get('courses/{course}/exams/create', \App\Livewire\Instructor\Exam\Form::class)->name('exams.create');
         Route::get('exams/{exam}/edit', \App\Livewire\Instructor\Exam\Form::class)->name('exams.edit');
         Route::get('exams/{exam}/results', \App\Livewire\Instructor\Exam\Results::class)->name('exams.results');
@@ -272,6 +274,10 @@ Route::prefix('student')->name('student.')->group(function () {
 
     Route::middleware('auth:student')->group(function () {
         Route::post('logout', function () {
+            if (is_string($endpoint = session('student_push_endpoint'))) {
+                Auth::guard('student')->user()?->deletePushSubscription($endpoint);
+            }
+
             Auth::guard('student')->logout();
             request()->session()->invalidate();
             request()->session()->regenerateToken();
@@ -280,6 +286,11 @@ Route::prefix('student')->name('student.')->group(function () {
         })->name('logout');
 
         Route::get('surveys', \App\Livewire\Student\Platform\Surveys::class)->name('surveys');
+
+        Route::get('notifications', \App\Livewire\Student\Platform\Notifications::class)->name('notifications');
+        Route::get('notifications/{notification}/open', [\App\Http\Controllers\Student\NotificationController::class, 'open'])->name('notifications.open');
+        Route::post('push-subscriptions', [\App\Http\Controllers\Student\PushSubscriptionController::class, 'store'])->name('push-subscriptions.store');
+        Route::delete('push-subscriptions', [\App\Http\Controllers\Student\PushSubscriptionController::class, 'destroy'])->name('push-subscriptions.destroy');
 
         Route::middleware('student.surveys')->group(function () {
             Route::get('', \App\Livewire\Student\Dashboard::class)->name('dashboard');

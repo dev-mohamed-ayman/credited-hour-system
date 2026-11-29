@@ -9,6 +9,7 @@ use App\Models\Exam;
 use App\Models\Instructor;
 use App\Models\Question;
 use App\Services\Platform\CourseAccessService;
+use App\Services\StudentNotifier;
 use App\Support\AcademicTerm;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
@@ -222,8 +223,9 @@ class Form extends Component
 
         if ($existing !== null) {
             $existing->update($attributes);
+            $saved = $existing;
         } else {
-            Exam::create($attributes + [
+            $saved = Exam::create($attributes + [
                 'course_id' => $this->courseId,
                 'year_id' => $term->yearId,
                 'semester' => $term->semester,
@@ -231,6 +233,8 @@ class Form extends Component
                 'status' => $publish ? ExamStatus::PUBLISHED : ExamStatus::DRAFT,
             ]);
         }
+
+        app(StudentNotifier::class)->examPublished($saved->fresh());
 
         session()->flash('success', $publish ? 'تم حفظ الامتحان ونشره للطلاب' : 'تم حفظ الامتحان');
         $this->redirectRoute('instructor.courses.exams', [$this->courseId, 'term' => $this->termKey]);

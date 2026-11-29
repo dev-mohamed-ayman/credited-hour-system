@@ -8,6 +8,7 @@ use App\Models\StudentFeeTicket;
 use App\Models\Year;
 use App\Services\DiscountService;
 use App\Services\FeeTicketService;
+use App\Services\StudentNotifier;
 use App\Support\PermissionCatalog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -239,6 +240,7 @@ class FeeIssuance extends Component
                 }
 
                 $ticket = $fees->issue($this->student, $type, $id, $this->notes, auth()->user(), $otherFee);
+                app(StudentNotifier::class)->feeTicketIssued($ticket);
 
                 $ticketNumbers[] = $ticket->ticket_number;
             }

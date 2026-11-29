@@ -3,7 +3,7 @@
  * Pages and Livewire requests always go to the network (they carry private data and live exams);
  * only static assets are cached, and an offline page is shown when there is no connection.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const STATIC_CACHE = `student-static-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/images/pwa/icon-192.png', '/images/logo-icon.png'];
@@ -53,4 +53,47 @@ self.addEventListener('fetch', (event) => {
             return cached || network;
         }))
     );
+});
+
+self.addEventListener('push', (event) => {
+    let payload = {};
+    try {
+        payload = event.data ? event.data.json() : {};
+    } catch (error) {
+        payload = {title: 'منصة الطالب', body: event.data ? event.data.text() : ''};
+    }
+
+    const title = payload.title || 'منصة الطالب';
+    const options = {
+        body: payload.body || '',
+        icon: payload.icon || '/images/pwa/icon-192.png',
+        badge: payload.badge || '/images/pwa/badge-96.png',
+        lang: payload.lang || 'ar',
+        dir: payload.dir || 'rtl',
+        tag: payload.tag,
+        renotify: Boolean(payload.tag),
+        data: payload.data || {},
+    };
+
+    event.waitUntil(Promise.all([
+        self.registration.showNotification(title, options),
+        self.navigator && 'setAppBadge' in self.navigator ? self.navigator.setAppBadge().catch(() => {}) : Promise.resolve(),
+    ]));
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const target = new URL((event.notification.data && event.notification.data.url) || '/student/notifications', self.location.origin);
+
+    if (target.origin !== self.location.origin) {
+        return;
+    }
+
+    event.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then((windows) => {
+        const existing = windows.find((client) => new URL(client.url).pathname.startsWith('/student'));
+        if (existing) {
+            return existing.navigate(target.href).then((client) => (client || existing).focus());
+        }
+        return self.clients.openWindow(target.href);
+    }));
 });

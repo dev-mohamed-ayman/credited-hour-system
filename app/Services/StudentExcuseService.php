@@ -93,7 +93,7 @@ class StudentExcuseService
                 $student->update(['status' => $status->value]);
             }
 
-            return $student->excuses()->create([
+            $excuse = $student->excuses()->create([
                 'year_id' => $year->id,
                 'semester' => $semester->value,
                 'type' => $type->value,
@@ -101,6 +101,10 @@ class StudentExcuseService
                 'excused_course_ids' => $excusedCourses->modelKeys() ?: null,
                 'created_by' => $user?->id,
             ]);
+
+            app(StudentNotifier::class)->excuseRecorded($excuse);
+
+            return $excuse;
         });
     }
 

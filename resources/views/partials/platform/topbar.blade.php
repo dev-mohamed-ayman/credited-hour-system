@@ -7,6 +7,7 @@
     @param string $userSubtitle
     @param array $userMenu  [['label','icon','url']]
     @param string $logoutUrl
+    @param bool $notificationBell  (optional) show the student notification bell
 --}}
 <header class="pf-topbar pf-no-print">
     <div class="pf-container pf-topbar__inner">
@@ -36,6 +37,10 @@
                 @endif
             @endforeach
         </nav>
+
+        @if(! empty($notificationBell))
+            <livewire:student.platform.notification-bell />
+        @endif
 
         <div class="pf-user dropdown">
             <button class="pf-user__btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="حسابي">

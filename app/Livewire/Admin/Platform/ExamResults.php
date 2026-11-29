@@ -7,6 +7,7 @@ use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Services\Platform\ExamAttemptService;
 use App\Services\Platform\ExamReportService;
+use App\Services\StudentNotifier;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -31,7 +32,9 @@ class ExamResults extends Component
     public function releaseResults(): void
     {
         abort_unless(auth()->user()->can('learning_platform.manage_exams'), 403);
-        Exam::findOrFail($this->examId)->update(['results_released_at' => now(), 'result_visibility' => ExamResultVisibility::MANUAL]);
+        $exam = Exam::findOrFail($this->examId);
+        $exam->update(['results_released_at' => now(), 'result_visibility' => ExamResultVisibility::MANUAL]);
+        app(StudentNotifier::class)->examResultsReleased($exam);
         $this->dispatch('toast', message: 'تم إعلان النتيجة للطلاب', type: 'success');
     }
 

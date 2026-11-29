@@ -42,6 +42,8 @@ class WalletService
 
             $wallet->increment('balance', $amount);
 
+            app(StudentNotifier::class)->walletCredited($student, $amount, $reason);
+
             return $student->walletTransactions()->create([
                 'year_id' => $yearId,
                 'semester' => $semester instanceof Semester ? $semester->value : $semester,
@@ -112,6 +114,8 @@ class WalletService
             );
 
             $wallet->increment('balance', $amount);
+
+            app(StudentNotifier::class)->walletCredited($student, $amount, $reason);
 
             return $student->walletTransactions()->create([
                 'year_id' => $yearId,

@@ -8,6 +8,7 @@ use App\Models\Registration;
 use App\Models\RegistrationCourse;
 use App\Models\ResultPublication;
 use App\Models\Year;
+use App\Services\StudentNotifier;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Component;
@@ -23,12 +24,15 @@ class Publication extends Component
         abort_unless(auth()->user()->can('results.publish'), 403);
 
         $term = Semester::from($semester);
-        Year::findOrFail($yearId);
 
-        ResultPublication::firstOrCreate(
+        $publication = ResultPublication::firstOrCreate(
             ['year_id' => $yearId, 'semester' => $term->value],
             ['published_by' => auth()->id()],
         );
+
+        if ($publication->wasRecentlyCreated) {
+            app(StudentNotifier::class)->officialResultsPublished(Year::findOrFail($yearId), $term);
+        }
 
         $this->dispatch('toast', ['type' => 'success', 'message' => 'تم إعلان نتيجة '.$term->label().' للطلاب.']);
     }

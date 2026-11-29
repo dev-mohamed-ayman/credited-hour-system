@@ -31,6 +31,7 @@
         'materials' => ['label' => 'المحتوى', 'icon' => 'tabler-files', 'route' => 'instructor.courses.materials'],
         'questions' => ['label' => 'بنك الأسئلة', 'icon' => 'tabler-database', 'route' => 'instructor.courses.questions'],
         'exams' => ['label' => 'الامتحانات', 'icon' => 'tabler-checklist', 'route' => 'instructor.courses.exams'],
+        'announcements' => ['label' => 'الإعلانات', 'icon' => 'tabler-speakerphone', 'route' => 'instructor.courses.announcements'],
         'students' => ['label' => 'الطلاب', 'icon' => 'tabler-users', 'route' => 'instructor.courses.students'],
         'surveys' => ['label' => 'الاستبيانات', 'icon' => 'tabler-clipboard-text', 'route' => 'instructor.courses.surveys'],
     ];

@@ -6,6 +6,7 @@ use App\Enums\Student\StudentStatus;
 use App\Enums\Student\StudentWarningType;
 use App\Models\Student;
 use App\Models\StudentWarning;
+use App\Services\StudentNotifier;
 use Livewire\Component;
 
 class Create extends Component
@@ -44,12 +45,13 @@ class Create extends Component
             $student = Student::where('username', $code)->first();
 
             if ($student) {
-                StudentWarning::create([
+                $warning = StudentWarning::create([
                     'student_id' => $student->id,
                     'type' => $this->type,
                     'reason' => $this->reason,
                     'is_active' => true,
                 ]);
+                app(StudentNotifier::class)->warningIssued($warning);
 
                 if ($this->type === StudentWarningType::DANGER->value) {
                     $student->update([

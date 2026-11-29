@@ -6,15 +6,18 @@ use App\Enums\Semester;
 use App\Enums\Student\ApplicationCategory;
 use App\Enums\Student\StudentStatus;
 use App\Enums\Student\StudyStatus;
+use App\Enums\StudentNotificationCategory;
 use App\Traits\LogsStudentActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use NotificationChannels\WebPush\HasPushSubscriptions;
 
 class Student extends Authenticatable
 {
-    use HasFactory, LogsStudentActivity, SoftDeletes;
+    use HasFactory, HasPushSubscriptions, LogsStudentActivity, Notifiable, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -61,6 +64,7 @@ class Student extends Authenticatable
             'application_category' => ApplicationCategory::class,
             'status' => StudentStatus::class,
             'study_status' => StudyStatus::class,
+            'notification_preferences' => 'array',
             'semester' => Semester::class,
             'password' => 'hashed',
             'is_foreign' => 'boolean',
@@ -188,6 +192,11 @@ class Student extends Authenticatable
         return $this->hasMany(StudentExcuse::class);
     }
 
+    public function examAttempts(): HasMany
+    {
+        return $this->hasMany(ExamAttempt::class);
+    }
+
     public function termRecords(): HasMany
     {
         return $this->hasMany(StudentTermRecord::class);
@@ -301,6 +310,14 @@ class Student extends Authenticatable
      * Dismissed and graduated students keep read-only portal access:
      * dashboard and status statement only, no actions.
      */
+    /**
+     * Whether push notifications of the category are enabled (all are, unless muted).
+     */
+    public function wantsPushFor(StudentNotificationCategory $category): bool
+    {
+        return ! in_array($category->value, $this->notification_preferences['muted'] ?? [], true);
+    }
+
     public function isPortalReadOnly(): bool
     {
         return in_array($this->status, [StudentStatus::DISMISSED, StudentStatus::GRADUATED, StudentStatus::WITHDRAWN], true);

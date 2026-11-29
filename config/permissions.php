@@ -110,6 +110,13 @@ return [
             'manage_exams' => 'إدارة محاولات الامتحانات (إعادة فتح)',
         ],
     ],
+    'student_notifications' => [
+        'label' => 'إشعارات الطلاب',
+        'actions' => [
+            'view' => ['label' => 'عرض الإعلانات المرسلة', 'default_from' => 'learning_platform.view'],
+            'send' => 'إرسال إشعار للطلاب',
+        ],
+    ],
     'surveys' => [
         'label' => 'استبيانات المواد',
         'actions' => ['view' => 'عرض والنتائج', 'create' => 'إنشاء', 'edit' => 'تعديل', 'delete' => 'حذف'],

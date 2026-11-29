@@ -9,6 +9,7 @@ use App\Models\Instructor;
 use App\Services\Platform\CourseAccessService;
 use App\Services\Platform\ExamAttemptService;
 use App\Services\Platform\ExamReportService;
+use App\Services\StudentNotifier;
 use App\Support\AcademicTerm;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -43,6 +44,7 @@ class Results extends Component
     {
         $exam = $this->exam();
         $exam->update(['results_released_at' => now(), 'result_visibility' => ExamResultVisibility::MANUAL]);
+        app(StudentNotifier::class)->examResultsReleased($exam);
         $this->dispatch('toast', message: 'تم إعلان النتيجة للطلاب', type: 'success');
     }
 

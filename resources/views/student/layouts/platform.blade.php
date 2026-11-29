@@ -33,6 +33,7 @@
         ];
 
     $moreItems = $readOnly ? [] : $servicesChildren;
+    array_unshift($moreItems, ['label' => 'الإشعارات', 'icon' => 'tabler-bell', 'url' => route('student.notifications'), 'active' => $is('student.notifications')]);
     if (! $readOnly) {
         $moreItems[] = ['label' => 'تغيير كلمة المرور', 'icon' => 'tabler-lock', 'url' => route('student.change-password'), 'active' => $is('student.change-password')];
     }
@@ -55,6 +56,7 @@
         'userSubtitle' => 'طالب · '.$platformStudent->username,
         'userMenu' => $userMenu,
         'logoutUrl' => route('student.logout'),
+        'notificationBell' => true,
     ])
 
     <main class="pf-main">
@@ -67,5 +69,6 @@
 
     @include('partials.platform.scripts')
     @include('partials.student.install-prompt')
+    @include('partials.student.app-script')
 </body>
 </html>

@@ -220,6 +220,8 @@ class StudentTransferService
             ])->save();
         });
 
+        app(StudentNotifier::class)->transferApproved($request);
+
         return ['refunded' => (float) $snapshot['total_refund']];
     }
 

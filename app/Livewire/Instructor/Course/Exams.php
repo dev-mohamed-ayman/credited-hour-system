@@ -6,6 +6,7 @@ use App\Enums\ExamAttemptStatus;
 use App\Enums\ExamStatus;
 use App\Livewire\Concerns\InteractsWithInstructorCourse;
 use App\Models\Exam;
+use App\Services\StudentNotifier;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -50,6 +51,7 @@ class Exams extends Component
         }
 
         $exam->update(['status' => ExamStatus::PUBLISHED]);
+        app(StudentNotifier::class)->examPublished($exam);
         $this->dispatch('toast', message: 'تم نشر الامتحان للطلاب', type: 'success');
     }
 
