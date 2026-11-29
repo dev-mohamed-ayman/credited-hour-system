@@ -44,6 +44,7 @@
 <html lang="ar" dir="rtl" data-bs-theme="light" data-assets-path="/assets/" data-template="vertical-menu-template">
 <head>
     @include('partials.platform.head', ['portalName' => $portalName, 'title' => $title ?? trim($__env->yieldContent('title'))])
+    @include('partials.student.pwa-head')
 </head>
 <body class="pf-body">
     @include('partials.platform.topbar', [
@@ -65,5 +66,6 @@
     @include('partials.platform.bottomnav', ['tabs' => $tabs, 'moreItems' => $moreItems, 'logoutUrl' => route('student.logout')])
 
     @include('partials.platform.scripts')
+    @include('partials.student.install-prompt')
 </body>
 </html>

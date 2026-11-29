@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl" data-bs-theme="light" data-assets-path="/assets/" data-template="vertical-menu-template">
 <head>
     @include('partials.platform.head', ['portalName' => 'منصة الطالب', 'title' => $title ?? ''])
+    @include('partials.student.pwa-head')
 </head>
 <body class="pf-body">
     <header class="pf-topbar">

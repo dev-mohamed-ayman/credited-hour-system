@@ -32,6 +32,11 @@
 
     @livewireStyles
 
+    @if(request()->routeIs('student.*'))
+        <meta name="theme-color" content="#0e3426"/>
+        @include('partials.student.pwa-head')
+    @endif
+
     <!-- Helpers -->
     <script src="{{asset('assets/vendor/js/helpers.js')}}"></script>
     <script src="{{asset('assets/js/config.js')}}"></script>
