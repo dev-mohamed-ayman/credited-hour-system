@@ -111,8 +111,8 @@
                                     <div class="mt-2">@include('partials.platform.exam-status', ['exam' => $exam, 'attempt' => $attempt])</div>
                                 </div>
                                 <div class="pf-list__actions">
-                                    @if(($attempt && ! $attempt->isFinished()) || (! $attempt && $exam->isOpen()))
-                                        <a href="{{ route('student.exams.take', $exam->id) }}" class="btn btn-gold btn-sm btn-icon-text"><i class="ti tabler-player-play"></i> {{ $attempt ? 'استكمال' : 'ابدأ' }}</a>
+                                    @if(($attempt && ! $attempt->isFinished()) || (! $attempt && $exam->isOpen()) || $retakable->contains($exam->id))
+                                        <a href="{{ route('student.exams.take', $exam->id) }}" class="btn btn-gold btn-sm btn-icon-text"><i class="ti tabler-player-play"></i> {{ $retakable->contains($exam->id) ? 'محاولة جديدة' : ($attempt ? 'استكمال' : 'ابدأ') }}</a>
                                     @elseif($attempt && $exam->resultsVisible())
                                         <a href="{{ route('student.exams.take', $exam->id) }}" class="btn btn-label-primary btn-sm btn-icon-text"><i class="ti tabler-report"></i> النتيجة</a>
                                     @endif

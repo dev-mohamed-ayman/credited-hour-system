@@ -6,6 +6,7 @@ use App\Enums\ExamAttemptStatus;
 use App\Models\Exam;
 use App\Support\AcademicTerm;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Query\Expression;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -37,10 +38,12 @@ class Exams extends Component
             ->when($this->search, fn ($query) => $query->where(fn ($inner) => $inner
                 ->where('title', 'like', "%{$this->search}%")
                 ->orWhereHas('course', fn ($course) => $course->where('name', 'like', "%{$this->search}%")->orWhere('code', 'like', "%{$this->search}%"))))
-            ->withCount([
-                'attempts',
-                'attempts as submitted_count' => fn ($query) => $query->where('status', '!=', ExamAttemptStatus::IN_PROGRESS->value),
-            ])
+            ->withCount('attempts')
+            ->withAggregate(
+                ['attempts as submitted_count' => fn ($query) => $query->where('status', '!=', ExamAttemptStatus::IN_PROGRESS->value)],
+                new Expression('distinct exam_attempts.student_id'),
+                'count'
+            )
             ->withAvg('attempts', 'score')
             ->orderByDesc('starts_at')
             ->get();

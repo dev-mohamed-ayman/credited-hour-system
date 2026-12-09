@@ -7,6 +7,7 @@ use App\Models\Exam;
 use App\Models\ExamAttempt;
 use App\Models\Student;
 use App\Services\Platform\CourseAccessService;
+use App\Services\Platform\ExamAttemptService;
 use App\Services\Platform\StudentPlatformService;
 use App\Services\Platform\TimetableService;
 use App\Support\AcademicTerm;
@@ -77,11 +78,19 @@ class CourseShow extends Component
             ? Exam::query()->published()->where('course_id', $course->id)->where('year_id', $term->yearId)->where('semester', $term->semester->value)->orderByDesc('starts_at')->get()
             : collect();
 
-        $attempts = $exams->isEmpty() ? collect() : ExamAttempt::query()
+        $attemptGroups = $exams->isEmpty() ? collect() : ExamAttempt::query()
             ->where('student_id', $student->id)
             ->whereIn('exam_id', $exams->pluck('id'))
             ->get()
-            ->keyBy('exam_id');
+            ->groupBy('exam_id');
+
+        $attempts = $attemptGroups->map(fn ($group) => ExamAttemptService::countedAttempt($group));
+        $retakable = $exams
+            ->filter(fn (Exam $exam) => $exam->isOpen()
+                && $attempts->has($exam->id)
+                && $attempts[$exam->id]->isFinished()
+                && $attemptGroups[$exam->id]->count() < $exam->max_attempts)
+            ->pluck('id');
 
         return view('livewire.student.platform.course-show', [
             'course' => $course,
@@ -92,6 +101,7 @@ class CourseShow extends Component
             'platform' => $platform,
             'exams' => $exams,
             'attempts' => $attempts,
+            'retakable' => $retakable,
             'instructors' => $platform->instructorsByCourse(collect([$course->id]), $term)->get($course->id, collect()),
             'lectures' => $isCurrent ? $timetable->forStudent($student, $term)->where('course_id', $course->id)->sortBy(fn ($lecture) => [$lecture->day->order(), $lecture->start_time])->values() : collect(),
         ])->extends('student.layouts.platform', ['title' => $course->name])->section('content');

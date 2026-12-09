@@ -189,9 +189,11 @@ class ExamRoom extends Component
             ])->extends('student.layouts.exam', ['title' => $exam->title])->section('content');
         }
 
+        $finishedAttempts = $service->attemptsFor($exam, $student)->filter(fn (ExamAttempt $finished) => $finished->isFinished())->values();
+        $remainingAttempts = $service->remainingAttempts($exam, $student);
         $startError = null;
 
-        if ($attempt === null) {
+        if ($remainingAttempts > 0) {
             try {
                 $service->ensureCanStart($exam, $student);
             } catch (ExamAccessException $exception) {
@@ -199,14 +201,19 @@ class ExamRoom extends Component
             }
         }
 
-        $resultsVisible = $attempt !== null && $exam->resultsVisible();
+        $canStart = $remainingAttempts > 0 && $startError === null;
+        $countedAttempt = ExamAttemptService::countedAttempt($finishedAttempts);
+        $resultsVisible = $countedAttempt !== null && $exam->resultsVisible();
 
         return view('livewire.student.platform.exam-lobby', [
             'exam' => $exam,
-            'attempt' => $attempt,
+            'attempt' => $countedAttempt,
+            'finishedAttempts' => $finishedAttempts,
+            'remainingAttempts' => $remainingAttempts,
+            'canStart' => $canStart,
             'startError' => $startError,
             'resultsVisible' => $resultsVisible,
-            'review' => ($resultsVisible && $exam->show_correct_answers) ? $attempt->questions()->get()->makeVisible(['correct_option_id', 'is_correct']) : collect(),
+            'review' => ($resultsVisible && $exam->show_correct_answers && ! $canStart) ? $countedAttempt->questions()->get()->makeVisible(['correct_option_id', 'is_correct']) : collect(),
         ])->extends('student.layouts.platform', ['title' => $exam->title])->section('content');
     }
 
@@ -242,7 +249,7 @@ class ExamRoom extends Component
 
     private function currentAttempt(): ?ExamAttempt
     {
-        return ExamAttempt::query()->where('exam_id', $this->examId)->where('student_id', $this->student()->id)->first();
+        return ExamAttempt::query()->where('exam_id', $this->examId)->where('student_id', $this->student()->id)->orderByDesc('attempt_number')->first();
     }
 
     private function ownsDevice(ExamAttempt $attempt): bool

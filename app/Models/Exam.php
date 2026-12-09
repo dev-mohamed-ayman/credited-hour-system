@@ -18,8 +18,15 @@ class Exam extends Model
 
     protected $fillable = [
         'course_id', 'year_id', 'semester', 'instructor_id', 'title', 'instructions', 'starts_at', 'ends_at',
-        'duration_minutes', 'questions_count', 'total_marks', 'topics', 'shuffle_options', 'require_fullscreen', 'max_violations', 'result_visibility',
+        'duration_minutes', 'questions_count', 'total_marks', 'topics', 'shuffle_options', 'require_fullscreen', 'max_violations', 'max_attempts', 'result_visibility',
         'results_released_at', 'show_correct_answers', 'status',
+    ];
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'max_attempts' => 1,
     ];
 
     protected function casts(): array
@@ -35,6 +42,7 @@ class Exam extends Model
             'shuffle_options' => 'boolean',
             'require_fullscreen' => 'boolean',
             'max_violations' => 'integer',
+            'max_attempts' => 'integer',
             'show_correct_answers' => 'boolean',
             'total_marks' => 'decimal:2',
             'duration_minutes' => 'integer',

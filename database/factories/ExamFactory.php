@@ -28,6 +28,7 @@ class ExamFactory extends Factory
             'questions_count' => 5,
             'total_marks' => 10,
             'shuffle_options' => true,
+            'max_attempts' => 1,
             'result_visibility' => ExamResultVisibility::IMMEDIATE,
             'show_correct_answers' => false,
             'status' => ExamStatus::PUBLISHED,

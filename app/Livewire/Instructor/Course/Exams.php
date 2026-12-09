@@ -8,6 +8,7 @@ use App\Livewire\Concerns\InteractsWithInstructorCourse;
 use App\Models\Exam;
 use App\Services\StudentNotifier;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Query\Expression;
 use Livewire\Component;
 
 class Exams extends Component
@@ -92,8 +93,13 @@ class Exams extends Component
             ->where('semester', $term->semester->value)
             ->withCount([
                 'attempts',
-                'attempts as submitted_count' => fn ($query) => $query->where('status', '!=', ExamAttemptStatus::IN_PROGRESS->value),
+                'attempts as solving_count' => fn ($query) => $query->where('status', ExamAttemptStatus::IN_PROGRESS->value),
             ])
+            ->withAggregate(
+                ['attempts as submitted_count' => fn ($query) => $query->where('status', '!=', ExamAttemptStatus::IN_PROGRESS->value)],
+                new Expression('distinct exam_attempts.student_id'),
+                'count'
+            )
             ->withAvg('attempts', 'score')
             ->orderByDesc('starts_at')
             ->get();

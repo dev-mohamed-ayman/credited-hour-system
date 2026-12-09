@@ -31,6 +31,8 @@ class ExamReportService
     }
 
     /**
+     * Every attempt, grouped visually by student then attempt number.
+     *
      * @return Collection<int, ExamAttempt>
      */
     public function attempts(Exam $exam): Collection
@@ -38,7 +40,29 @@ class ExamReportService
         return $exam->attempts()
             ->with('student:id,name,username,section_number')
             ->get()
-            ->sortBy(fn (ExamAttempt $attempt) => $attempt->student?->name)
+            ->sortBy([fn (ExamAttempt $a, ExamAttempt $b) => strcmp((string) $a->student?->name, (string) $b->student?->name), ['attempt_number', 'asc']])
+            ->values();
+    }
+
+    /**
+     * Each student's attempts, keyed by student id.
+     *
+     * @return Collection<int, Collection<int, ExamAttempt>>
+     */
+    public function attemptsByStudent(Exam $exam): Collection
+    {
+        return $this->attempts($exam)->groupBy('student_id');
+    }
+
+    /**
+     * One attempt per student: the one that counts (highest score, or the open one while solving).
+     *
+     * @return Collection<int, ExamAttempt>
+     */
+    public function countedAttempts(Exam $exam): Collection
+    {
+        return $this->attemptsByStudent($exam)
+            ->map(fn (Collection $attempts) => ExamAttemptService::countedAttempt($attempts))
             ->values();
     }
 
@@ -56,7 +80,7 @@ class ExamReportService
     }
 
     /**
-     * @param  Collection<int, ExamAttempt>  $attempts
+     * @param  Collection<int, ExamAttempt>  $attempts  one counted attempt per student
      * @return array{registered: int, started: int, submitted: int, in_progress: int, average: ?float, highest: ?float, lowest: ?float, pass_rate: ?int}
      */
     public function summary(Exam $exam, Collection $attempts): array

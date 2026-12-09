@@ -98,11 +98,13 @@ class Results extends Component
 
         $reports->refresh($exam);
         $attempts = $reports->attempts($exam);
+        $counted = $reports->countedAttempts($exam);
         $filtered = $this->search === '' ? $attempts : $attempts->filter(fn (ExamAttempt $attempt) => str_contains((string) $attempt->student?->name, $this->search) || str_contains((string) $attempt->student?->username, $this->search));
 
         return view('livewire.shared.exam-results', [
             'exam' => $exam,
-            'summary' => $reports->summary($exam, $attempts),
+            'summary' => $reports->summary($exam, $counted),
+            'countedIds' => $counted->pluck('id'),
             'attempts' => $filtered,
             'analysis' => $this->view === 'analysis' ? $reports->questionAnalysis($exam) : collect(),
             'absentees' => $this->view === 'absent' ? $reports->absentees($exam) : collect(),

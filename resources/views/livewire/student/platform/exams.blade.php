@@ -46,7 +46,7 @@
                                     </div>
                                     <div class="pf-list__actions">
                                         @if($key === 'available')
-                                            <a href="{{ route('student.exams.take', $exam->id) }}" class="btn btn-gold btn-icon-text"><i class="ti tabler-player-play"></i> {{ $attempt ? 'استكمال الامتحان' : 'ابدأ الامتحان' }}</a>
+                                            <a href="{{ route('student.exams.take', $exam->id) }}" class="btn btn-gold btn-icon-text"><i class="ti tabler-player-play"></i> {{ $retakable->contains($exam->id) ? 'محاولة جديدة' : ($attempt ? 'استكمال الامتحان' : 'ابدأ الامتحان') }}</a>
                                         @elseif($attempt && $attempt->isFinished())
                                             <a href="{{ route('student.exams.take', $exam->id) }}" class="btn btn-label-primary btn-sm btn-icon-text"><i class="ti tabler-report"></i> التفاصيل</a>
                                         @endif

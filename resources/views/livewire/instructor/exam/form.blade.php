@@ -55,6 +55,12 @@
                                 <input type="number" min="1" class="form-control @error('duration_minutes') is-invalid @enderror" wire:model="duration_minutes" @disabled($locked)>
                                 @error('duration_minutes')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
+                            <div class="col-md-6">
+                                <label class="form-label">عدد المحاولات لكل طالب</label>
+                                <input type="number" min="1" max="10" class="form-control @error('max_attempts') is-invalid @enderror" wire:model="max_attempts">
+                                @error('max_attempts')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                <small class="text-muted">كل محاولة بأسئلة جديدة، ويُحتسب للطالب أعلى درجة.@if($locked) يمكن زيادة العدد فقط بعد بدء الطلاب.@endif</small>
+                            </div>
                             <div class="col-12">
                                 <p class="small text-muted mb-0"><i class="ti tabler-info-circle"></i> يستطيع الطالب البدء في أي وقت داخل الفترة، ويبدأ عدّاده من لحظة دخوله. لو دخل متأخرًا ينتهي وقته عند آخر موعد للتسليم.</p>
                             </div>

@@ -13,7 +13,7 @@ class ExamAttempt extends Model
     use HasFactory;
 
     protected $fillable = [
-        'exam_id', 'student_id', 'started_at', 'expires_at', 'submitted_at', 'status', 'correct_count',
+        'exam_id', 'student_id', 'attempt_number', 'started_at', 'expires_at', 'submitted_at', 'status', 'correct_count',
         'score', 'session_token', 'ip', 'user_agent', 'focus_lost_count', 'device_switches',
     ];
 
@@ -27,6 +27,7 @@ class ExamAttempt extends Model
             'expires_at' => 'datetime',
             'submitted_at' => 'datetime',
             'score' => 'decimal:2',
+            'attempt_number' => 'integer',
             'correct_count' => 'integer',
             'focus_lost_count' => 'integer',
             'device_switches' => 'integer',
