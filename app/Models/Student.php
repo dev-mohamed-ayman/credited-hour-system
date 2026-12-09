@@ -322,4 +322,12 @@ class Student extends Authenticatable
     {
         return in_array($this->status, [StudentStatus::DISMISSED, StudentStatus::GRADUATED, StudentStatus::WITHDRAWN], true);
     }
+
+    /**
+     * Whether the student's level lets them change their own profile photo.
+     */
+    public function canChangePhoto(): bool
+    {
+        return ! $this->isPortalReadOnly() && (bool) $this->level?->students_can_change_photo;
+    }
 }

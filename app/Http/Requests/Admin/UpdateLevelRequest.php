@@ -17,6 +17,7 @@ class UpdateLevelRequest extends FormRequest
             'name' => 'required|string|max:255',
             'section_ids' => 'nullable|array',
             'section_ids.*' => 'exists:sections,id',
+            'students_can_change_photo' => ['boolean'],
             'military_required_for_males' => [
                 'nullable',
                 'boolean',
@@ -43,6 +44,7 @@ class UpdateLevelRequest extends FormRequest
         $this->merge([
             'military_required_for_males' => $this->boolean('military_required_for_males'),
             'military_required_for_females' => $this->boolean('military_required_for_females'),
+            'students_can_change_photo' => $this->boolean('students_can_change_photo'),
         ]);
     }
 

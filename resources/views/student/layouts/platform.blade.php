@@ -36,9 +36,15 @@
     array_unshift($moreItems, ['label' => 'الإشعارات', 'icon' => 'tabler-bell', 'url' => route('student.notifications'), 'active' => $is('student.notifications')]);
     if (! $readOnly) {
         $moreItems[] = ['label' => 'تغيير كلمة المرور', 'icon' => 'tabler-lock', 'url' => route('student.change-password'), 'active' => $is('student.change-password')];
+        if ($platformStudent->canChangePhoto()) {
+            $moreItems[] = ['label' => 'تغيير الصورة الشخصية', 'icon' => 'tabler-camera', 'url' => route('student.change-photo'), 'active' => $is('student.change-photo')];
+        }
     }
 
     $userMenu = $readOnly ? [] : [['label' => 'تغيير كلمة المرور', 'icon' => 'tabler-lock', 'url' => route('student.change-password')]];
+    if ($platformStudent->canChangePhoto()) {
+        $userMenu[] = ['label' => 'تغيير الصورة الشخصية', 'icon' => 'tabler-camera', 'url' => route('student.change-photo')];
+    }
     $portalName = 'منصة الطالب';
 @endphp
 <!doctype html>
