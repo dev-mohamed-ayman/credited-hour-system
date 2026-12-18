@@ -78,6 +78,7 @@ class Notifications extends Component
         return view('livewire.student.platform.notifications', [
             'notifications' => $notifications,
             'categories' => StudentNotificationCategory::cases(),
+            'filterCategories' => array_filter(StudentNotificationCategory::cases(), fn (StudentNotificationCategory $type) => $type !== StudentNotificationCategory::CHAT),
             'unreadCount' => $student->unreadNotifications()->count(),
             'student' => $student,
         ])->extends('student.layouts.platform', ['title' => 'الإشعارات'])->section('content');

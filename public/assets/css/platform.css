@@ -59,6 +59,8 @@ body.pf-body { color: var(--pf-text); min-height: 100vh; -webkit-tap-highlight-c
 /* ---------- Notifications ---------- */
 .pf-bell { margin-inline-start: auto; }
 .pf-bell + .pf-user { margin-inline-start: 0; }
+.pf-chat + .pf-bell { margin-inline-start: .5rem; }
+.pf-bell__btn.is-active { background: rgba(255, 255, 255, .22); }
 .pf-bell__btn { position: relative; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); color: #fff; font-size: 1.3rem; }
 .pf-bell__btn:hover { background: rgba(255, 255, 255, .15); }
 .pf-bell__count { position: absolute; top: -.25rem; inset-inline-end: -.25rem; min-width: 1.25rem; height: 1.25rem; padding: 0 .3rem; border-radius: 999px; background: #dc2626; color: #fff; font-size: .7rem; font-weight: 700; line-height: 1.25rem; text-align: center; border: 2px solid var(--pf-green-dark); }

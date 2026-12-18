@@ -8,6 +8,7 @@
     @param array $userMenu  [['label','icon','url']]
     @param string $logoutUrl
     @param bool $notificationBell  (optional) show the student notification bell
+    @param bool $chatButton  (optional) show the student's advisor chat shortcut
 --}}
 <header class="pf-topbar pf-no-print">
     <div class="pf-container pf-topbar__inner">
@@ -37,6 +38,10 @@
                 @endif
             @endforeach
         </nav>
+
+        @if(! empty($chatButton))
+            <livewire:student.platform.chat-button />
+        @endif
 
         @if(! empty($notificationBell))
             <livewire:student.platform.notification-bell />

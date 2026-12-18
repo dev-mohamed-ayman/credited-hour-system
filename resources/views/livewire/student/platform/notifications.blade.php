@@ -13,7 +13,7 @@
         <div class="col-lg-8">
             <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                 <button type="button" class="btn btn-sm rounded-pill {{ $category === '' ? 'btn-primary' : 'btn-label-secondary' }}" wire:click="$set('category', '')">الكل</button>
-                @foreach($categories as $type)
+                @foreach($filterCategories as $type)
                     <button type="button" class="btn btn-sm rounded-pill {{ $category === $type->value ? 'btn-primary' : 'btn-label-secondary' }}" wire:click="$set('category', '{{ $type->value }}')">
                         <i class="ti {{ $type->icon() }}"></i> {{ $type->label() }}
                     </button>

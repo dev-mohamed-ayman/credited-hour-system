@@ -167,6 +167,11 @@ class Student extends Authenticatable
         return $this->belongsTo(AcademicAdvisor::class);
     }
 
+    public function chatConversation(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(ChatConversation::class);
+    }
+
     public function warnings()
     {
         return $this->hasMany(StudentWarning::class);

@@ -7,6 +7,7 @@
     $servicesChildren = array_values(array_filter([
         $readOnly ? null : ['label' => 'تسجيل المقررات', 'icon' => 'tabler-clipboard-plus', 'url' => route('student.course-registrations.index'), 'active' => $is('student.course-registrations.*')],
         $readOnly ? null : ['label' => 'سجلات التسجيل', 'icon' => 'tabler-history', 'url' => route('student.registration-records.index'), 'active' => $is('student.registration-records.*')],
+        $readOnly ? null : ['label' => 'المرشد الأكاديمي', 'icon' => 'tabler-message-circle', 'url' => route('student.chat'), 'active' => $is('student.chat')],
         ['label' => 'بيان الحالة', 'icon' => 'tabler-file-certificate', 'url' => route('student.status-statement'), 'active' => $is('student.status-statement')],
         $readOnly ? null : ['label' => 'جدول الامتحانات النهائية', 'icon' => 'tabler-calendar-event', 'url' => route('student.exam-schedule'), 'active' => $is('student.exam-schedule')],
         $readOnly ? null : ['label' => 'طباعة رقم الجلوس', 'icon' => 'tabler-id-badge-2', 'url' => route('student.print-seat-number'), 'active' => false, 'target' => '_blank'],
@@ -52,6 +53,7 @@
 <head>
     @include('partials.platform.head', ['portalName' => $portalName, 'title' => $title ?? trim($__env->yieldContent('title'))])
     @include('partials.student.pwa-head')
+    @vite('resources/js/app.js')
 </head>
 <body class="pf-body">
     @include('partials.platform.topbar', [
@@ -63,6 +65,7 @@
         'userMenu' => $userMenu,
         'logoutUrl' => route('student.logout'),
         'notificationBell' => true,
+        'chatButton' => ! $readOnly,
     ])
 
     <main class="pf-main">
