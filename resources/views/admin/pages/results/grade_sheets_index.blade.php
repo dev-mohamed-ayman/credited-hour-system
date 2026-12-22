@@ -56,6 +56,9 @@
                     صفحة لكل طالب فيها كل ترم بمواده ودرجاته وتقديراته ونقاطه، ومعدل الترم والمعدل التراكمي والساعات، وملاحظات الترم والتوقيعات.
                     اختار "الترم الصيفي" لكشف الصيفي. الفرقة هي فرقة الطالب في السنة دي.
                 </small>
+                <div class="border-top pt-3 mt-3">
+                    @include('partials.print-batch-size', ['rememberKey' => 'grade-sheets'])
+                </div>
             </div>
             <div class="card-footer">
                 <button type="submit" class="btn btn-success"><i class="ti tabler-printer me-1"></i> طباعة</button>

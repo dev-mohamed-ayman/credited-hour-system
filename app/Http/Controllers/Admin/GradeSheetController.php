@@ -9,6 +9,7 @@ use App\Models\Level;
 use App\Models\Setting;
 use App\Models\Year;
 use App\Services\GradeSheetService;
+use App\Support\PrintBatch;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -41,19 +42,26 @@ class GradeSheetController extends Controller
             'year_id.required' => 'اختر السنة الدراسية.',
         ]);
 
+        $batch = PrintBatch::fromRequest($request);
         $year = Year::findOrFail($data['year_id']);
         $semester = filled($data['semester'] ?? null) ? Semester::from($data['semester']) : null;
+
+        $students = $sheets->students(
+            $year,
+            $semester,
+            isset($data['department_id']) ? (int) $data['department_id'] : null,
+            isset($data['level_id']) ? (int) $data['level_id'] : null,
+            $data['student_code'] ?? null,
+        );
+
+        if ($batch->needsChoice($students->count())) {
+            return $batch->chooser($request, $students->count(), 'طباعة كشوف الدرجات', route('results.grade-sheets.print'));
+        }
 
         return view('admin.pages.results.grade_sheets_print', [
             'year' => $year,
             'semester' => $semester,
-            'pages' => $sheets->pages(
-                $year,
-                $semester,
-                isset($data['department_id']) ? (int) $data['department_id'] : null,
-                isset($data['level_id']) ? (int) $data['level_id'] : null,
-                $data['student_code'] ?? null,
-            ),
+            'pages' => $sheets->pagesFor($batch->slice($students), $year, $semester),
             'settings' => Setting::query()->first(),
             'signatureRoles' => Setting::SIGNATURE_ROLES,
         ]);

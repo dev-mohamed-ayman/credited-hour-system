@@ -13,6 +13,7 @@ use App\Models\Setting;
 use App\Models\Student;
 use App\Models\Year;
 use App\Services\GpaCalculator;
+use App\Support\PrintBatch;
 use Illuminate\Http\Request;
 
 class StudentController extends Controller
@@ -32,6 +33,7 @@ class StudentController extends Controller
     public function printCards(Request $request)
     {
         abort_unless(auth()->user()->can('student_cards_print.view'), 403);
+        $batch = PrintBatch::fromRequest($request);
 
         $query = Student::query();
 
@@ -50,10 +52,16 @@ class StudentController extends Controller
             }
         }
 
-        $students = $query->get();
+        $query->orderBy('username')->orderBy('id');
+        $total = (clone $query)->count();
+
+        if ($batch->needsChoice($total)) {
+            return $batch->chooser($request, $total, 'طباعة الكارنيهات', route('print.student.cards.print'));
+        }
+
+        $students = $query->skip($batch->offset())->take($batch->size)->get();
         $settings = Setting::query()->firstOrCreate();
 
-        // Optional: ensure print preview uses full view
         return view('admin.pages.student.print_card', compact('students', 'settings'));
     }
 
@@ -72,6 +80,7 @@ class StudentController extends Controller
     public function printSeatNumbers(Request $request)
     {
         abort_unless(auth()->user()->can('seat_numbers_print.view'), 403);
+        $batch = PrintBatch::fromRequest($request);
 
         $query = Student::with(['section.department', 'level', ...$this->currentExamSeats()]);
 
@@ -90,7 +99,14 @@ class StudentController extends Controller
             }
         }
 
-        $students = $query->get();
+        $query->orderBy('username')->orderBy('id');
+        $total = (clone $query)->count();
+
+        if ($batch->needsChoice($total)) {
+            return $batch->chooser($request, $total, 'طباعة أرقام الجلوس', route('print.seat.numbers.print'));
+        }
+
+        $students = $query->skip($batch->offset())->take($batch->size)->get();
         $settings = Setting::query()->firstOrCreate();
 
         return view('admin.pages.student.print_seat_number', compact('students', 'settings'));
@@ -113,6 +129,7 @@ class StudentController extends Controller
     public function printCertificates(Request $request): \Illuminate\View\View
     {
         abort_unless(auth()->user()->can('certificates_print.view'), 403);
+        $batch = PrintBatch::fromRequest($request);
 
         $query = Student::with(['section.department', 'level']);
 
@@ -146,7 +163,14 @@ class StudentController extends Controller
             ->with('closure.year')
             ->latest('id')]);
 
-        $students = $query->with(['examCommitteeMemberships.committee.year'])->get();
+        $query->orderBy('username')->orderBy('id');
+        $total = (clone $query)->count();
+
+        if ($batch->needsChoice($total)) {
+            return $batch->chooser($request, $total, 'طباعة شهادات التخرج', route('print.certificates.print'));
+        }
+
+        $students = $query->with(['examCommitteeMemberships.committee.year'])->skip($batch->offset())->take($batch->size)->get();
         $settings = Setting::query()->firstOrCreate();
 
         $calculator = app(GpaCalculator::class);

@@ -13,6 +13,7 @@ use App\Models\StudentTermNote;
 use App\Models\StudentTermRecord;
 use App\Models\Year;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 /**
@@ -30,6 +31,17 @@ class GradeSheetService
      */
     public function pages(Year $year, ?Semester $semester, ?int $departmentId, ?int $levelId, ?string $studentCode = null): Collection
     {
+        return $this->pagesFor($this->students($year, $semester, $departmentId, $levelId, $studentCode), $year, $semester);
+    }
+
+    /**
+     * The students who get a sheet, each with their level in that year, without the
+     * heavy result data, so a bulk print can be counted and split into batches first.
+     *
+     * @return Collection<int, array{student: Student, level: Level|null}>
+     */
+    public function students(Year $year, ?Semester $semester, ?int $departmentId, ?int $levelId, ?string $studentCode = null): Collection
+    {
         $semesters = $semester ? [$semester] : Semester::cases();
 
         return Student::query()
@@ -39,19 +51,32 @@ class GradeSheetService
                 ->whereNotIn('status', [RegistrationStatus::REJECTED->value, RegistrationStatus::CANCELLED->value]))
             ->when($studentCode, fn (Builder $query) => $query->where('username', trim((string) $studentCode)))
             ->when($departmentId, fn (Builder $query) => $query->whereHas('section', fn (Builder $section) => $section->where('department_id', $departmentId)))
-            ->with([
-                ...GpaCalculator::relations(),
-                'section.department',
-                'level',
-                'termNotes',
-                'termRecords.closure',
-                'termRecords.levelBefore',
-                'militaryEducationEnrollments',
-            ])
+            ->with(['level', 'termRecords.closure', 'termRecords.levelBefore'])
             ->orderBy('username')
             ->get()
             ->map(fn (Student $student) => ['student' => $student, 'level' => $this->levelInYear($student, $year)])
             ->filter(fn (array $page) => ! $levelId || $page['level']?->id === $levelId)
+            ->values();
+    }
+
+    /**
+     * The sheets of the given students, as students() returned them.
+     *
+     * @param  Collection<int, array{student: Student, level: Level|null}>  $students
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function pagesFor(Collection $students, Year $year, ?Semester $semester): Collection
+    {
+        $semesters = $semester ? [$semester] : Semester::cases();
+
+        EloquentCollection::make($students->pluck('student'))->load([
+            ...GpaCalculator::relations(),
+            'section.department',
+            'termNotes',
+            'militaryEducationEnrollments',
+        ]);
+
+        return $students
             ->map(fn (array $page) => $this->page($page['student'], $page['level'], $year, $semesters))
             ->values();
     }

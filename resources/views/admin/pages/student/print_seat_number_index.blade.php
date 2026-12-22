@@ -70,6 +70,9 @@
                             </div>
                         </div>
 
+                        <div class="border-top pt-3 mt-3">
+                            @include('partials.print-batch-size', ['rememberKey' => 'seat-numbers'])
+                        </div>
                     </div>
                     <div class="card-footer">
                         <button type="submit" class="btn btn-success"><i class="fas fa-print"></i> طباعة</button>
