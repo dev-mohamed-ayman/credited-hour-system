@@ -269,6 +269,18 @@ class FeeIssuance extends Component
         return $section !== null && auth()->user()->can("fee_issuance.section.{$section}");
     }
 
+    /**
+     * Arabic names for the fields in validation messages.
+     *
+     * @return array<string, string>
+     */
+    protected function validationAttributes(): array
+    {
+        return [
+            'studentCode' => 'كود الطالب',
+        ];
+    }
+
     public function render()
     {
         abort_unless(auth()->user()->can('fee_issuance.view'), 403);

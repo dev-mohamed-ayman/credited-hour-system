@@ -479,6 +479,29 @@ class Index extends Component
         return $candidates;
     }
 
+    /**
+     * Arabic names for the fields in validation messages.
+     *
+     * @return array<string, string>
+     */
+    protected function validationAttributes(): array
+    {
+        return [
+            'importFile' => 'ملف الاستيراد',
+            'studentLookup' => 'كود أو اسم الطالب',
+            'form.student_id' => 'الطالب',
+            'form.scope' => 'نطاق الخصم',
+            'form.fee_id' => 'الرسم الإضافي',
+            'form.year_id' => 'السنة الدراسية',
+            'form.semester' => 'الترم',
+            'form.mode' => 'نوع قيمة الخصم',
+            'form.value' => 'قيمة الخصم',
+            'form.reason' => 'سبب الخصم',
+            'form.decision_number' => 'رقم القرار',
+            'revokeForm.reason' => 'سبب الإلغاء',
+        ];
+    }
+
     public function render()
     {
         abort_unless(auth()->user()->can('discounts.view'), 403);

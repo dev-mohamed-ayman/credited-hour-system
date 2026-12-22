@@ -344,7 +344,7 @@
                                                                 <td>
                                                                     @if($ticketPaid)
                                                                         <div class="small">{{ $ticket->ministerial_receipt_number ?: '—' }}</div>
-                                                                        <div class="small text-muted">{{ $ticket->payment_method ?? '' }}</div>
+                                                                        <div class="small text-muted">{{ \App\Livewire\Admin\Finance\DailyPayments::PAYMENT_METHODS[$ticket->payment_method] ?? '' }}</div>
                                                                     @else
                                                                         —
                                                                     @endif

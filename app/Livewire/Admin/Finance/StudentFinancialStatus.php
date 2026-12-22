@@ -127,6 +127,18 @@ class StudentFinancialStatus extends Component
         return (float) $this->student->feeTickets->sum('discount_amount');
     }
 
+    /**
+     * Arabic names for the fields in validation messages.
+     *
+     * @return array<string, string>
+     */
+    protected function validationAttributes(): array
+    {
+        return [
+            'searchQuery' => 'كود أو اسم الطالب',
+        ];
+    }
+
     public function render()
     {
         abort_unless(auth()->user()->can('student_financial_status.view'), 403);

@@ -9,6 +9,7 @@ use Livewire\Component;
 class WalletManagement extends Component
 {
     public $searchQuery;
+
     public $student;
 
     public function searchStudent()
@@ -17,13 +18,14 @@ class WalletManagement extends Component
             'searchQuery' => 'required|string',
         ]);
 
-        $this->student = Student::where('username', 'like', '%' . $this->searchQuery . '%')
-            ->orWhere('name', 'like', '%' . $this->searchQuery . '%')
+        $this->student = Student::where('username', 'like', '%'.$this->searchQuery.'%')
+            ->orWhere('name', 'like', '%'.$this->searchQuery.'%')
             ->with(['wallet', 'walletTransactions' => fn ($q) => $q->with('year')->latest()])
             ->first();
 
-        if (!$this->student) {
+        if (! $this->student) {
             $this->dispatch('toast', message: 'لم يتم العثور على طالب بهذا الاسم أو الكود', type: 'error');
+
             return;
         }
     }
@@ -33,8 +35,9 @@ class WalletManagement extends Component
         $this->student = Student::with(['wallet', 'walletTransactions' => fn ($q) => $q->with('year')->latest()])
             ->find($studentId);
 
-        if (!$this->student) {
+        if (! $this->student) {
             $this->dispatch('toast', message: 'لم يتم العثور على الطالب', type: 'error');
+
             return;
         }
     }
@@ -47,19 +50,31 @@ class WalletManagement extends Component
 
     public function getWalletBalanceProperty(): float
     {
-        if (!$this->student) {
+        if (! $this->student) {
             return 0;
         }
 
         return app(WalletService::class)->getBalance($this->student);
     }
 
+    /**
+     * Arabic names for the fields in validation messages.
+     *
+     * @return array<string, string>
+     */
+    protected function validationAttributes(): array
+    {
+        return [
+            'searchQuery' => 'كود أو اسم الطالب',
+        ];
+    }
+
     public function render()
     {
         $recentStudents = collect();
         if (empty($this->student) && strlen($this->searchQuery) >= 2) {
-            $recentStudents = Student::where('username', 'like', '%' . $this->searchQuery . '%')
-                ->orWhere('name', 'like', '%' . $this->searchQuery . '%')
+            $recentStudents = Student::where('username', 'like', '%'.$this->searchQuery.'%')
+                ->orWhere('name', 'like', '%'.$this->searchQuery.'%')
                 ->limit(10)
                 ->get();
         }

@@ -310,6 +310,22 @@ class FeePayment extends Component
         return $split;
     }
 
+    /**
+     * Arabic names for the fields in validation messages.
+     *
+     * @return array<string, string>
+     */
+    protected function validationAttributes(): array
+    {
+        return [
+            'ticketNumber' => 'رقم الحافظة',
+            'paymentMethod' => 'نوع السداد',
+            'visaLastFour' => 'آخر 4 أرقام من الفيزا',
+            'selectedTickets' => 'الحوافظ المحددة',
+            'cashAmount' => 'المبلغ المدفوع كاش',
+        ];
+    }
+
     public function render()
     {
         return view('livewire.admin.finance.fee-payment')

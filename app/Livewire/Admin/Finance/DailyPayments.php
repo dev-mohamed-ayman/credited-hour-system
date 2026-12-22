@@ -244,6 +244,18 @@ class DailyPayments extends Component
             ->mapWithKeys(fn (WalletTransaction $m) => [(int) $m->reference_id => $m->performedBy?->name ?? '—']);
     }
 
+    /**
+     * Arabic names for the fields in validation messages.
+     *
+     * @return array<string, string>
+     */
+    protected function validationAttributes(): array
+    {
+        return [
+            'selectedDate' => 'تاريخ اليوم',
+        ];
+    }
+
     public function render()
     {
         abort_unless(auth()->user()->can('finance.view'), 403);

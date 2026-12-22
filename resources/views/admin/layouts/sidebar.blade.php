@@ -381,33 +381,33 @@
                 </li>
                 <li class="menu-item {{ isActiveRoute('admin.finance.daily-payments') }}">
                     <a href="{{ route('admin.finance.daily-payments') }}" class="menu-link">
-                        <div data-i18n="Daily Payments Review">مراجعة اليوميات</div>
+                        <div data-i18n="مراجعة اليوميات">مراجعة اليوميات</div>
                     </a>
                 </li>
                 <li class="menu-item {{ isActiveRoute('admin.finance.students-review') }}">
                     <a href="{{ route('admin.finance.students-review') }}" class="menu-link">
-                        <div data-i18n="Students Payments Review">مراجعة الطلاب</div>
+                        <div data-i18n="مراجعة الطلاب">مراجعة الطلاب</div>
                     </a>
                 </li>
                 <li class="menu-item {{ isActiveRoute('admin.finance.student-financial-status') }}">
                     <a href="{{ route('admin.finance.student-financial-status') }}" class="menu-link">
-                        <div data-i18n="Student Financial Status">موقف الطالب المالي</div>
+                        <div data-i18n="موقف الطالب المالي">موقف الطالب المالي</div>
                     </a>
                 </li>
                 <li class="menu-item {{ isActiveRoute('admin.finance.wallet-management') }}">
                     <a href="{{ route('admin.finance.wallet-management') }}" class="menu-link">
-                        <div data-i18n="Student Wallet">محفظة الطالب</div>
+                        <div data-i18n="محفظة الطالب">محفظة الطالب</div>
                     </a>
                 </li>
                 <li class="menu-item {{ isActiveRoute('admin.finance.wallets-report') }}">
                     <a href="{{ route('admin.finance.wallets-report') }}" class="menu-link">
-                        <div data-i18n="Wallets Report">تقرير الحافظات</div>
+                        <div data-i18n="تقرير الحافظات">تقرير الحافظات</div>
                     </a>
                 </li>
                 @can('discounts.view')
                 <li class="menu-item {{ isActiveRoute('admin.finance.discounts') }}">
                     <a href="{{ route('admin.finance.discounts') }}" class="menu-link">
-                        <div data-i18n="Student Discounts">خصومات الطلاب</div>
+                        <div data-i18n="خصومات الطلاب">خصومات الطلاب</div>
                     </a>
                 </li>
                 @endcan
