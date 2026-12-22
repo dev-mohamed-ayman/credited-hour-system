@@ -23,6 +23,8 @@ class StudentFeeTicket extends Model
         'status',
         'ministerial_receipt_number',
         'payment_method',
+        'cash_amount',
+        'credit_amount',
         'visa_last_four',
         'paid_at',
         'notes',
@@ -44,7 +46,33 @@ class StudentFeeTicket extends Model
             'amount' => 'decimal:2',
             'original_amount' => 'decimal:2',
             'discount_amount' => 'decimal:2',
+            'cash_amount' => 'decimal:2',
+            'credit_amount' => 'decimal:2',
         ];
+    }
+
+    /**
+     * The part paid in cash. Mixed payments made before the split was recorded count as card.
+     */
+    public function cashPortion(): float
+    {
+        if ($this->cash_amount !== null) {
+            return (float) $this->cash_amount;
+        }
+
+        return ($this->payment_method ?: 'cash') === 'cash' ? (float) $this->amount : 0.0;
+    }
+
+    /**
+     * The part paid by card (visa).
+     */
+    public function creditPortion(): float
+    {
+        if ($this->credit_amount !== null) {
+            return (float) $this->credit_amount;
+        }
+
+        return (float) $this->amount - $this->cashPortion();
     }
 
     public function discountUsages(): HasMany

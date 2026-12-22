@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Finance;
 use App\Models\DailyPaymentDateTime;
 use App\Models\Setting;
 use App\Models\StudentFeeTicket;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
@@ -25,6 +26,11 @@ class FeePayment extends Component
     public $paymentMethod = 'cash'; // 'cash', 'credit', 'both'
 
     public $visaLastFour;
+
+    /**
+     * The part paid in cash when paying by cash and visa together; the rest is the visa part.
+     */
+    public $cashAmount;
 
     public $showForm = false;
 
@@ -172,17 +178,30 @@ class FeePayment extends Component
             return;
         }
 
+        $selectedTicketModels = collect($this->tickets)
+            ->filter(fn ($t) => in_array($t->id, $this->selectedTickets) && $t->status !== 'paid')
+            ->values();
+        $selectedTotal = round((float) $selectedTicketModels->sum('amount'), 2);
+
         $this->validate([
             'paymentMethod' => 'required|in:cash,credit,both',
             'visaLastFour' => $this->paymentMethod !== 'cash' ? 'required|digits:4' : 'nullable',
             'selectedTickets' => 'required|array|min:1',
+            'cashAmount' => $this->paymentMethod === 'both'
+                ? ['required', 'numeric', 'decimal:0,2', 'gt:0', 'lt:'.$selectedTotal]
+                : ['nullable'],
         ], [
             'selectedTickets.min' => 'يجب تحديد حافظة واحدة على الأقل للسداد',
+            'visaLastFour.required' => 'آخر 4 أرقام من الفيزا مطلوبة.',
+            'visaLastFour.digits' => 'آخر 4 أرقام من الفيزا يجب أن تكون 4 أرقام.',
+            'cashAmount.required' => 'اكتب المبلغ المدفوع كاش.',
+            'cashAmount.numeric' => 'المبلغ المدفوع كاش يجب أن يكون رقماً.',
+            'cashAmount.decimal' => 'المبلغ المدفوع كاش يقبل قرشين على الأكثر بعد العلامة العشرية.',
+            'cashAmount.gt' => 'المبلغ المدفوع كاش يجب أن يكون أكبر من صفر، وإلا اختر "فيزا".',
+            'cashAmount.lt' => 'المبلغ المدفوع كاش يجب أن يكون أقل من الإجمالي ('.number_format($selectedTotal, 2).' ج.م)، وإلا اختر "كاش".',
         ]);
 
-        $selectedTicketModels = collect($this->tickets)
-            ->filter(fn ($t) => in_array($t->id, $this->selectedTickets) && $t->status !== 'paid')
-            ->values();
+        $split = $this->splitPayment($selectedTicketModels, $selectedTotal);
 
         $settings = Setting::first();
         $next = $settings->ministerial_receipt_current + 1;
@@ -196,14 +215,18 @@ class FeePayment extends Component
             return;
         }
 
-        DB::transaction(function () use ($settings, $next, $registrationFeesCount, $selectedTicketModels) {
+        DB::transaction(function () use ($settings, $next, $registrationFeesCount, $selectedTicketModels, $split) {
             $currentReceiptNumber = $next;
 
             foreach ($selectedTicketModels as $ticket) {
+                ['cash' => $cash, 'credit' => $credit, 'method' => $method] = $split[$ticket->id];
+
                 $updateData = [
                     'status' => 'paid',
-                    'payment_method' => $this->paymentMethod,
-                    'visa_last_four' => $this->visaLastFour,
+                    'payment_method' => $method,
+                    'cash_amount' => $cash,
+                    'credit_amount' => $credit,
+                    'visa_last_four' => $method === 'cash' ? null : $this->visaLastFour,
                     'paid_at' => now(),
                 ];
 
@@ -238,12 +261,53 @@ class FeePayment extends Component
             }
         });
 
-        $totalAmount = $selectedTicketModels->sum('amount');
-        $message = 'تم سداد '.$selectedTicketModels->count().' حافظة بنجاح بمبلغ إجمالي: '.number_format($totalAmount, 2).' ج.م';
+        $message = 'تم سداد '.$selectedTicketModels->count().' حافظة بنجاح بمبلغ إجمالي: '.number_format($selectedTotal, 2).' ج.م';
+
+        if ($this->paymentMethod === 'both') {
+            $message .= ' (كاش: '.number_format(collect($split)->sum('cash'), 2).' — فيزا: '.number_format(collect($split)->sum('credit'), 2).')';
+        }
 
         $this->dispatch('alert', ['type' => 'success', 'message' => $message]);
-        $this->reset(['ticketNumber', 'tickets', 'showForm', 'visaLastFour', 'paymentMethod', 'selectedTickets', 'selectAll']);
+        $this->reset(['ticketNumber', 'tickets', 'showForm', 'visaLastFour', 'paymentMethod', 'cashAmount', 'selectedTickets', 'selectAll']);
         $this->generateNextReceiptNumber();
+    }
+
+    /**
+     * How each ticket is paid. With cash and visa together, the cash covers the tickets in
+     * order and the visa covers the rest, so every ticket's two parts add up to its amount.
+     *
+     * @param  Collection<int, StudentFeeTicket>  $tickets
+     * @return array<int, array{cash: float, credit: float, method: string}>
+     */
+    private function splitPayment(Collection $tickets, float $total): array
+    {
+        $cashLeftInPiasters = match ($this->paymentMethod) {
+            'cash' => (int) round($total * 100),
+            'credit' => 0,
+            default => (int) round((float) $this->cashAmount * 100),
+        };
+
+        $split = [];
+
+        foreach ($tickets as $ticket) {
+            $amountInPiasters = max(0, (int) round((float) $ticket->amount * 100));
+            $cashInPiasters = min($cashLeftInPiasters, $amountInPiasters);
+            $cashLeftInPiasters -= $cashInPiasters;
+            $creditInPiasters = $amountInPiasters - $cashInPiasters;
+
+            $split[$ticket->id] = [
+                'cash' => $cashInPiasters / 100,
+                'credit' => $creditInPiasters / 100,
+                'method' => match (true) {
+                    $amountInPiasters === 0 => $this->paymentMethod,
+                    $creditInPiasters === 0 => 'cash',
+                    $cashInPiasters === 0 => 'credit',
+                    default => 'both',
+                },
+            ];
+        }
+
+        return $split;
     }
 
     public function render()

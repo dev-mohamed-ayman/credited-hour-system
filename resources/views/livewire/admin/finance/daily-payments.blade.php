@@ -229,6 +229,14 @@
                                     <td class="text-center fw-bold">{{ number_format($breakdown['count']) }}</td>
                                     <td class="text-end fw-bold">{{ number_format($breakdown['net_total'], 2) }}</td>
                                 </tr>
+                                <tr>
+                                    <td colspan="2"><i class="ti tabler-cash me-1 text-success"></i> المحصّل كاش فعلياً (شامل الجزء الكاش من المختلط)</td>
+                                    <td class="text-end fw-bold text-success">{{ number_format($breakdown['cash_total'], 2) }}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2"><i class="ti tabler-credit-card me-1 text-primary"></i> المحصّل فيزا فعلياً (شامل الجزء الفيزا من المختلط)</td>
+                                    <td class="text-end fw-bold text-primary">{{ number_format($breakdown['credit_total'], 2) }}</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>

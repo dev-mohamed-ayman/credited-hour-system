@@ -134,7 +134,7 @@ class DailyPayments extends Component
     }
 
     /**
-     * @return array{by_method: array<string, array{count: int, total: float}>, by_fee_type: array<string, array{count: int, total: float}>, count: int, gross_total: float, net_total: float, discount_total: float, full_discount_count: int, ministerial_count: int, ministerial_first: ?string, ministerial_last: ?string}
+     * @return array{by_method: array<string, array{count: int, total: float}>, by_fee_type: array<string, array{count: int, total: float}>, count: int, gross_total: float, net_total: float, cash_total: float, credit_total: float, discount_total: float, full_discount_count: int, ministerial_count: int, ministerial_first: ?string, ministerial_last: ?string}
      */
     protected function buildBreakdown(Collection $tickets): array
     {
@@ -166,6 +166,8 @@ class DailyPayments extends Component
             'count' => $tickets->count(),
             'gross_total' => (float) $tickets->sum(fn ($t) => $t->grossAmount()),
             'net_total' => (float) $tickets->sum('amount'),
+            'cash_total' => (float) $tickets->sum(fn ($t) => $t->cashPortion()),
+            'credit_total' => (float) $tickets->sum(fn ($t) => $t->creditPortion()),
             'discount_total' => (float) $tickets->sum('discount_amount'),
             'full_discount_count' => $tickets->filter(fn ($t) => (float) $t->amount <= 0 && (float) $t->grossAmount() > 0)->count(),
             'ministerial_count' => $receipts->count(),
@@ -197,7 +199,7 @@ class DailyPayments extends Component
 
             fputcsv($handle, [
                 'رقم الحافظة', 'اسم الطالب', 'كود الطالب', 'الفرقة', 'الشعبة', 'بيان المصروف', 'النوع',
-                'المبلغ الأصلي', 'الخصم', 'المبلغ المسدد', 'طريقة الدفع', 'آخر 4 فيزا',
+                'المبلغ الأصلي', 'الخصم', 'المبلغ المسدد', 'طريقة الدفع', 'المدفوع كاش', 'المدفوع فيزا', 'آخر 4 فيزا',
                 'الإيصال الوزاري', 'موعد السداد', 'أمين الصندوق',
             ]);
 
@@ -214,6 +216,8 @@ class DailyPayments extends Component
                     number_format((float) $ticket->discount_amount, 2, '.', ''),
                     number_format((float) $ticket->amount, 2, '.', ''),
                     self::PAYMENT_METHODS[$ticket->payment_method] ?? 'غير محدد',
+                    number_format($ticket->cashPortion(), 2, '.', ''),
+                    number_format($ticket->creditPortion(), 2, '.', ''),
                     $ticket->visa_last_four ?? '',
                     $ticket->ministerial_receipt_number ?? '',
                     $ticket->paid_at?->format('Y-m-d H:i') ?? '',

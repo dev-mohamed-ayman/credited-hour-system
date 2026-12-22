@@ -50,7 +50,7 @@ class DailyCollectionsReport extends TableReport
             $columns['n_'.$type] = $label;
         }
 
-        return $columns + ['n_cash' => 'نقدي', 'n_credit' => 'فيزا / مختلط', 'n_total' => 'الإجمالي'];
+        return $columns + ['n_cash' => 'نقدي', 'n_credit' => 'فيزا', 'n_total' => 'الإجمالي'];
     }
 
     public function rows(): array
@@ -59,7 +59,7 @@ class DailyCollectionsReport extends TableReport
             ->where('status', 'paid')
             ->whereBetween('paid_at', [Carbon::parse($this->fromDate)->startOfDay(), Carbon::parse($this->toDate)->endOfDay()])
             ->orderBy('paid_at')
-            ->get(['fee_type', 'payment_method', 'amount', 'paid_at'])
+            ->get(['fee_type', 'payment_method', 'amount', 'cash_amount', 'credit_amount', 'paid_at'])
             ->groupBy(fn (StudentFeeTicket $ticket) => $ticket->paid_at->toDateString())
             ->map(function ($tickets, string $date) {
                 $row = [
@@ -75,7 +75,7 @@ class DailyCollectionsReport extends TableReport
                     $row['n_'.$type] = $amount > 0 ? self::formatDecimal($amount) : '';
                 }
 
-                $cash = $tickets->filter(fn ($ticket) => ($ticket->payment_method ?: 'cash') === 'cash')->sum('amount');
+                $cash = $tickets->sum(fn (StudentFeeTicket $ticket) => $ticket->cashPortion());
                 $total = $tickets->sum('amount');
 
                 return $row + [

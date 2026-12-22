@@ -150,10 +150,74 @@
                                     </select>
                                 </div>
 
+                                @if($paymentMethod === 'both')
+                                    <div class="col-12" wire:key="payment-split-{{ $selectedAmount }}"
+                                        x-data="{
+                                            total: {{ round((float) $selectedAmount, 2) }},
+                                            cash: $wire.entangle('cashAmount'),
+                                            get cashValue() { const value = parseFloat(this.cash); return isNaN(value) ? 0 : value; },
+                                            get credit() { return Math.round((this.total - this.cashValue) * 100) / 100; },
+                                            get isValid() { return this.cashValue > 0 && this.credit > 0; },
+                                            format(value) { return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); },
+                                        }">
+                                        <div class="border rounded p-3 bg-lighter">
+                                            <div class="row g-3 align-items-end">
+                                                <div class="col-md-4">
+                                                    <label class="form-label">إجمالي المطلوب سداده</label>
+                                                    <div class="form-control bg-light fw-bold" x-text="format(total) + ' ج.م'"></div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label" for="cashAmount">
+                                                        <i class="ti tabler-cash me-1 text-success"></i> المدفوع كاش <span class="text-danger">*</span>
+                                                    </label>
+                                                    <div class="input-group">
+                                                        <input type="number" id="cashAmount" x-model="cash" step="0.01" min="0.01" max="{{ $selectedAmount }}"
+                                                            class="form-control @error('cashAmount') is-invalid @enderror" placeholder="مثال: 2000" dir="ltr">
+                                                        <span class="input-group-text">ج.م</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label">
+                                                        <i class="ti tabler-credit-card me-1 text-primary"></i> المدفوع فيزا (تلقائي)
+                                                    </label>
+                                                    <div class="form-control fw-bold" :class="isValid ? 'bg-label-primary' : 'bg-label-danger'"
+                                                        x-text="format(Math.max(credit, 0)) + ' ج.م'"></div>
+                                                </div>
+                                            </div>
+
+                                            @error('cashAmount')
+                                                <div class="text-danger small mt-2">{{ $message }}</div>
+                                            @enderror
+
+                                            <div class="small mt-2" x-show="cash !== null && cash !== ''" x-cloak>
+                                                <template x-if="isValid">
+                                                    <span class="text-success">
+                                                        <i class="ti tabler-circle-check me-1"></i>
+                                                        هيتدفع <strong x-text="format(cashValue)"></strong> كاش و <strong x-text="format(credit)"></strong> فيزا = <strong x-text="format(total)"></strong> ج.م
+                                                    </span>
+                                                </template>
+                                                <template x-if="!isValid">
+                                                    <span class="text-danger">
+                                                        <i class="ti tabler-alert-circle me-1"></i>
+                                                        المبلغ الكاش لازم يكون أكبر من صفر وأقل من الإجمالي.
+                                                    </span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @else
+                                    <div class="col-12">
+                                        <div class="alert {{ $paymentMethod === 'credit' ? 'alert-primary' : 'alert-success' }} mb-0 py-2">
+                                            هيتدفع المبلغ كله ({{ number_format($selectedAmount, 2) }} ج.م)
+                                            {{ $paymentMethod === 'credit' ? 'فيزا' : 'كاش' }}.
+                                        </div>
+                                    </div>
+                                @endif
+
                                 @if($paymentMethod !== 'cash')
                                     <div class="col-md-6">
                                         <label class="form-label">آخر 4 أرقام من الفيزا</label>
-                                        <input type="text" wire:model="visaLastFour" class="form-control" maxlength="4" placeholder="مثال: 1234">
+                                        <input type="text" wire:model="visaLastFour" class="form-control" maxlength="4" inputmode="numeric" placeholder="مثال: 1234" dir="ltr">
                                         @error('visaLastFour') <span class="text-danger small">{{ $message }}</span> @enderror
                                     </div>
                                 @endif
