@@ -34,6 +34,9 @@ Route::middleware(['auth'])->group(function () {
     // Dashboard Routes
     Route::get('', [DashboardController::class, 'index'])->name('dashboard')->middleware('permission:dashboard.view');
 
+    // Staff access map — open to every signed-in user
+    Route::get('staff-access-map', \App\Http\Controllers\Admin\StaffAccessMapController::class)->name('staff-access-map');
+
     // Setting Routes
     Route::get('settings', [SettingController::class, 'index'])->name('setting.index')->middleware('permission:settings.view');
     Route::post('settings', [SettingController::class, 'update'])->name('setting.update')->middleware('permission:settings.edit');

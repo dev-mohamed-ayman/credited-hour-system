@@ -21,6 +21,9 @@
             showConfirmButton: false,
             timer: opts.timer || 3500,
             timerProgressBar: true,
+            customClass: {
+                popup: `app-toast app-toast--${allowed.includes(type) ? type : 'info'}`
+            },
             didOpen: (toast) => {
                 toast.addEventListener('mouseenter', Swal.stopTimer);
                 toast.addEventListener('mouseleave', Swal.resumeTimer);

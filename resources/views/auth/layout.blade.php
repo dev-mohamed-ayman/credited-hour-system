@@ -65,6 +65,7 @@
 
 <script>
     window.toast = function (type = 'success', message = '', opts = {}) {
+        if (type === 'danger') { type = 'error'; }
         const Toast = Swal.mixin({
             toast: true,
             position: opts.position || 'bottom-left',
@@ -72,10 +73,9 @@
             timer: opts.timer || 2500,
             timerProgressBar: true,
             customClass: {
-                popup: 'custom-toast-height'
+                popup: `app-toast app-toast--${type}`
             },
             didOpen: (toast) => {
-                toast.style.cursor = 'pointer';
                 toast.addEventListener('mouseenter', Swal.stopTimer);
                 toast.addEventListener('mouseleave', Swal.resumeTimer);
                 toast.addEventListener('click', () => Swal.close());

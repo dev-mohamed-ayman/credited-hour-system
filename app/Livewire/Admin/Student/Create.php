@@ -16,8 +16,11 @@ use App\Models\Section;
 use App\Models\Student;
 use App\Models\StudentScore;
 use App\Models\Year;
+use App\Rules\EgyptianNationalId;
+use App\Rules\PassportNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -30,7 +33,7 @@ class Create extends Component
     // Student Basic Info
     public $name = '';
 
-    public $religion = 'مسلم';
+    public $religion = '';
 
     public $gender = 'male';
 
@@ -47,6 +50,11 @@ class Create extends Component
     public $address;
 
     public $is_foreign = false;
+
+    /**
+     * Which document national_id holds: an Egyptian national ID or a passport.
+     */
+    public string $identity_type = 'national_id';
 
     public $national_id;
 
@@ -185,7 +193,7 @@ class Create extends Component
     #[Computed]
     public function percentageScore()
     {
-        if ($this->selectedCertificateType && $this->score) {
+        if ($this->selectedCertificateType && is_numeric($this->score) && $this->selectedCertificateType->total_score > 0) {
             return number_format(($this->score / $this->selectedCertificateType->total_score) * 100, 2).'%';
         }
 
@@ -207,6 +215,134 @@ class Create extends Component
     public function updatedCertificateTypeId($value)
     {
         $this->requirements = [];
+
+        if (filled($this->score)) {
+            $this->validateOnly('score');
+        }
+    }
+
+    /**
+     * Validate each field as soon as it changes, so mistakes show before saving.
+     */
+    public function updated(string $property): void
+    {
+        if (in_array($property, ['phone', 'guardian_phone_1', 'guardian_phone_2'], true)) {
+            $this->{$property} = $this->normalizeDigits($this->{$property});
+        }
+
+        if (in_array($property, ['national_id', 'identity_type'], true)) {
+            $this->national_id = $this->normalizeIdentityNumber($this->national_id);
+            $property = 'national_id';
+
+            if (blank($this->national_id)) {
+                return;
+            }
+        }
+
+        if (! array_key_exists($property, $this->rules())) {
+            return;
+        }
+
+        $this->validateOnly($property);
+
+        if ($property === 'national_id' && $this->identity_type === 'national_id') {
+            $this->gender = EgyptianNationalId::gender($this->national_id) ?? $this->gender;
+            $this->birth_date = EgyptianNationalId::birthDate($this->national_id)?->toDateString() ?? $this->birth_date;
+        }
+    }
+
+    /**
+     * The validation rules: the quick form needs only the basic fields, the full form
+     * also requires the supplementary ones. Anything filled is format-checked either way.
+     *
+     * @return array<string, mixed>
+     */
+    protected function rules(): array
+    {
+        $requiredInFullForm = $this->showFullForm ? 'required' : 'nullable';
+        $phoneFormat = $this->is_foreign ? 'regex:/^\+?[0-9]{8,15}$/' : 'regex:/^01[0125][0-9]{8}$/';
+        $certificateTotal = (float) ($this->selectedCertificateType?->total_score ?? 0);
+
+        $rules = [
+            'name' => ['required', 'string', 'min:3', 'max:255', 'regex:/^[\p{Arabic}a-zA-Z]+(\s+[\p{Arabic}a-zA-Z]+){2,}$/u'],
+            'identity_type' => ['required', 'in:national_id,passport'],
+            'national_id' => [
+                'required',
+                'string',
+                $this->identity_type === 'passport' ? new PassportNumber : new EgyptianNationalId,
+                Rule::unique('students', 'national_id'),
+            ],
+            'department_id' => ['required', 'exists:departments,id'],
+            'section_id' => ['required', 'exists:sections,id'],
+            'level_id' => ['required', 'exists:levels,id'],
+            'certificate_type_id' => ['required', 'exists:certificate_types,id'],
+            'score' => $certificateTotal > 0
+                ? ['required', 'numeric', 'min:'.($certificateTotal / 2), 'max:'.$certificateTotal]
+                : ['required', 'numeric', 'gt:0'],
+            'username' => ['required', 'unique:students,username'],
+            'password' => ['required', 'min:8'],
+            'gender' => ['required', 'in:male,female'],
+
+            'religion' => [$requiredInFullForm, 'in:مسلم,مسيحي'],
+            'image' => [$requiredInFullForm, 'image', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
+            'birth_date' => [$requiredInFullForm, 'date', 'after:1940-01-01', 'before_or_equal:'.now()->subYears(14)->toDateString()],
+            'country_id' => [$requiredInFullForm, 'exists:countries,id'],
+            'city_id' => [$requiredInFullForm, Rule::exists('cities', 'id')->where('country_id', $this->country_id)],
+            'nationality_id' => [$requiredInFullForm, 'exists:nationalities,id'],
+            'address' => [$requiredInFullForm, 'string', 'min:5', 'max:500'],
+            'national_id_place' => [$requiredInFullForm, 'string', 'min:2', 'max:255'],
+            'graduation_date' => [$requiredInFullForm, 'date', 'before_or_equal:today', ...(filled($this->birth_date) ? ['after:birth_date'] : [])],
+            'seat_number' => [$requiredInFullForm, 'alpha_num:ascii', 'max:20'],
+            'phone' => [$requiredInFullForm, $phoneFormat, Rule::unique('students', 'phone')],
+
+            'email' => ['nullable', 'email', 'max:255', Rule::unique('students', 'email')],
+            'landline_phone' => ['nullable', 'regex:/^0[0-9]{7,10}$/'],
+            'guardian_job' => ['nullable', 'string', 'max:255'],
+            'guardian_phone_1' => ['nullable', $phoneFormat, 'different:phone'],
+            'guardian_phone_2' => ['nullable', $phoneFormat, 'different:phone'],
+            'application_category' => ['required', Rule::enum(ApplicationCategory::class)],
+            'status' => ['required', Rule::enum(StudentStatus::class)],
+            'status_notes' => ['nullable', 'string', 'max:1000'],
+            'study_status' => ['required', Rule::enum(StudyStatus::class)],
+            'is_foreign' => ['boolean'],
+        ];
+
+        foreach ($this->departmentRequirements as $requirement) {
+            $rules["requirements.{$requirement->id}"] = [
+                'required',
+                'numeric',
+                "min:{$requirement->min_score}",
+                ...($certificateTotal > 0 ? ["max:{$certificateTotal}"] : []),
+            ];
+        }
+
+        return $rules;
+    }
+
+    /**
+     * Latin digits for Arabic-Indic ones, no spaces or dashes, upper case for passports.
+     */
+    private function normalizeIdentityNumber(mixed $value): mixed
+    {
+        if (! is_string($value)) {
+            return $value;
+        }
+
+        return strtoupper(preg_replace('/[\s\-]+/', '', $this->normalizeDigits($value)));
+    }
+
+    private function normalizeDigits(mixed $value): mixed
+    {
+        if (! is_string($value)) {
+            return $value;
+        }
+
+        return trim(strtr($value, [
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+            '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+            '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+            '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+        ]));
     }
 
     public function updatedDepartmentId($value)
@@ -246,72 +382,8 @@ class Create extends Component
     {
         abort_unless(auth()->user()->can('students.create'), 403);
 
-        $rules = [
-            'name' => 'required|string|max:255',
-            'national_id' => 'required|string|unique:students,national_id',
-            'department_id' => 'required|exists:departments,id',
-            'section_id' => 'required|exists:sections,id',
-            'level_id' => 'required|exists:levels,id',
-            'certificate_type_id' => 'required|exists:certificate_types,id',
-            'score' => 'required|numeric|min:0',
-            'username' => 'required|unique:students,username',
-            'password' => 'required|min:8',
-            'gender' => 'required|in:male,female',
-        ];
-
-        // Validate Subject Requirements
-        foreach ($this->departmentRequirements as $requirement) {
-            $rules["requirements.{$requirement->id}"] = [
-                'required',
-                'numeric',
-                "min:{$requirement->min_score}",
-            ];
-        }
-
-        if ($this->showFullForm) {
-            $rules = array_merge($rules, [
-                'religion' => 'required|string',
-                'image' => 'nullable|image|max:1024',
-                'birth_date' => 'required|date',
-                'country_id' => 'required|exists:countries,id',
-                'city_id' => 'required|exists:cities,id',
-                'nationality_id' => 'required|exists:nationalities,id',
-                'address' => 'required|string|max:500',
-                'national_id_place' => 'required|string|max:255',
-                'graduation_date' => 'required|date',
-                'seat_number' => 'required|string',
-            ]);
-        } else {
-            $rules = array_merge($rules, [
-                'religion' => 'nullable|string',
-                'image' => 'nullable|image|max:1024',
-                'birth_date' => 'nullable|date',
-                'country_id' => 'nullable|exists:countries,id',
-                'city_id' => 'nullable|exists:cities,id',
-                'nationality_id' => 'nullable|exists:nationalities,id',
-                'address' => 'nullable|string|max:500',
-                'national_id_place' => 'nullable|string|max:255',
-                'graduation_date' => 'nullable|date',
-                'seat_number' => 'nullable|string',
-            ]);
-        }
-
-        // Common fields with default validation
-        $rules = array_merge($rules, [
-            'email' => 'nullable|email|unique:students,email',
-            'phone' => 'nullable|string|max:20',
-            'landline_phone' => 'nullable|string|max:20',
-            'guardian_job' => 'nullable|string|max:255',
-            'guardian_phone_1' => 'nullable|string|max:20',
-            'guardian_phone_2' => 'nullable|string|max:20',
-            'application_category' => 'required',
-            'status' => 'required',
-            'status_notes' => 'nullable|string|max:1000',
-            'study_status' => 'required',
-            'is_foreign' => 'boolean',
-        ]);
-
-        $validated = $this->validate($rules);
+        $validated = $this->validate();
+        unset($validated['identity_type']);
 
         // Convert empty strings to null
         $validated = array_map(fn ($value) => $value === '' ? null : $value, $validated);
@@ -378,7 +450,37 @@ class Create extends Component
 
     protected function validationAttributes(): array
     {
-        $attributes = [];
+        $attributes = [
+            'name' => 'اسم الطالب',
+            'national_id' => $this->identity_type === 'passport' ? 'رقم جواز السفر' : 'الرقم القومي',
+            'identity_type' => 'نوع الهوية',
+            'department_id' => 'التخصص',
+            'section_id' => 'الشعبة',
+            'level_id' => 'الفرقة الدراسية',
+            'certificate_type_id' => 'الشهادة',
+            'score' => 'مجموع الطالب',
+            'gender' => 'الجنس',
+            'religion' => 'الديانة',
+            'image' => 'صورة الطالب',
+            'birth_date' => 'تاريخ الميلاد',
+            'country_id' => 'الدولة',
+            'city_id' => 'المدينة',
+            'nationality_id' => 'الجنسية',
+            'address' => 'العنوان',
+            'national_id_place' => 'جهة صدور الرقم القومي',
+            'graduation_date' => 'تاريخ الحصول على الشهادة',
+            'seat_number' => 'رقم الجلوس',
+            'email' => 'البريد الإلكتروني',
+            'phone' => 'موبايل الطالب',
+            'landline_phone' => 'التليفون الأرضي',
+            'guardian_job' => 'وظيفة ولي الأمر',
+            'guardian_phone_1' => 'تليفون ولي الأمر',
+            'guardian_phone_2' => 'تليفون ولي الأمر الثاني',
+            'application_category' => 'تصنيف التقديم',
+            'status' => 'حالة القيد',
+            'study_status' => 'الحالة الدراسية',
+        ];
+
         if ($this->department_id && $this->certificate_type_id) {
             foreach ($this->departmentRequirements as $requirement) {
                 $attributes["requirements.{$requirement->id}"] = $requirement->subject_name;
@@ -390,9 +492,34 @@ class Create extends Component
 
     protected function messages(): array
     {
+        $phoneHint = $this->is_foreign
+            ? 'يجب أن يتكون من 8 إلى 15 رقماً ويمكن أن يبدأ بعلامة +.'
+            : 'يجب أن يكون رقم موبايل مصري صحيح من 11 رقماً يبدأ بـ 010 أو 011 أو 012 أو 015.';
+
         return [
             'requirements.*.min' => 'درجة :attribute يجب أن لا تقل عن :min للقبول في هذا التخصص.',
+            'requirements.*.max' => 'درجة :attribute لا يمكن أن تتجاوز :max.',
             'requirements.*.required' => 'درجة :attribute مطلوبة للقبول في هذا التخصص.',
+            'name.regex' => 'اسم الطالب يجب أن يكون ثلاثياً على الأقل ويحتوي على حروف فقط.',
+            'score.min' => 'مجموع الطالب يجب ألا يقل عن :min (50% من الدرجة الكلية للشهادة).',
+            'score.max' => 'مجموع الطالب لا يمكن أن يتجاوز :max (الدرجة الكلية للشهادة).',
+            'score.gt' => 'مجموع الطالب يجب أن يكون أكبر من صفر.',
+            'national_id.unique' => ':attribute مسجل لطالب آخر.',
+            'religion.required' => 'يجب اختيار الديانة.',
+            'religion.in' => 'يجب اختيار الديانة.',
+            'image.required' => 'صورة الطالب مطلوبة.',
+            'birth_date.before_or_equal' => 'عمر الطالب يجب ألا يقل عن 14 سنة.',
+            'birth_date.after' => 'تاريخ الميلاد غير صحيح.',
+            'graduation_date.after' => 'تاريخ الحصول على الشهادة يجب أن يكون بعد تاريخ الميلاد.',
+            'graduation_date.before_or_equal' => 'تاريخ الحصول على الشهادة لا يمكن أن يكون في المستقبل.',
+            'seat_number.alpha_num' => 'رقم الجلوس يجب أن يحتوي على حروف إنجليزية وأرقام فقط.',
+            'city_id.exists' => 'المدينة المختارة لا تتبع الدولة المختارة.',
+            'phone.regex' => 'موبايل الطالب '.$phoneHint,
+            'guardian_phone_1.regex' => 'تليفون ولي الأمر '.$phoneHint,
+            'guardian_phone_2.regex' => 'تليفون ولي الأمر الثاني '.$phoneHint,
+            'guardian_phone_1.different' => 'تليفون ولي الأمر يجب أن يكون مختلفاً عن موبايل الطالب.',
+            'guardian_phone_2.different' => 'تليفون ولي الأمر يجب أن يكون مختلفاً عن موبايل الطالب.',
+            'landline_phone.regex' => 'التليفون الأرضي غير صحيح.',
         ];
     }
 

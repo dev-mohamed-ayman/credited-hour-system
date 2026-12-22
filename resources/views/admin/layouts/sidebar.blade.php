@@ -26,6 +26,13 @@
         </li>
         @endcan
 
+        <li class="menu-item {{isActiveRoute('staff-access-map')}}">
+            <a href="{{route('staff-access-map')}}" class="menu-link">
+                <i class="menu-icon icon-base ti tabler-sitemap"></i>
+                <div data-i18n="خريطة صلاحيات الموظفين">خريطة صلاحيات الموظفين</div>
+            </a>
+        </li>
+
         @canany(['chairman_reports.students_stats', 'chairman_reports.registration_stats', 'chairman_reports.fees_stats', 'chairman_reports.finance_report'])
         <li class="menu-header small text-uppercase">
             <span class="menu-header-text">تقارير الإدارة العليا</span>

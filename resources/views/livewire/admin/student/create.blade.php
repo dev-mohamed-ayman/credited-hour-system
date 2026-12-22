@@ -30,7 +30,7 @@
 
             <div class="form-group col-md-6 mb-3">
                 <label for="name" class="form-label">اسم الطالب <span class="text-danger">*</span></label>
-                <input type="text" wire:model.live="name" id="name"
+                <input type="text" wire:model.blur="name" id="name" maxlength="255"
                     class="form-control @error('name') is-invalid @enderror" placeholder="أدخل اسم الطالب الرباعي">
                 @error('name')
                     <div class="invalid-feedback">{{ $message }}</div>
@@ -38,11 +38,32 @@
             </div>
 
             <div class="form-group col-md-6 mb-3">
-                <label for="national_id" class="form-label">الرقم القومي / جواز السفر <span class="text-danger">*</span></label>
-                <input type="text" wire:model="national_id" id="national_id"
-                    class="form-control @error('national_id') is-invalid @enderror" placeholder="أدخل الرقم القومي">
+                <div class="d-flex justify-content-between align-items-center">
+                    <label for="national_id" class="form-label">
+                        {{ $identity_type === 'passport' ? 'رقم جواز السفر' : 'الرقم القومي' }} <span class="text-danger">*</span>
+                    </label>
+                    <div class="btn-group btn-group-sm mb-1" role="group" aria-label="نوع الهوية">
+                        <input type="radio" class="btn-check" wire:model.live="identity_type" value="national_id" id="identityNationalId">
+                        <label class="btn btn-outline-primary" for="identityNationalId">رقم قومي</label>
+                        <input type="radio" class="btn-check" wire:model.live="identity_type" value="passport" id="identityPassport">
+                        <label class="btn btn-outline-primary" for="identityPassport">جواز سفر</label>
+                    </div>
+                </div>
+                @if ($identity_type === 'passport')
+                    <input type="text" wire:model.blur="national_id" id="national_id" wire:key="national-id-passport"
+                        maxlength="9" dir="ltr" style="text-transform: uppercase;"
+                        class="form-control @error('national_id') is-invalid @enderror" placeholder="مثال: A12345678">
+                @else
+                    <input type="text" wire:model.blur="national_id" id="national_id" wire:key="national-id-egyptian"
+                        maxlength="14" inputmode="numeric" dir="ltr"
+                        class="form-control @error('national_id') is-invalid @enderror" placeholder="14 رقماً">
+                @endif
                 @error('national_id')
                     <div class="invalid-feedback">{{ $message }}</div>
+                @else
+                    <div class="form-text">
+                        {{ $identity_type === 'passport' ? 'من 6 إلى 9 حروف إنجليزية وأرقام.' : '14 رقماً — يتم استنتاج تاريخ الميلاد والجنس منه تلقائياً.' }}
+                    </div>
                 @enderror
             </div>
 
@@ -122,9 +143,21 @@
                     <div class="form-group col-md-6">
                         <label for="score" class="form-label">مجموع الطالب <span class="text-danger">*</span></label>
                         <input type="number" step="0.01" class="form-control @error('score') is-invalid @enderror"
-                            wire:model.live="score" id="score" />
+                            wire:model.live.debounce.500ms="score" id="score"
+                            @if ($this->selectedCertificateType)
+                                min="{{ $this->selectedCertificateType->total_score / 2 }}"
+                                max="{{ $this->selectedCertificateType->total_score }}"
+                            @else
+                                min="0"
+                            @endif />
                         @error('score')
                             <div class="invalid-feedback">{{ $message }}</div>
+                        @else
+                            @if ($this->selectedCertificateType)
+                                <div class="form-text">
+                                    من {{ $this->selectedCertificateType->total_score / 2 }} إلى {{ $this->selectedCertificateType->total_score }}
+                                </div>
+                            @endif
                         @enderror
                     </div>
                     <div class="form-group col-md-6">
@@ -192,72 +225,82 @@
                     </div>
                 </div>
 
-                <div class="form-group col-md-6 mb-3" wire:ignore>
+                <div class="form-group col-md-6 mb-3">
                     <label for="religion" class="form-label">الديانة <span class="text-danger">*</span></label>
-                    <select wire:model="religion" id="religion"
-                        class="form-select select2 @error('religion') is-invalid @enderror">
-                        <option value="مسلم">مسلم</option>
-                        <option value="مسيحي">مسيحي</option>
-                    </select>
+                    <div wire:ignore>
+                        <select wire:model="religion" id="religion"
+                            class="form-select select2 @error('religion') is-invalid @enderror">
+                            <option value="">اختر الديانة</option>
+                            <option value="مسلم">مسلم</option>
+                            <option value="مسيحي">مسيحي</option>
+                        </select>
+                    </div>
                     @error('religion')
-                        <div class="invalid-feedback">{{ $message }}</div>
+                        <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror
                 </div>
 
                 <div class="form-group col-md-6 mb-3">
                     <label for="birth_date" class="form-label">تاريخ الميلاد <span class="text-danger">*</span></label>
                     <input type="date" class="form-control @error('birth_date') is-invalid @enderror"
-                        wire:model="birth_date" id="birth_date" />
+                        wire:model.blur="birth_date" id="birth_date"
+                        min="1940-01-02" max="{{ now()->subYears(14)->toDateString() }}" />
                     @error('birth_date')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
 
-                <div class="form-group col-md-4 mb-3" wire:ignore>
+                <div class="form-group col-md-4 mb-3">
                     <label for="nationality_id" class="form-label">الجنسية <span class="text-danger">*</span></label>
-                    <select wire:model="nationality_id" id="nationality_id"
-                        class="form-select select2 @error('nationality_id') is-invalid @enderror">
-                        <option value="">اختر الجنسية</option>
-                        @foreach ($this->nationalities as $nationality)
-                            <option value="{{ $nationality->id }}">{{ $nationality->name }}</option>
-                        @endforeach
-                    </select>
+                    <div wire:ignore>
+                        <select wire:model="nationality_id" id="nationality_id"
+                            class="form-select select2 @error('nationality_id') is-invalid @enderror">
+                            <option value="">اختر الجنسية</option>
+                            @foreach ($this->nationalities as $nationality)
+                                <option value="{{ $nationality->id }}">{{ $nationality->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                     @error('nationality_id')
-                        <div class="invalid-feedback">{{ $message }}</div>
+                        <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror
                 </div>
 
-                <div class="form-group col-md-4 mb-3" wire:ignore>
+                <div class="form-group col-md-4 mb-3">
                     <label for="country_id" class="form-label">الدولة <span class="text-danger">*</span></label>
-                    <select wire:model.live="country_id" id="country_id"
-                        class="form-select select2 @error('country_id') is-invalid @enderror">
-                        <option value="">اختر الدولة</option>
-                        @foreach ($this->countries as $country)
-                            <option value="{{ $country->id }}">{{ $country->name }}</option>
-                        @endforeach
-                    </select>
+                    <div wire:ignore>
+                        <select wire:model.live="country_id" id="country_id"
+                            class="form-select select2 @error('country_id') is-invalid @enderror">
+                            <option value="">اختر الدولة</option>
+                            @foreach ($this->countries as $country)
+                                <option value="{{ $country->id }}">{{ $country->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                     @error('country_id')
-                        <div class="invalid-feedback">{{ $message }}</div>
+                        <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror
                 </div>
 
-                <div class="form-group col-md-4 mb-3" wire:ignore>
+                <div class="form-group col-md-4 mb-3">
                     <label for="city_id" class="form-label">المدينة <span class="text-danger">*</span></label>
-                    <select wire:model.live="city_id" id="city_id"
-                        class="form-select select2 @error('city_id') is-invalid @enderror">
-                        <option value="">اختر المدينة</option>
-                        @foreach ($this->cities as $city)
-                            <option value="{{ $city->id }}">{{ $city->name }}</option>
-                        @endforeach
-                    </select>
+                    <div wire:ignore>
+                        <select wire:model.live="city_id" id="city_id"
+                            class="form-select select2 @error('city_id') is-invalid @enderror">
+                            <option value="">اختر المدينة</option>
+                            @foreach ($this->cities as $city)
+                                <option value="{{ $city->id }}">{{ $city->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                     @error('city_id')
-                        <div class="invalid-feedback">{{ $message }}</div>
+                        <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror
                 </div>
 
                 <div class="form-group col-md-8 mb-3">
                     <label for="address" class="form-label">العنوان بالتفصيل <span class="text-danger">*</span></label>
-                    <textarea wire:model="address" id="address" class="form-control @error('address') is-invalid @enderror"
+                    <textarea wire:model.blur="address" id="address" maxlength="500" class="form-control @error('address') is-invalid @enderror"
                         placeholder="أدخل العنوان التفصيلي للطالب" rows="2"></textarea>
                     @error('address')
                         <div class="invalid-feedback">{{ $message }}</div>
@@ -266,7 +309,7 @@
 
                 <div class="form-group col-md-4 mb-3">
                     <label for="national_id_place" class="form-label">جهة صدور الرقم القومي <span class="text-danger">*</span></label>
-                    <input type="text" wire:model="national_id_place" id="national_id_place"
+                    <input type="text" wire:model.blur="national_id_place" id="national_id_place" maxlength="255"
                         class="form-control @error('national_id_place') is-invalid @enderror" placeholder="أدخل جهة الصدور">
                     @error('national_id_place')
                         <div class="invalid-feedback">{{ $message }}</div>
@@ -276,7 +319,7 @@
                 <div class="form-group col-md-4 mb-3">
                     <label for="graduation_date" class="form-label">تاريخ الحصول علي الشهاده <span class="text-danger">*</span></label>
                     <input type="date" class="form-control @error('graduation_date') is-invalid @enderror"
-                        wire:model="graduation_date" id="graduation_date" />
+                        wire:model.blur="graduation_date" id="graduation_date" max="{{ now()->toDateString() }}" />
                     @error('graduation_date')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -284,8 +327,8 @@
 
                 <div class="form-group col-md-4 mb-3">
                     <label for="seat_number" class="form-label">رقم جلوس الشهادة <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control @error('seat_number') is-invalid @enderror"
-                        wire:model="seat_number" id="seat_number" placeholder="أدخل رقم الجلوس" />
+                    <input type="text" class="form-control @error('seat_number') is-invalid @enderror" maxlength="20" dir="ltr"
+                        wire:model.blur="seat_number" id="seat_number" placeholder="أدخل رقم الجلوس" />
                     @error('seat_number')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -308,7 +351,7 @@
 
                 <div class="form-group col-md-4 mb-3">
                     <label for="email" class="form-label">البريد الإلكتروني</label>
-                    <input type="email" wire:model="email" id="email"
+                    <input type="email" wire:model.blur="email" id="email" maxlength="255" dir="ltr"
                         class="form-control @error('email') is-invalid @enderror" placeholder="example@mail.com">
                     @error('email')
                         <div class="invalid-feedback">{{ $message }}</div>
@@ -316,9 +359,10 @@
                 </div>
 
                 <div class="form-group col-md-4 mb-3">
-                    <label for="phone" class="form-label">موبايل الطالب</label>
-                    <input type="text" wire:model="phone" id="phone"
-                        class="form-control @error('phone') is-invalid @enderror" placeholder="01xxxxxxxxx">
+                    <label for="phone" class="form-label">موبايل الطالب <span class="text-danger">*</span></label>
+                    <input type="tel" wire:model.blur="phone" id="phone" dir="ltr" inputmode="tel"
+                        maxlength="{{ $is_foreign ? 16 : 11 }}"
+                        class="form-control @error('phone') is-invalid @enderror" placeholder="{{ $is_foreign ? '+xxxxxxxxxxx' : '01xxxxxxxxx' }}">
                     @error('phone')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -326,16 +370,17 @@
 
                 <div class="form-group col-md-4 mb-3">
                     <label for="guardian_phone_1" class="form-label">تليفون ولي الأمر</label>
-                    <input type="text" wire:model="guardian_phone_1" id="guardian_phone_1"
-                        class="form-control @error('guardian_phone_1') is-invalid @enderror" placeholder="01xxxxxxxxx">
+                    <input type="tel" wire:model.blur="guardian_phone_1" id="guardian_phone_1" dir="ltr" inputmode="tel"
+                        maxlength="{{ $is_foreign ? 16 : 11 }}"
+                        class="form-control @error('guardian_phone_1') is-invalid @enderror" placeholder="{{ $is_foreign ? '+xxxxxxxxxxx' : '01xxxxxxxxx' }}">
                     @error('guardian_phone_1')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
 
                 <div class="form-group col-md-6 mb-3">
-                    <label class="form-label">صوره الطالب</label>
-                    <div id="fileUpload" class="border rounded-2 p-3 text-center bg-light cursor-pointer position-relative"
+                    <label class="form-label">صوره الطالب <span class="text-danger">*</span></label>
+                    <div id="fileUpload" class="border rounded-2 p-3 text-center bg-light cursor-pointer position-relative @error('image') border-danger @enderror"
                         style="border: 2px dashed var(--bs-border-color); min-height: 120px;"
                         ondragover="event.preventDefault();" ondrop="handleDrop(event);">
 
@@ -353,8 +398,14 @@
                                 </div>
                             </div>
                         @endif
-                        <input id="fileUploadInput" type="file" wire:model="image" class="d-none">
+                        <input id="fileUploadInput" type="file" wire:model="image" class="d-none" accept="image/jpeg,image/png,image/webp">
                     </div>
+                    <div wire:loading wire:target="image" class="small text-muted mt-1">جاري رفع الصورة...</div>
+                    @error('image')
+                        <div class="text-danger small mt-1">{{ $message }}</div>
+                    @else
+                        <div class="form-text">JPG أو PNG أو WEBP — بحد أقصى 1 ميجابايت.</div>
+                    @enderror
                 </div>
 
                 <div class="col-md-6">

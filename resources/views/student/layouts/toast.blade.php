@@ -1,20 +1,6 @@
-<style>
-    .custom-toast-height {
-        position: relative !important;
-        height: auto !important;
-        padding: 0px 12px !important;
-        font-size: 14px !important;
-        line-height: 1.2 !important;
-
-        & * {
-            cursor: pointer !important;
-        }
-
-    }
-
-</style>
 <script>
     window.toast = function (type = 'success', message = '', opts = {}) {
+        if (type === 'danger') { type = 'error'; }
         const Toast = Swal.mixin({
             toast: true,
             // position: opts.position || 'bottom-{{ app()->getLocale() == 'ar' ? 'left' : 'right' }}',
@@ -23,10 +9,9 @@
             timer: opts.timer || 2500,
             timerProgressBar: true,
             customClass: {
-                popup: 'custom-toast-height'
+                popup: `app-toast app-toast--${type}`
             },
             didOpen: (toast) => {
-                toast.style.cursor = 'pointer';
                 toast.addEventListener('mouseenter', Swal.stopTimer);
                 toast.addEventListener('mouseleave', Swal.resumeTimer);
                 toast.addEventListener('click', () => Swal.close());
