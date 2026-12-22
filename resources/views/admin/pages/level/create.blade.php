@@ -46,6 +46,14 @@
                     </div>
                 </div>
 
+                <div class="form-check form-switch mb-4">
+                    <input class="form-check-input" type="checkbox" name="students_can_change_photo" id="students_can_change_photo"
+                           {{ old('students_can_change_photo') ? 'checked' : '' }}>
+                    <label class="form-check-label" for="students_can_change_photo">
+                        السماح لطلاب هذه الفرقة بتغيير صورة الملف الشخصي من منصة الطالب
+                    </label>
+                </div>
+
                 <div class="form-group">
                     <label class="form-label d-block">اختيار الشعب المرتبطة</label>
                     <div class="row g-3">

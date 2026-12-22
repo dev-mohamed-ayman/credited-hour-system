@@ -109,7 +109,6 @@ class Dashboard extends Component
 
         $walletService = app(\App\Services\WalletService::class);
         $walletBalance = $walletService->getBalance($student);
-        $walletTransactions = $student->walletTransactions()->with('year')->latest()->take(5)->get();
 
         $cgpaColorClass = match (true) {
             $stats['cgpa'] >= 3 => 'bg-success',
@@ -159,7 +158,6 @@ class Dashboard extends Component
             'unpaidFeeTickets' => $unpaidFeeTickets,
             'cgpaColorClass' => $cgpaColorClass,
             'walletBalance' => $walletBalance,
-            'walletTransactions' => $walletTransactions,
         ])
             ->extends('student.layouts.platform', ['title' => 'الرئيسية'])
             ->section('content');

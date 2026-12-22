@@ -13,6 +13,7 @@ use App\Services\Platform\CourseAccessService;
 use App\Services\Platform\TimetableService;
 use App\Support\AcademicTerm;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Query\Expression;
 use Livewire\Component;
 
 class Home extends Component
@@ -40,10 +41,12 @@ class Home extends Component
             ->where('year_id', $term->yearId)
             ->where('semester', $term->semester->value)
             ->where('ends_at', '>', now())
-            ->withCount([
-                'attempts as started_count',
-                'attempts as submitted_count' => fn ($query) => $query->where('status', '!=', ExamAttemptStatus::IN_PROGRESS->value),
-            ])
+            ->withAggregate('attempts as started_count', new Expression('distinct exam_attempts.student_id'), 'count')
+            ->withAggregate(
+                ['attempts as submitted_count' => fn ($query) => $query->where('status', '!=', ExamAttemptStatus::IN_PROGRESS->value)],
+                new Expression('distinct exam_attempts.student_id'),
+                'count'
+            )
             ->orderBy('starts_at')
             ->get();
 

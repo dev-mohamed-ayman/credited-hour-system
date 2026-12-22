@@ -13,6 +13,7 @@ use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\Student;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -40,16 +41,20 @@ class ExamAttemptService
     public function __construct(private CourseAccessService $access) {}
 
     /**
-     * Start the student's single attempt, or resume it on this device.
+     * Resume the student's open attempt on this device, or start their next allowed attempt.
      *
      * @throws ExamAccessException
      */
     public function start(Exam $exam, Student $student, string $deviceToken, ?string $ip = null, ?string $userAgent = null): ExamAttempt
     {
-        $existing = $this->attemptFor($exam, $student);
+        $latest = $this->attemptFor($exam, $student);
 
-        if ($existing !== null) {
-            return $this->resume($existing, $deviceToken);
+        if ($latest !== null) {
+            $latest = $this->finalizeIfExpired($latest);
+
+            if (! $latest->isFinished()) {
+                return $this->resume($latest, $deviceToken);
+            }
         }
 
         $this->ensureCanStart($exam, $student);
@@ -61,9 +66,53 @@ class ExamAttemptService
         }
     }
 
+    /**
+     * The student's most recent attempt.
+     */
     public function attemptFor(Exam $exam, Student $student): ?ExamAttempt
     {
-        return ExamAttempt::query()->where('exam_id', $exam->id)->where('student_id', $student->id)->first();
+        return ExamAttempt::query()
+            ->where('exam_id', $exam->id)
+            ->where('student_id', $student->id)
+            ->orderByDesc('attempt_number')
+            ->first();
+    }
+
+    /**
+     * @return Collection<int, ExamAttempt>
+     */
+    public function attemptsFor(Exam $exam, Student $student): Collection
+    {
+        return ExamAttempt::query()
+            ->where('exam_id', $exam->id)
+            ->where('student_id', $student->id)
+            ->orderBy('attempt_number')
+            ->get();
+    }
+
+    public function remainingAttempts(Exam $exam, Student $student): int
+    {
+        $used = ExamAttempt::query()->where('exam_id', $exam->id)->where('student_id', $student->id)->count();
+
+        return max(0, $exam->max_attempts - $used);
+    }
+
+    /**
+     * The attempt that stands for a student: the open one while solving, otherwise the highest score.
+     *
+     * @param  Collection<int, ExamAttempt>  $attempts
+     */
+    public static function countedAttempt(Collection $attempts): ?ExamAttempt
+    {
+        $finished = $attempts->filter(fn (ExamAttempt $attempt) => $attempt->isFinished());
+
+        if ($finished->isEmpty()) {
+            return $attempts->sortByDesc('attempt_number')->first();
+        }
+
+        return $finished
+            ->sortBy([fn (ExamAttempt $a, ExamAttempt $b) => (float) $b->score <=> (float) $a->score, ['attempt_number', 'asc']])
+            ->first();
     }
 
     /**
@@ -83,6 +132,10 @@ class ExamAttemptService
 
         if ($exam->hasEnded()) {
             throw new ExamAccessException('انتهى موعد هذا الامتحان.');
+        }
+
+        if ($this->remainingAttempts($exam, $student) === 0) {
+            throw new ExamAccessException('استنفدت عدد المحاولات المتاحة لهذا الامتحان.');
         }
 
         if ($exam->eligibleQuestions()->count() < $exam->questions_count) {
@@ -130,9 +183,12 @@ class ExamAttemptService
             $expiresAt = $exam->ends_at->copy();
         }
 
+        $attemptNumber = (int) ExamAttempt::query()->where('exam_id', $exam->id)->where('student_id', $student->id)->max('attempt_number') + 1;
+
         $attempt = ExamAttempt::create([
             'exam_id' => $exam->id,
             'student_id' => $student->id,
+            'attempt_number' => $attemptNumber,
             'started_at' => $now,
             'expires_at' => $expiresAt,
             'status' => ExamAttemptStatus::IN_PROGRESS,
@@ -312,7 +368,7 @@ class ExamAttemptService
     }
 
     /**
-     * Delete the attempt so the student can sit the exam again (excused re-entry).
+     * Delete the attempt so it no longer counts against the student's limit (excused re-entry).
      */
     public function reset(ExamAttempt $attempt, string $resetBy): void
     {

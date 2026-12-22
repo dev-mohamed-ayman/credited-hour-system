@@ -54,3 +54,20 @@ test('a student outside every committee sees no exams', function () {
         ->test(ExamSchedule::class)
         ->assertDontSee('إحصاء');
 });
+
+test('the dashboard hides the exam schedule until it is published', function () {
+    $world = examWorld();
+    $committee = filledExamCommittee($world);
+    examService()->createSession($committee, examSessionAttributes($world));
+    $student = $world['students']->get(2);
+
+    Livewire::actingAs($student, 'student')
+        ->test(ExamSchedule::class)
+        ->assertDontSee('جدول الامتحانات');
+
+    examService()->publish($committee->fresh());
+
+    Livewire::actingAs($student, 'student')
+        ->test(ExamSchedule::class)
+        ->assertSee('جدول الامتحانات');
+});

@@ -59,7 +59,9 @@
                             <th>الطالب</th>
                             <th class="text-center">الحالة</th>
                             <th class="text-center">الدرجة</th>
-                            <th class="text-center d-none d-md-table-cell">الوقت</th>
+                            <th class="text-center">البداية</th>
+                            <th class="text-center">التسليم</th>
+                            <th class="text-center d-none d-md-table-cell">المدة</th>
                             <th class="text-center d-none d-md-table-cell" title="مرات مغادرة صفحة الامتحان / تغيير الجهاز">تنبيهات</th>
                             <th></th>
                         </tr>
@@ -74,8 +76,23 @@
                                 </td>
                                 <td class="text-center">
                                     <span class="badge {{ $attempt->isFinished() ? (match ($attempt->status) { \App\Enums\ExamAttemptStatus::EXPIRED => 'bg-label-warning', \App\Enums\ExamAttemptStatus::TERMINATED => 'bg-label-danger', default => 'bg-label-success' }) : 'bg-label-danger' }}">{{ $attempt->status->label() }}</span>
+                                    @if($exam->max_attempts > 1)
+                                        <div class="small text-muted mt-1">محاولة {{ $attempt->attempt_number }}@if($countedIds->contains($attempt->id) && $attempt->isFinished()) · <span class="text-success fw-semibold">المُحتسبة</span>@endif</div>
+                                    @endif
                                 </td>
                                 <td class="text-center fw-bold">{{ $attempt->isFinished() ? formatMark($attempt->score).' / '.formatMark($exam->total_marks) : '—' }}</td>
+                                <td class="text-center small text-nowrap">
+                                    <div>{{ arDate($attempt->started_at, 'j F Y') }}</div>
+                                    <div class="text-muted">{{ arDate($attempt->started_at, 'g:i:s A') }}</div>
+                                </td>
+                                <td class="text-center small text-nowrap">
+                                    @if($attempt->submitted_at)
+                                        <div>{{ arDate($attempt->submitted_at, 'j F Y') }}</div>
+                                        <div class="text-muted">{{ arDate($attempt->submitted_at, 'g:i:s A') }}</div>
+                                    @else
+                                        <span class="text-muted">لم يُسلّم بعد</span>
+                                    @endif
+                                </td>
                                 <td class="text-center d-none d-md-table-cell small">{{ $attempt->durationInMinutes() !== null ? $attempt->durationInMinutes().' د' : 'متبقي '.ceil($attempt->remainingSeconds() / 60).' د' }}</td>
                                 <td class="text-center d-none d-md-table-cell">
                                     @if($attempt->focus_lost_count > 0)<span class="badge bg-label-warning" title="مخالفات (خروج من الامتحان / لقطة شاشة)"><i class="ti tabler-eye-off"></i> {{ $attempt->focus_lost_count }}</span>@endif
@@ -88,12 +105,12 @@
                                     @endif
                                     @if($canReset)
                                         <button type="button" class="btn btn-sm btn-icon btn-label-danger" title="السماح بإعادة الامتحان"
-                                                onclick="confirmAction('إعادة فتح الامتحان للطالب', {{ \Illuminate\Support\Js::from('سيتم حذف محاولة '.($attempt->student?->name ?? '').' ودرجتها، وسيتمكن من الدخول مرة أخرى بأسئلة جديدة.') }}, () => @this.call('resetAttempt', {{ $attempt->id }}))"><i class="ti tabler-rotate"></i></button>
+                                                onclick="confirmAction('إعادة فتح الامتحان للطالب', {{ \Illuminate\Support\Js::from('سيتم حذف محاولة '.($attempt->student?->name ?? '').($exam->max_attempts > 1 ? ' رقم '.$attempt->attempt_number : '').' ودرجتها، وتُرد له المحاولة ليدخل مرة أخرى بأسئلة جديدة.') }}, () => @this.call('resetAttempt', {{ $attempt->id }}))"><i class="ti tabler-rotate"></i></button>
                                     @endif
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="text-center text-muted py-5">لم يبدأ أي طالب الامتحان بعد</td></tr>
+                            <tr><td colspan="8" class="text-center text-muted py-5">لم يبدأ أي طالب الامتحان بعد</td></tr>
                         @endforelse
                     </tbody>
                 </table>

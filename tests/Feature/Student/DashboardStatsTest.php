@@ -43,3 +43,14 @@ it('takes the graduation hours from the setting only', function () {
 
     expect((new Dashboard)->getGraduationRequiredHours())->toBe(140);
 });
+
+it('shows the section number and hides the wallet transactions', function () {
+    $this->student->forceFill(['section_number' => 7])->saveQuietly();
+    app(\App\Services\WalletService::class)->deposit($this->student, 150, $this->world['year']->id, \App\Enums\Semester::FIRST, 'إيداع تجريبي');
+
+    $this->actingAs($this->student->fresh(), 'student')
+        ->get(route('student.dashboard'))
+        ->assertSuccessful()
+        ->assertSee('سكشن 7')
+        ->assertDontSee('آخر حركات المحفظة');
+});

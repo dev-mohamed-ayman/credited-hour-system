@@ -3,15 +3,18 @@
 namespace App\Models;
 
 use App\Traits\HasDeletionGuards;
-use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class AcademicAdvisor extends Authenticatable
 {
-    use SoftDeletes, HasDeletionGuards;
+    /** @use HasFactory<\Database\Factories\AcademicAdvisorFactory> */
+    use HasDeletionGuards, HasFactory, SoftDeletes;
 
     protected $fillable = ['name', 'username', 'password', 'max_students', 'current_students', 'is_active'];
+
     protected $blockingRelations = ['students', 'assignments'];
 
     protected function casts(): array

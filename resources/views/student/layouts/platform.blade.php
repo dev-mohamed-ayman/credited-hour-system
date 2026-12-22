@@ -7,6 +7,7 @@
     $servicesChildren = array_values(array_filter([
         $readOnly ? null : ['label' => 'تسجيل المقررات', 'icon' => 'tabler-clipboard-plus', 'url' => route('student.course-registrations.index'), 'active' => $is('student.course-registrations.*')],
         $readOnly ? null : ['label' => 'سجلات التسجيل', 'icon' => 'tabler-history', 'url' => route('student.registration-records.index'), 'active' => $is('student.registration-records.*')],
+        $readOnly ? null : ['label' => 'المرشد الأكاديمي', 'icon' => 'tabler-message-circle', 'url' => route('student.chat'), 'active' => $is('student.chat')],
         ['label' => 'بيان الحالة', 'icon' => 'tabler-file-certificate', 'url' => route('student.status-statement'), 'active' => $is('student.status-statement')],
         $readOnly ? null : ['label' => 'جدول الامتحانات النهائية', 'icon' => 'tabler-calendar-event', 'url' => route('student.exam-schedule'), 'active' => $is('student.exam-schedule')],
         $readOnly ? null : ['label' => 'طباعة رقم الجلوس', 'icon' => 'tabler-id-badge-2', 'url' => route('student.print-seat-number'), 'active' => false, 'target' => '_blank'],
@@ -36,9 +37,15 @@
     array_unshift($moreItems, ['label' => 'الإشعارات', 'icon' => 'tabler-bell', 'url' => route('student.notifications'), 'active' => $is('student.notifications')]);
     if (! $readOnly) {
         $moreItems[] = ['label' => 'تغيير كلمة المرور', 'icon' => 'tabler-lock', 'url' => route('student.change-password'), 'active' => $is('student.change-password')];
+        if ($platformStudent->canChangePhoto()) {
+            $moreItems[] = ['label' => 'تغيير الصورة الشخصية', 'icon' => 'tabler-camera', 'url' => route('student.change-photo'), 'active' => $is('student.change-photo')];
+        }
     }
 
     $userMenu = $readOnly ? [] : [['label' => 'تغيير كلمة المرور', 'icon' => 'tabler-lock', 'url' => route('student.change-password')]];
+    if ($platformStudent->canChangePhoto()) {
+        $userMenu[] = ['label' => 'تغيير الصورة الشخصية', 'icon' => 'tabler-camera', 'url' => route('student.change-photo')];
+    }
     $portalName = 'منصة الطالب';
 @endphp
 <!doctype html>
@@ -46,6 +53,7 @@
 <head>
     @include('partials.platform.head', ['portalName' => $portalName, 'title' => $title ?? trim($__env->yieldContent('title'))])
     @include('partials.student.pwa-head')
+    @vite('resources/js/app.js')
 </head>
 <body class="pf-body">
     @include('partials.platform.topbar', [
@@ -57,6 +65,7 @@
         'userMenu' => $userMenu,
         'logoutUrl' => route('student.logout'),
         'notificationBell' => true,
+        'chatButton' => ! $readOnly,
     ])
 
     <main class="pf-main">

@@ -16,6 +16,7 @@
                     <span class="pf-chip" dir="ltr"><i class="ti tabler-id"></i> {{ $student->username }}</span>
                     @if($student->level)<span class="pf-chip"><i class="ti tabler-stairs"></i> {{ $student->level->name }}</span>@endif
                     @if($student->section)<span class="pf-chip"><i class="ti tabler-users-group"></i> {{ $student->section->name }}</span>@endif
+                    @if($student->section_number)<span class="pf-chip"><i class="ti tabler-hash"></i> سكشن {{ $student->section_number }}</span>@endif
                     @if($term)<span class="pf-chip"><i class="ti tabler-calendar"></i> {{ $term->label() }}</span>@endif
                 </div>
             </div>
@@ -318,29 +319,6 @@
             <div class="pf-card__head"><h2><i class="ti tabler-chart-line"></i> تقدمك الأكاديمي</h2></div>
             <div class="pf-card__body">
                 @include('livewire.student.partials.academic-progress')
-            </div>
-        </div>
-    @endif
-
-    @if($walletTransactions->isNotEmpty())
-        <div class="pf-card mb-4">
-            <div class="pf-card__head"><h2><i class="ti tabler-receipt"></i> آخر حركات المحفظة</h2></div>
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
-                        <tr><th>التاريخ</th><th>النوع</th><th>المبلغ</th><th class="d-none d-md-table-cell">البيان</th></tr>
-                    </thead>
-                    <tbody>
-                        @foreach($walletTransactions as $transaction)
-                            <tr>
-                                <td class="text-nowrap small">{{ $transaction->created_at->format('Y-m-d') }}</td>
-                                <td><span class="badge {{ $transaction->type->value === 'deposit' ? 'bg-label-success' : 'bg-label-danger' }}">{{ $transaction->type->label() }}</span></td>
-                                <td class="fw-bold text-nowrap {{ $transaction->type->value === 'deposit' ? 'text-success' : 'text-danger' }}">{{ $transaction->type->value === 'deposit' ? '+' : '-' }}{{ number_format($transaction->amount, 2) }}</td>
-                                <td class="d-none d-md-table-cell small">{{ $transaction->reason }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
             </div>
         </div>
     @endif

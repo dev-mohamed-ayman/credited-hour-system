@@ -1,3 +1,5 @@
+<div>
+@if($membership !== null || $standalone)
 <div class="card mt-4">
     <div class="card-header d-flex align-items-center justify-content-between">
         <h5 class="mb-0">جدول الامتحانات — {{ $semester?->label() }}</h5>
@@ -54,4 +56,6 @@
             </div>
         @endif
     </div>
+</div>
+@endif
 </div>

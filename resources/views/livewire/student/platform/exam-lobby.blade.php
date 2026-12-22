@@ -18,8 +18,11 @@
                 </div>
 
                 <div class="pf-card__body">
-                    @if($attempt && $attempt->isFinished())
+                    @if($attempt)
                         <div class="text-center py-3">
+                            @if($finishedAttempts->count() > 1)
+                                <p class="small text-muted mb-2"><i class="ti tabler-trophy"></i> يُحتسب لك أعلى درجة من محاولاتك ({{ $finishedAttempts->count() }} محاولات)</p>
+                            @endif
                             @if($resultsVisible)
                                 @php($percent = $exam->total_marks > 0 ? round((float) $attempt->score / (float) $exam->total_marks * 100) : 0)
                                 <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle"
@@ -47,19 +50,47 @@
                                 @if($attempt->status === \App\Enums\ExamAttemptStatus::EXPIRED) (تلقائيًا عند انتهاء الوقت) @elseif($attempt->status === \App\Enums\ExamAttemptStatus::TERMINATED) (تلقائيًا بسبب تكرار المخالفات) @endif
                             </p>
                         </div>
-                    @elseif($startError)
+
+                        @if($finishedAttempts->count() > 1)
+                            <div class="table-responsive mb-2">
+                                <table class="table table-sm text-center mb-0">
+                                    <thead class="table-light"><tr><th>المحاولة</th><th>التسليم</th><th>الدرجة</th></tr></thead>
+                                    <tbody>
+                                        @foreach($finishedAttempts as $finished)
+                                            <tr wire:key="finished-attempt-{{ $finished->id }}" class="{{ $finished->is($attempt) ? 'table-success' : '' }}">
+                                                <td>{{ $finished->attempt_number }}</td>
+                                                <td class="small">{{ arDate($finished->submitted_at, 'j F — g:i A') }}</td>
+                                                <td class="fw-semibold">{{ $resultsVisible ? formatMark($finished->score).' / '.formatMark($exam->total_marks) : '—' }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+
+                        @if($exam->max_attempts > 1 && $remainingAttempts === 0)
+                            <p class="small text-muted text-center mb-0"><i class="ti tabler-lock"></i> استنفدت كل المحاولات المتاحة ({{ $exam->max_attempts }}).</p>
+                        @endif
+                    @endif
+
+                    @if(! $attempt && ! $canStart && $startError)
                         <div class="pf-empty py-3">
                             <div class="pf-empty__icon"><i class="ti tabler-calendar-time"></i></div>
                             <h3>لا يمكن بدء الامتحان الآن</h3>
                             <p>{{ $startError }}</p>
                         </div>
-                    @else
-                        <h2 class="pf-section-title"><i class="ti tabler-info-circle"></i> تعليمات قبل البدء</h2>
+                    @elseif($canStart)
+                        @if($attempt)<hr class="my-4">@endif
+                        <h2 class="pf-section-title"><i class="ti tabler-info-circle"></i> {{ $attempt ? 'محاولة جديدة — متبقي لك '.$remainingAttempts.' من '.$exam->max_attempts : 'تعليمات قبل البدء' }}</h2>
                         @if($exam->instructions)
                             <div class="alert alert-secondary" style="white-space: pre-line">{{ $exam->instructions }}</div>
                         @endif
                         <ul class="list-unstyled d-grid gap-2 mb-4">
-                            <li class="d-flex gap-2"><i class="ti tabler-repeat-off text-danger fs-5"></i> <span>لديك <strong>محاولة واحدة فقط</strong>، وبمجرد البدء يبدأ العد التنازلي ولا يتوقف.</span></li>
+                            @if($exam->max_attempts > 1)
+                                <li class="d-flex gap-2"><i class="ti tabler-repeat text-primary fs-5"></i> <span>لديك <strong>{{ $exam->max_attempts }} محاولات</strong> (المتبقي {{ $remainingAttempts }})، ويُحتسب لك <strong>أعلى درجة</strong>. كل محاولة بأسئلة جديدة، وبمجرد البدء يبدأ العد التنازلي ولا يتوقف.</span></li>
+                            @else
+                                <li class="d-flex gap-2"><i class="ti tabler-repeat-off text-danger fs-5"></i> <span>لديك <strong>محاولة واحدة فقط</strong>، وبمجرد البدء يبدأ العد التنازلي ولا يتوقف.</span></li>
+                            @endif
                             <li class="d-flex gap-2"><i class="ti tabler-clock text-warning fs-5"></i> <span>مدة الامتحان <strong>{{ $exam->duration_minutes }} دقيقة</strong>، وأقصى موعد للتسليم {{ arDate($exam->ends_at, 'l j F — g:i A') }}.</span></li>
                             <li class="d-flex gap-2"><i class="ti tabler-device-floppy text-success fs-5"></i> <span>إجاباتك <strong>تُحفظ تلقائيًا</strong> فور اختيارها، ولو انقطع الإنترنت أو أُغلق المتصفح ارجع لنفس الصفحة وكمّل.</span></li>
                             <li class="d-flex gap-2"><i class="ti tabler-send text-primary fs-5"></i> <span>عند انتهاء الوقت تُسلَّم إجاباتك تلقائيًا.</span></li>
@@ -75,7 +106,7 @@
                         </ul>
                         <button type="button" class="btn btn-gold btn-lg w-100 btn-icon-text justify-content-center" wire:loading.attr="disabled" wire:target="start"
                                 onclick="confirmAction('بدء الامتحان', 'سيبدأ العد التنازلي ({{ $exam->duration_minutes }} دقيقة) فور التأكيد. هل أنت مستعد؟', () => @this.call('start'), false, 'ابدأ الآن')">
-                            <span wire:loading.remove wire:target="start"><i class="ti tabler-player-play"></i> ابدأ الامتحان</span>
+                            <span wire:loading.remove wire:target="start"><i class="ti tabler-player-play"></i> {{ $attempt ? 'ابدأ المحاولة رقم '.($finishedAttempts->max('attempt_number') + 1) : 'ابدأ الامتحان' }}</span>
                             <span wire:loading wire:target="start"><span class="spinner-border spinner-border-sm"></span> جاري التجهيز...</span>
                         </button>
                     @endif

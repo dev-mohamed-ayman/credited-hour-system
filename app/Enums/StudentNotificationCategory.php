@@ -10,6 +10,7 @@ enum StudentNotificationCategory: string
     case RESULTS = 'results';
     case FINANCE = 'finance';
     case AFFAIRS = 'affairs';
+    case CHAT = 'chat';
 
     public function label(): string
     {
@@ -20,6 +21,7 @@ enum StudentNotificationCategory: string
             self::RESULTS => 'النتائج',
             self::FINANCE => 'المالية',
             self::AFFAIRS => 'شؤون الطلاب',
+            self::CHAT => 'رسائل المرشد الأكاديمي',
         };
     }
 
@@ -32,6 +34,7 @@ enum StudentNotificationCategory: string
             self::RESULTS => 'إعلان نتيجة الترم الرسمية',
             self::FINANCE => 'تذاكر الرسوم، رصيد المحفظة، والخصومات',
             self::AFFAIRS => 'الإنذارات، الأعذار، وطلبات التحويل',
+            self::CHAT => 'الرسائل الجديدة من مرشدك الأكاديمي',
         };
     }
 
@@ -44,6 +47,7 @@ enum StudentNotificationCategory: string
             self::RESULTS => 'tabler-certificate',
             self::FINANCE => 'tabler-wallet',
             self::AFFAIRS => 'tabler-building-community',
+            self::CHAT => 'tabler-messages',
         };
     }
 
@@ -56,6 +60,7 @@ enum StudentNotificationCategory: string
             self::RESULTS => 'success',
             self::FINANCE => 'info',
             self::AFFAIRS => 'secondary',
+            self::CHAT => 'primary',
         };
     }
 }

@@ -31,10 +31,11 @@ class ExamExportService
         $sheet->setColumnWidth(32, 1);
         $sheet->setColumnWidthForRange(16, 2, 10);
 
-        $writer->addRow(Row::fromValuesWithStyle(['اسم الطالب', 'الكود', 'السكشن', 'الحالة', 'الدرجة', 'من', 'إجابات صحيحة', 'عدد الأسئلة', 'المدة (دقيقة)', 'المخالفات', 'تغيير الجهاز'], $headerStyle));
+        $writer->addRow(Row::fromValuesWithStyle(['اسم الطالب', 'الكود', 'السكشن', 'الحالة', 'الدرجة', 'من', 'إجابات صحيحة', 'عدد الأسئلة', 'المدة (دقيقة)', 'المخالفات', 'تغيير الجهاز', 'عدد المحاولات'], $headerStyle));
 
-        foreach ($this->reports->attempts($exam) as $attempt) {
+        foreach ($this->reports->attemptsByStudent($exam) as $studentAttempts) {
             /** @var ExamAttempt $attempt */
+            $attempt = ExamAttemptService::countedAttempt($studentAttempts);
             $writer->addRow(Row::fromValues([
                 $attempt->student?->name ?? '',
                 $attempt->student?->username ?? '',
@@ -47,11 +48,12 @@ class ExamExportService
                 $attempt->durationInMinutes() ?? '',
                 $attempt->focus_lost_count,
                 $attempt->device_switches,
+                $studentAttempts->count(),
             ]));
         }
 
         foreach ($this->reports->absentees($exam) as $student) {
-            $writer->addRow(Row::fromValues([$student->name, $student->username, $student->section_number ?? '', 'لم يدخل', '', (float) $exam->total_marks, '', '', '', '', '']));
+            $writer->addRow(Row::fromValues([$student->name, $student->username, $student->section_number ?? '', 'لم يدخل', '', (float) $exam->total_marks, '', '', '', '', '', 0]));
         }
 
         $writer->close();

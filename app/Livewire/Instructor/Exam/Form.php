@@ -57,6 +57,8 @@ class Form extends Component
 
     public string $max_violations = '3';
 
+    public int $max_attempts = 1;
+
     public string $result_visibility = 'immediate';
 
     public bool $show_correct_answers = false;
@@ -80,7 +82,7 @@ class Form extends Component
             $this->courseId = $model->course_id;
             $this->termKey = $term->key();
             $this->locked = $model->isLocked();
-            $this->fill($model->only(['title', 'duration_minutes', 'questions_count', 'shuffle_options', 'require_fullscreen', 'show_correct_answers']));
+            $this->fill($model->only(['title', 'duration_minutes', 'questions_count', 'shuffle_options', 'require_fullscreen', 'show_correct_answers', 'max_attempts']));
             $this->max_violations = (string) ($model->max_violations ?? '');
             $this->instructions = (string) $model->instructions;
             $this->total_marks = formatMark($model->total_marks);
@@ -120,6 +122,7 @@ class Form extends Component
             'ends_at' => ['required', 'date', 'after:starts_at'],
             'result_visibility' => ['required', Rule::enum(ExamResultVisibility::class)],
             'show_correct_answers' => ['boolean'],
+            'max_attempts' => ['required', 'integer', 'min:1', 'max:10'],
         ];
 
         if (! $this->locked) {
@@ -154,6 +157,9 @@ class Form extends Component
             'total_marks.required' => 'الدرجة الكلية مطلوبة',
             'max_violations.min' => 'حد المخالفات يجب أن يكون مخالفة واحدة على الأقل',
             'max_violations.max' => 'حد المخالفات لا يزيد عن 50',
+            'max_attempts.required' => 'عدد المحاولات مطلوب',
+            'max_attempts.min' => 'عدد المحاولات لا يقل عن محاولة واحدة',
+            'max_attempts.max' => 'عدد المحاولات لا يزيد عن 10',
         ];
     }
 
@@ -167,6 +173,12 @@ class Form extends Component
 
         if ($this->locked && $existing !== null && $ends->lt($existing->ends_at)) {
             $this->addError('ends_at', 'بعد بدء الطلاب يمكنك تمديد موعد النهاية فقط وليس تقديمه.');
+
+            return;
+        }
+
+        if ($this->locked && $existing !== null && $this->max_attempts < $existing->max_attempts) {
+            $this->addError('max_attempts', 'بعد بدء الطلاب يمكنك زيادة عدد المحاولات فقط وليس تقليله.');
 
             return;
         }
@@ -202,6 +214,7 @@ class Form extends Component
             'ends_at' => $ends,
             'result_visibility' => $this->result_visibility,
             'show_correct_answers' => $this->show_correct_answers,
+            'max_attempts' => $this->max_attempts,
         ];
 
         if (! $this->locked) {

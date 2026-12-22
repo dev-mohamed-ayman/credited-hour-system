@@ -167,6 +167,11 @@ class Student extends Authenticatable
         return $this->belongsTo(AcademicAdvisor::class);
     }
 
+    public function chatConversation(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(ChatConversation::class);
+    }
+
     public function warnings()
     {
         return $this->hasMany(StudentWarning::class);
@@ -321,5 +326,13 @@ class Student extends Authenticatable
     public function isPortalReadOnly(): bool
     {
         return in_array($this->status, [StudentStatus::DISMISSED, StudentStatus::GRADUATED, StudentStatus::WITHDRAWN], true);
+    }
+
+    /**
+     * Whether the student's level lets them change their own profile photo.
+     */
+    public function canChangePhoto(): bool
+    {
+        return ! $this->isPortalReadOnly() && (bool) $this->level?->students_can_change_photo;
     }
 }

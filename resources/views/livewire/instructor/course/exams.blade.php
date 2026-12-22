@@ -36,7 +36,7 @@
                             <p class="pf-list__sub">
                                 <span><i class="ti tabler-calendar"></i> {{ arDate($exam->starts_at, 'j F g:i A') }} ← {{ arDate($exam->ends_at, 'j F g:i A') }}</span>
                                 <span><i class="ti tabler-help-circle"></i> {{ $exam->questions_count }} سؤال · {{ $exam->duration_minutes }} د</span>
-                                <span><i class="ti tabler-users"></i> {{ $exam->submitted_count }} سلّم{{ $exam->attempts_count > $exam->submitted_count ? ' · '.($exam->attempts_count - $exam->submitted_count).' يحل الآن' : '' }}</span>
+                                <span><i class="ti tabler-users"></i> {{ $exam->submitted_count }} سلّم{{ $exam->solving_count > 0 ? ' · '.$exam->solving_count.' يحل الآن' : '' }}</span>
                                 @if($exam->attempts_avg_score !== null)<span><i class="ti tabler-chart-bar"></i> المتوسط {{ formatMark($exam->attempts_avg_score) }} / {{ formatMark($exam->total_marks) }}</span>@endif
                             </p>
                         </div>

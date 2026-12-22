@@ -230,6 +230,9 @@ Route::prefix('advisor')->name('advisor.')->group(function () {
         Route::get('course-registrations', \App\Livewire\Advisor\CourseRegistration\Index::class)->name('course-registrations.index');
         Route::get('registration-records', \App\Livewire\Advisor\RegistrationRecord\Index::class)->name('registration-records.index');
         Route::get('registration-records/{registration}', \App\Livewire\Advisor\RegistrationRecord\Show::class)->name('registration-records.show');
+
+        Route::get('chat', \App\Livewire\Advisor\Chat\Index::class)->name('chat.index');
+        Route::get('chat/messages/{message}/attachment', [\App\Http\Controllers\ChatAttachmentController::class, 'advisor'])->name('chat.attachment');
     });
 });
 
@@ -304,8 +307,12 @@ Route::prefix('student')->name('student.')->group(function () {
                 Route::get('course-registrations', \App\Livewire\Student\CourseRegistration\Index::class)->name('course-registrations.index');
                 Route::get('registration-records', \App\Livewire\Student\RegistrationRecord\Index::class)->name('registration-records.index');
                 Route::get('change-password', \App\Livewire\Student\ChangePassword::class)->name('change-password');
+                Route::get('change-photo', \App\Livewire\Student\ChangePhoto::class)->name('change-photo');
                 Route::get('exam-schedule', \App\Livewire\Student\ExamSchedule::class)->name('exam-schedule');
                 Route::get('print-seat-number', \App\Http\Controllers\Student\SeatNumberPrintController::class)->name('print-seat-number');
+
+                Route::get('advisor-chat', \App\Livewire\Student\Platform\AdvisorChat::class)->name('chat');
+                Route::get('advisor-chat/messages/{message}/attachment', [\App\Http\Controllers\ChatAttachmentController::class, 'student'])->name('chat.attachment');
 
                 // Learning platform
                 Route::get('courses', \App\Livewire\Student\Platform\Courses::class)->name('courses.index');

@@ -58,6 +58,7 @@
 
     @stack('vendor-styles')
     @livewireStyles
+    @vite('resources/js/app.js')
 
 
     <!-- Helpers -->

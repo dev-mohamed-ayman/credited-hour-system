@@ -264,3 +264,153 @@ it('freezes the paper settings once students have started', function () {
 
     expect($this->exam->fresh()->questions_count)->toBe(10);
 });
+
+/**
+ * Sit one attempt answering the given number of questions correctly.
+ */
+function sitAttempt(ExamAttemptService $service, Exam $exam, Student $student, int $correct): ExamAttempt
+{
+    $attempt = $service->start($exam->fresh(), $student, 'device-a');
+
+    foreach ($attempt->questions()->get()->take($correct) as $item) {
+        $service->answer($attempt, $item->id, $item->correct_option_id);
+    }
+
+    return $service->submit($attempt);
+}
+
+it('allows a single attempt by default', function () {
+    sitAttempt($this->service, $this->exam, $this->world['student'], 5);
+
+    expect(fn () => $this->service->start($this->exam->fresh(), $this->world['student'], 'device-a'))
+        ->toThrow(ExamAccessException::class, 'استنفدت عدد المحاولات')
+        ->and(ExamAttempt::count())->toBe(1);
+});
+
+it('lets each student sit the exam as many times as the instructor allows, with fresh numbering', function () {
+    $this->exam->update(['max_attempts' => 2]);
+
+    $first = sitAttempt($this->service, $this->exam, $this->world['student'], 3);
+    $second = sitAttempt($this->service, $this->exam, $this->world['student'], 8);
+
+    expect($first->attempt_number)->toBe(1)
+        ->and($second->attempt_number)->toBe(2)
+        ->and($this->service->remainingAttempts($this->exam->fresh(), $this->world['student']))->toBe(0);
+
+    expect(fn () => $this->service->start($this->exam->fresh(), $this->world['student'], 'device-a'))
+        ->toThrow(ExamAccessException::class, 'استنفدت عدد المحاولات');
+});
+
+it('resumes an open attempt instead of starting another one', function () {
+    $this->exam->update(['max_attempts' => 3]);
+
+    $first = $this->service->start($this->exam->fresh(), $this->world['student'], 'device-a');
+    $again = $this->service->start($this->exam->fresh(), $this->world['student'], 'device-a');
+
+    expect($again->id)->toBe($first->id)->and(ExamAttempt::count())->toBe(1);
+});
+
+it('counts the highest score in the results and the lobby', function () {
+    $this->exam->update(['max_attempts' => 3]);
+
+    sitAttempt($this->service, $this->exam, $this->world['student'], 8);
+    $low = sitAttempt($this->service, $this->exam, $this->world['student'], 2);
+
+    $counted = app(\App\Services\Platform\ExamReportService::class)->countedAttempts($this->exam->fresh());
+    $summary = app(\App\Services\Platform\ExamReportService::class)->summary($this->exam->fresh(), $counted);
+
+    expect($counted)->toHaveCount(1)
+        ->and((float) $counted->first()->score)->toBe(16.0)
+        ->and($summary['started'])->toBe(1)
+        ->and($summary['average'])->toBe(16.0);
+
+    Livewire::actingAs($this->world['student'], 'student')
+        ->test(ExamRoom::class, ['exam' => $this->exam->id])
+        ->assertSee('16')
+        ->assertSee('يُحتسب لك أعلى درجة')
+        ->assertSee('ابدأ المحاولة رقم 3')
+        ->call('start')
+        ->assertRedirect(route('student.exams.take', $this->exam->id));
+
+    expect(ExamAttempt::orderByDesc('attempt_number')->first()->attempt_number)->toBe(3)
+        ->and($low->attempt_number)->toBe(2);
+});
+
+it('hides the answer review while the student can still retake', function () {
+    $this->exam->update(['max_attempts' => 2, 'show_correct_answers' => true]);
+    sitAttempt($this->service, $this->exam, $this->world['student'], 4);
+
+    Livewire::actingAs($this->world['student'], 'student')
+        ->test(ExamRoom::class, ['exam' => $this->exam->id])
+        ->assertDontSee('مراجعة الإجابات');
+
+    sitAttempt($this->service, $this->exam, $this->world['student'], 6);
+
+    Livewire::actingAs($this->world['student'], 'student')
+        ->test(ExamRoom::class, ['exam' => $this->exam->id])
+        ->assertSee('مراجعة الإجابات')
+        ->assertSee('استنفدت كل المحاولات');
+});
+
+it('lists an exam as available again while attempts remain', function () {
+    $this->exam->update(['max_attempts' => 2]);
+    sitAttempt($this->service, $this->exam, $this->world['student'], 4);
+
+    $this->actingAs($this->world['student'], 'student')
+        ->get(route('student.exams.index'))
+        ->assertSuccessful()
+        ->assertSee('محاولة جديدة');
+});
+
+it('saves the attempts limit and only lets it grow once students have started', function () {
+    $this->actingAs($this->world['instructor'], 'instructor');
+
+    Livewire::test(ExamForm::class, ['exam' => $this->exam->id])
+        ->set('max_attempts', 3)
+        ->call('save', false)
+        ->assertHasNoErrors();
+    expect($this->exam->fresh()->max_attempts)->toBe(3);
+
+    $this->service->start($this->exam->fresh(), $this->world['student'], 'a');
+
+    Livewire::test(ExamForm::class, ['exam' => $this->exam->id])
+        ->set('max_attempts', 2)
+        ->call('save', false)
+        ->assertHasErrors('max_attempts');
+
+    Livewire::test(ExamForm::class, ['exam' => $this->exam->id])
+        ->set('max_attempts', 5)
+        ->call('save', false)
+        ->assertHasNoErrors();
+    expect($this->exam->fresh()->max_attempts)->toBe(5);
+});
+
+it('counts students, not attempts, on the instructor exam list', function () {
+    $this->exam->update(['max_attempts' => 2]);
+    sitAttempt($this->service, $this->exam, $this->world['student'], 4);
+    sitAttempt($this->service, $this->exam, $this->world['student'], 6);
+
+    $this->actingAs($this->world['instructor'], 'instructor')
+        ->get(route('instructor.courses.exams', $this->world['course']->id))
+        ->assertSuccessful()
+        ->assertSee('1 سلّم')
+        ->assertDontSee('2 سلّم');
+});
+
+it('shows each attempt start and submission time in the results table', function () {
+    $this->travelTo(now()->setTime(10, 15, 30));
+    $this->exam->update(['starts_at' => now()->subHour(), 'ends_at' => now()->addHours(2)]);
+    $attempt = $this->service->start($this->exam->fresh(), $this->world['student'], 'a');
+    $this->travelTo(now()->setTime(10, 40, 5));
+    $this->service->submit($attempt);
+
+    Livewire::actingAs($this->world['instructor'], 'instructor')
+        ->test(\App\Livewire\Instructor\Exam\Results::class, ['exam' => $this->exam->id])
+        ->assertSee('البداية')
+        ->assertSee('التسليم')
+        ->assertSee(arDate($attempt->fresh()->started_at, 'g:i:s A'))
+        ->assertSee(arDate($attempt->fresh()->submitted_at, 'g:i:s A'));
+
+    expect(arDate($attempt->fresh()->started_at, 'g:i:s A'))->toContain('10:15:30')
+        ->and(arDate($attempt->fresh()->submitted_at, 'g:i:s A'))->toContain('10:40:05');
+});
