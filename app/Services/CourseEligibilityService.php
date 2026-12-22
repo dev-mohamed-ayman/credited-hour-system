@@ -33,6 +33,8 @@ class CourseEligibilityService
     /** @var array<int, bool>|null */
     private ?array $visibilityConfiguredCache = null;
 
+    private ?bool $crossLevelAllowed = null;
+
     /**
      * @return array{
      *     retake: Collection<int, Course>,
@@ -247,7 +249,7 @@ class CourseEligibilityService
 
     public function isCrossLevelRegistrationAllowed(): bool
     {
-        return Setting::allowCrossLevelRegistration();
+        return $this->crossLevelAllowed ??= Setting::allowCrossLevelRegistration();
     }
 
     public function matchesLevelRegistrationRules(Course $course, Student $student): bool
@@ -319,7 +321,7 @@ class CourseEligibilityService
     public function getStudentAttempts(Student $student, ?int $upToHistoricalSequence = null): Collection
     {
         $attempts = RegistrationCourse::query()
-            ->with(['registration.year', 'grade'])
+            ->with(['registration.year', 'grade', 'course.prerequisites'])
             ->whereHas('registration', fn ($query) => $query->where('student_id', $student->id))
             ->get();
 
@@ -390,6 +392,7 @@ class CourseEligibilityService
         $this->pendingGradeId = null;
         $this->visibleLevelCache = null;
         $this->visibilityConfiguredCache = null;
+        $this->crossLevelAllowed = null;
     }
 
     /**
@@ -426,7 +429,7 @@ class CourseEligibilityService
         foreach ($laterAttempts as $laterAttempt) {
             $laterCourse = $laterAttempt->course;
 
-            if ($laterCourse->prerequisites()->where('prerequisite_course_id', $course->id)->exists()) {
+            if ($laterCourse->prerequisites->contains('id', $course->id)) {
                 $blockingCourses[] = $laterCourse->name;
             }
         }

@@ -14,7 +14,7 @@ class LevelController extends Controller
     {
         abort_unless(auth()->user()->can('levels.view'), 403);
 
-        $levels = Level::with('sections')->latest()->get();
+        $levels = Level::with('sections.department')->latest()->get();
 
         return view('admin.pages.level.index', compact('levels'));
     }

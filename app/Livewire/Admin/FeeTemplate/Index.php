@@ -148,6 +148,7 @@ class Index extends Component
     public function render()
     {
         $query = FeeTemplate::query()
+            ->with('createdByUser:id,name')
             ->when($this->search, function ($q) {
                 $q->where('name', 'like', '%'.$this->search.'%');
             })

@@ -80,9 +80,13 @@ class Index extends Component
                 ->values();
 
             $service = app(LectureScheduleService::class);
+            $studentsPerSection = $sessions->isEmpty() ? [] : $service->distribution->studentsCountPerSection($selectedCourse->department_id, $selectedCourse->level_id);
 
             foreach ($sessions as $session) {
-                $total = $service->selectedStudentsCount($selectedCourse, $session->section_numbers ?? []);
+                $total = array_sum(array_map(
+                    fn (int $sectionNumber) => $studentsPerSection[$sectionNumber] ?? 0,
+                    $service->normalizeSectionNumbers($session->section_numbers ?? []),
+                ));
 
                 $flags[$session->id] = [
                     'total' => $total,

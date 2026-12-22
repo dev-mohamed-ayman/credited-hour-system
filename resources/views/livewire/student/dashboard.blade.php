@@ -272,13 +272,10 @@
                             <span class="pf-list__icon"><i class="ti tabler-shield"></i></span>
                             <div class="pf-list__main">
                                 <p class="pf-list__sub mt-0">التربية العسكرية</p>
-                                @if ($student->hasPassedMilitaryEducation())
+                                @if ($student->military_education_passed)
                                     <span class="badge bg-label-success"><i class="ti tabler-check"></i> تم الإنجاز بنجاح</span>
                                 @else
-                                    <span class="badge bg-label-warning"><i class="ti tabler-clock-hour-4"></i> قيد الإنجاز / غير مكتمل</span>
-                                    @if ($lastMil = $student->lastMilitaryEducationEnrollment())
-                                        <p class="pf-list__sub">آخر تسجيل: {{ $lastMil->militaryEducationCourse?->name ?? '—' }} @if (! empty($lastMil->status))({{ $lastMil->status->label() }})@endif</p>
-                                    @endif
+                                    <span class="badge bg-label-warning"><i class="ti tabler-clock-hour-4"></i> لم يجتزها بعد</span>
                                 @endif
                             </div>
                         </li>

@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\MilitaryEducationEnrollmentStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -18,7 +17,7 @@ return new class extends Migration
             $table->foreignId('course_id')->constrained('military_education_courses')->cascadeOnDelete();
             $table->foreignId('year_id')->nullable()->constrained()->nullOnDelete();
             $table->string('semester')->nullable();
-            $table->string('status')->default(MilitaryEducationEnrollmentStatus::REGISTERED->value);
+            $table->string('status')->default('registered');
             $table->timestamps();
         });
     }

@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\MilitaryEducationCourseStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -18,7 +17,7 @@ return new class extends Migration
             $table->enum('gender', ['male', 'female']);
             $table->unsignedInteger('capacity');
             $table->decimal('fee_amount', 10, 2);
-            $table->string('status')->default(MilitaryEducationCourseStatus::ACTIVE->value);
+            $table->string('status')->default('active');
             $table->timestamps();
         });
     }

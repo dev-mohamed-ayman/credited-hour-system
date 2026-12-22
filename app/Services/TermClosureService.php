@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\MilitaryEducationEnrollmentStatus;
 use App\Enums\RegistrationStatus;
 use App\Enums\Semester;
 use App\Enums\Student\ExcuseType;
@@ -488,9 +487,7 @@ class TermClosureService
             default => $levels->contains(fn (Level $level) => $level->military_required_for_males || $level->military_required_for_females),
         };
 
-        return ! $required
-            || $student->military_education_passed
-            || $student->militaryEducationEnrollments->contains(fn ($enrollment) => $enrollment->status === MilitaryEducationEnrollmentStatus::PASSED);
+        return ! $required || $student->military_education_passed;
     }
 
     private function termKey(string $year, ?Semester $semester): string
@@ -522,7 +519,6 @@ class TermClosureService
                 'excuses',
                 'warnings' => fn ($query) => $query->academic()->where('is_active', true)->latest('id'),
                 'termRecords.closure.year',
-                'militaryEducationEnrollments',
             ])
             ->orderBy('username')
             ->get();

@@ -36,8 +36,19 @@ class BulkCourseRegistrationService
         $registered = [];
         $skipped = [];
 
-        foreach ($this->candidateStudents($levelId, $departmentId, $sectionId) as $student) {
-            $outcome = $this->registerStudent($student, $year, $semester);
+        $students = $this->candidateStudents($levelId, $departmentId, $sectionId);
+        $alreadyRegisteredIds = Registration::query()
+            ->whereIn('student_id', $students->pluck('id'))
+            ->where('year_id', $year->id)
+            ->where('semester', $semester->value)
+            ->whereHas('courses')
+            ->pluck('student_id')
+            ->flip();
+
+        foreach ($students as $student) {
+            $outcome = $alreadyRegisteredIds->has($student->id)
+                ? ['success' => false, 'courses' => 0, 'reason' => 'مسجل بالفعل في هذا الترم.']
+                : $this->registerStudent($student, $year, $semester);
 
             if ($outcome['success']) {
                 $registered[] = ['code' => $student->username, 'name' => $student->name, 'courses' => $outcome['courses']];
@@ -70,17 +81,6 @@ class BulkCourseRegistrationService
      */
     private function registerStudent(Student $student, Year $year, Semester $semester): array
     {
-        $alreadyRegistered = Registration::query()
-            ->where('student_id', $student->id)
-            ->where('year_id', $year->id)
-            ->where('semester', $semester->value)
-            ->whereHas('courses')
-            ->exists();
-
-        if ($alreadyRegistered) {
-            return ['success' => false, 'courses' => 0, 'reason' => 'مسجل بالفعل في هذا الترم.'];
-        }
-
         $buckets = $this->eligibilityService->getBuckets($student, $year, $semester);
 
         if ($buckets['retake']->isNotEmpty()) {

@@ -22,7 +22,6 @@ class FeeIssuance extends Component
     public const FEE_TYPE_SECTIONS = [
         'additional' => 'administrative_fees',
         'registration' => 'registration_fees',
-        'military_education' => 'military_fees',
         'other' => 'other_fees',
     ];
 
@@ -33,8 +32,6 @@ class FeeIssuance extends Component
     public $additionalFees = [];
 
     public $registrationFees = [];
-
-    public $militaryEducationFees = [];
 
     public $selectedFees = []; // Array of 'type-id'
 
@@ -179,7 +176,6 @@ class FeeIssuance extends Component
 
         $this->additionalFees = $fees->availableAdditionalFees($this->student);
         $this->registrationFees = $fees->availableRegistrationFees($this->student);
-        $this->militaryEducationFees = $fees->availableMilitaryEducationEnrollments($this->student);
 
         $this->selectedFees = [];
     }
@@ -268,7 +264,6 @@ class FeeIssuance extends Component
         $stillAvailable = collect()
             ->merge($fees->availableAdditionalFees($this->student)->map(fn ($fee) => 'additional-'.$fee->id))
             ->merge($fees->availableRegistrationFees($this->student)->map(fn ($fee) => 'registration-'.$fee->id))
-            ->merge($fees->availableMilitaryEducationEnrollments($this->student)->map(fn ($enrollment) => 'military_education-'.$enrollment->id))
             ->all();
 
         $this->selectedFees = array_values(array_filter(
@@ -362,6 +357,7 @@ class FeeIssuance extends Component
         $service = app(DiscountService::class);
         $currentYear = Year::current();
         $currentSemester = Year::currentSemester();
+        $openDiscounts = $service->openDiscountsOf($this->student);
 
         $lines = [];
         foreach ($this->additionalFees as $fee) {
@@ -370,15 +366,12 @@ class FeeIssuance extends Component
         foreach ($this->registrationFees as $fee) {
             $lines['registration-'.$fee->id] = ['registration', 'registration', $fee->id, $fee->total_student_payment];
         }
-        foreach ($this->militaryEducationFees as $enrollment) {
-            $lines['military_education-'.$enrollment->id] = ['registration', 'military_education', $enrollment->id, $enrollment->course->fee_amount];
-        }
         foreach ($this->otherFees as $fee) {
             $lines['other-'.$fee['id']] = ['registration', 'other', null, $fee['amount']];
         }
 
         foreach ($lines as $key => [$_, $feeType, $feeId, $amount]) {
-            $eligible = $service->eligibleFor($this->student, $feeType, $feeId, $currentYear?->id, $currentSemester);
+            $eligible = $service->eligibleFor($this->student, $feeType, $feeId, $currentYear?->id, $currentSemester, $openDiscounts);
             $plan = $service->planApplication($eligible, (string) $amount);
 
             if (! empty($plan['applied'])) {

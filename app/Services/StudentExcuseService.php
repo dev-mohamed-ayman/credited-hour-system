@@ -130,6 +130,7 @@ class StudentExcuseService
                 RegistrationCourse::query()
                     ->whereKey($excuse->excused_course_ids)
                     ->where('grade_id', $incompleteId)
+                    ->with('registration:id,student_id')
                     ->get()
                     ->each(fn (RegistrationCourse $enrollment) => $this->setGrade($enrollment, $pendingId, $user, 'حذف العذر'));
             }
@@ -158,7 +159,7 @@ class StudentExcuseService
                 ->where('year_id', $year->id)
                 ->where('semester', $semester->value)
                 ->whereNotIn('status', [RegistrationStatus::REJECTED->value, RegistrationStatus::CANCELLED->value]))
-            ->with(['course', 'grade'])
+            ->with(['course', 'grade', 'registration:id,student_id'])
             ->get();
     }
 

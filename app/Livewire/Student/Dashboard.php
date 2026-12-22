@@ -60,6 +60,7 @@ class Dashboard extends Component
         return $student->registrations()
             ->where('year_id', $currentYear->id)
             ->where('semester', $currentSemester->value)
+            ->with('courses.course')
             ->first();
     }
 

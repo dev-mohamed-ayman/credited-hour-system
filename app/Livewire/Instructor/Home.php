@@ -27,12 +27,28 @@ class Home extends Component
 
         $courses = Course::query()->whereIn('id', $courseIds)->orderBy('name')->get(['id', 'code', 'name', 'hours']);
 
-        $stats = $courses->mapWithKeys(fn (Course $course) => [$course->id => [
-            'students' => $access->courseStudents($course->id, $term)->count(),
-            'materials' => CourseMaterial::query()->where('course_id', $course->id)->where('year_id', $term->yearId)->where('semester', $term->semester->value)->count(),
-            'questions' => Question::query()->where('course_id', $course->id)->where('is_active', true)->count(),
-            'exams' => Exam::query()->where('course_id', $course->id)->where('year_id', $term->yearId)->where('semester', $term->semester->value)->count(),
-        ]]);
+        $stats = collect();
+
+        if ($courses->isNotEmpty()) {
+            $ids = $courses->pluck('id');
+            $countPerCourse = fn ($query) => $query->whereIn('course_id', $ids)
+                ->selectRaw('course_id, count(*) as total')
+                ->groupBy('course_id')
+                ->toBase()
+                ->pluck('total', 'course_id');
+
+            $students = $access->courseStudentCounts($ids, $term);
+            $materials = $countPerCourse(CourseMaterial::query()->where('year_id', $term->yearId)->where('semester', $term->semester->value));
+            $questions = $countPerCourse(Question::query()->where('is_active', true));
+            $exams = $countPerCourse(Exam::query()->where('year_id', $term->yearId)->where('semester', $term->semester->value));
+
+            $stats = $courses->mapWithKeys(fn (Course $course) => [$course->id => [
+                'students' => $students[$course->id] ?? 0,
+                'materials' => (int) ($materials[$course->id] ?? 0),
+                'questions' => (int) ($questions[$course->id] ?? 0),
+                'exams' => (int) ($exams[$course->id] ?? 0),
+            ]]);
+        }
 
         $liveExams = $courseIds->isEmpty() ? collect() : Exam::query()
             ->published()

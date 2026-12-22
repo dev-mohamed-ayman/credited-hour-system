@@ -456,17 +456,17 @@ class Index extends Component
     private function pendingCandidatesFor($discounts): array
     {
         $candidates = [];
+        $openDiscounts = $discounts->filter(fn (StudentDiscount $discount) => in_array($discount->status, [DiscountStatus::Active, DiscountStatus::PartiallyApplied], true));
 
-        foreach ($discounts as $discount) {
-            if (! in_array($discount->status, [DiscountStatus::Active, DiscountStatus::PartiallyApplied], true)) {
-                continue;
-            }
+        $ticketsByStudent = $openDiscounts->isEmpty() ? collect() : StudentFeeTicket::query()
+            ->unpaid()
+            ->whereIn('student_id', $openDiscounts->pluck('student_id')->unique())
+            ->with('discountUsages')
+            ->get()
+            ->groupBy('student_id');
 
-            $candidates[$discount->id] = StudentFeeTicket::query()
-                ->unpaid()
-                ->where('student_id', $discount->student_id)
-                ->with('discountUsages')
-                ->get()
+        foreach ($openDiscounts as $discount) {
+            $candidates[$discount->id] = $ticketsByStudent->get($discount->student_id, collect())
                 ->filter(fn (StudentFeeTicket $ticket) => $discount->appliesTo(
                     $ticket->fee_type,
                     $ticket->fee_id ? (int) $ticket->fee_id : null,
@@ -507,7 +507,8 @@ class Index extends Component
         abort_unless(auth()->user()->can('discounts.view'), 403);
 
         $discounts = StudentDiscount::query()
-            ->with(['student:id,name,username', 'creator:id,name'])
+            ->with(['student:id,name,username', 'creator:id,name', 'year:id,year'])
+            ->withExists('usages')
             ->when($this->search, function (Builder $q) {
                 $term = '%'.$this->search.'%';
                 $q->whereHas('student', fn (Builder $s) => $s->where('name', 'like', $term)->orWhere('username', 'like', $term));

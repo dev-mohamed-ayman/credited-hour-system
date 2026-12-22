@@ -186,8 +186,8 @@
         </li>
         @endcanany
 
-        @canany(['course_registrations.view', 'results.upload', 'results.edit', 'results.history', 'results.notes', 'results.publish', 'results.sheets', 'results.reports', 'results.signatures', 'term_closures.view', 'courses.view', 'grades.view', 'academic_advisors.view', 'military_education.view', 'transfer_equivalency.view'])
-        <li class="menu-item {{isActiveRoute(['course-registrations.*', 'registration-records.*', 'registration-log.*', 'results.*', 'courses.*', 'grades.*', 'academic-advisors.*', 'military-education-courses.*', 'admin.transfer-equivalency.*'], true)}}">
+        @canany(['course_registrations.view', 'results.upload', 'results.edit', 'results.history', 'results.notes', 'results.publish', 'results.sheets', 'results.reports', 'results.signatures', 'term_closures.view', 'courses.view', 'grades.view', 'academic_advisors.view', 'transfer_equivalency.view'])
+        <li class="menu-item {{isActiveRoute(['course-registrations.*', 'registration-records.*', 'registration-log.*', 'results.*', 'courses.*', 'grades.*', 'academic-advisors.*', 'admin.transfer-equivalency.*'], true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon icon-base ti tabler-book"></i>
                 <div data-i18n="الشئون الأكاديمية">الشئون الأكاديمية</div>
@@ -289,14 +289,6 @@
                 <li class="menu-item {{isActiveRoute('academic-advisors.*')}}">
                     <a href="{{route('academic-advisors.index')}}" class="menu-link">
                         <div data-i18n="المرشدين الأكاديميين">المرشدين الأكاديميين</div>
-                    </a>
-                </li>
-                @endcan
-
-                @can('military_education.view')
-                <li class="menu-item {{isActiveRoute('military-education-courses.*')}}">
-                    <a href="{{route('military-education-courses.index')}}" class="menu-link">
-                        <div data-i18n="التربية العسكرية">التربية العسكرية</div>
                     </a>
                 </li>
                 @endcan

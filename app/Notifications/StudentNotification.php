@@ -38,11 +38,22 @@ class StudentNotification extends Notification implements ShouldQueue
     {
         $channels = ['database'];
 
-        if ($notifiable->wantsPushFor($this->category) && $notifiable->pushSubscriptions()->exists()) {
+        if ($notifiable->wantsPushFor($this->category) && $this->hasPushSubscriptions($notifiable)) {
             $channels[] = WebPushChannel::class;
         }
 
         return $channels;
+    }
+
+    /**
+     * Uses the subscriptions loaded with the recipients (StudentNotifier loads them for a
+     * whole batch), so a broadcast to a course costs no query per student.
+     */
+    private function hasPushSubscriptions(Student $notifiable): bool
+    {
+        return $notifiable->relationLoaded('pushSubscriptions')
+            ? $notifiable->pushSubscriptions->isNotEmpty()
+            : $notifiable->pushSubscriptions()->exists();
     }
 
     /**

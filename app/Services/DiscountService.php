@@ -57,6 +57,9 @@ class DiscountService
     /**
      * Discounts eligible for a fee line right now: not revoked nor exhausted,
      * in scope, and (for fixed) still carrying balance. Oldest grant first.
+     *
+     * @param  Collection<int, StudentDiscount>|null  $openDiscounts  the student's openDiscountsOf(), when
+     *                                                                several fee lines are priced at once
      */
     public function eligibleFor(
         Student $student,
@@ -64,10 +67,9 @@ class DiscountService
         ?int $feeId = null,
         ?int $yearId = null,
         Semester|string|null $semester = null,
+        ?Collection $openDiscounts = null,
     ): Collection {
-        return $student->discounts()
-            ->whereIn('status', [DiscountStatus::Active->value, DiscountStatus::PartiallyApplied->value])
-            ->get()
+        return ($openDiscounts ?? $this->openDiscountsOf($student))
             ->filter(function (StudentDiscount $discount) use ($feeType, $feeId, $yearId, $semester) {
                 if ($discount->mode === DiscountMode::Fixed && (float) $discount->remaining_amount <= 0) {
                     return false;
@@ -77,6 +79,18 @@ class DiscountService
             })
             ->sortBy([['created_at', 'asc'], ['id', 'asc']])
             ->values();
+    }
+
+    /**
+     * The student's discounts that can still be applied (active or partially applied).
+     *
+     * @return Collection<int, StudentDiscount>
+     */
+    public function openDiscountsOf(Student $student): Collection
+    {
+        return $student->discounts()
+            ->whereIn('status', [DiscountStatus::Active->value, DiscountStatus::PartiallyApplied->value])
+            ->get();
     }
 
     /**
@@ -442,8 +456,13 @@ class DiscountService
         $errors = [];
         $prepared = [];
 
+        $studentsByCode = Student::query()
+            ->whereIn('username', array_column($rows, 0))
+            ->get()
+            ->keyBy(fn (Student $student) => mb_strtolower((string) $student->username));
+
         foreach ($rows as $rowNumber => [$code, $feeType, $amount, $reason]) {
-            $student = Student::where('username', $code)->first();
+            $student = $studentsByCode->get(mb_strtolower((string) $code));
 
             if (! $student) {
                 $errors[] = "السطر {$rowNumber}: لا يوجد طالب بالكود «{$code}».";

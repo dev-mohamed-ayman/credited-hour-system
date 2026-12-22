@@ -102,5 +102,6 @@ it('renders the discount line with its reason on the printed receipt (FR-012, SC
         ->assertOk()
         ->assertSee('خصم')
         ->assertSee('منحة التفوق العلمي')
-        ->assertSee(number_format(100.00, 2));
+        ->assertSee(number_format(100.00, 2))
+        ->assertSee('window.print();', false);
 });

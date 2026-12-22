@@ -83,7 +83,7 @@ class StudentDiscount extends Model
         $scopeMatches = match ($this->scope) {
             DiscountScope::Registration => $feeType === 'registration',
             DiscountScope::Additional => $feeType === 'additional' && ($this->fee_id === null || $this->fee_id === $feeId),
-            DiscountScope::Any => in_array($feeType, ['registration', 'additional', 'military_education', 'other'], true),
+            DiscountScope::Any => in_array($feeType, ['registration', 'additional', 'other'], true),
         };
 
         if (! $scopeMatches) {
@@ -116,6 +116,14 @@ class StudentDiscount extends Model
 
     public function isEditable(): bool
     {
-        return $this->status === DiscountStatus::Active && $this->usages()->doesntExist();
+        if ($this->status !== DiscountStatus::Active) {
+            return false;
+        }
+
+        if (array_key_exists('usages_exists', $this->attributes)) {
+            return ! $this->usages_exists;
+        }
+
+        return $this->usages()->doesntExist();
     }
 }

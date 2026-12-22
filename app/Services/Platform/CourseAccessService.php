@@ -104,6 +104,26 @@ class CourseAccessService
             ->values();
     }
 
+    /**
+     * Terms in which the instructor is assigned this course, newest first, in one query.
+     *
+     * @return Collection<int, AcademicTerm>
+     */
+    public function instructorCourseTerms(Instructor $instructor, int $courseId): Collection
+    {
+        $assignments = CourseInstructor::query()
+            ->with('year:id,year')
+            ->where('instructor_id', $instructor->id)
+            ->where('course_id', $courseId)
+            ->get(['year_id', 'semester']);
+
+        return $assignments
+            ->sortByDesc(fn (CourseInstructor $assignment) => [$assignment->year_id, $assignment->semester->order()])
+            ->map(fn (CourseInstructor $assignment) => new AcademicTerm($assignment->year_id, $assignment->semester, (string) ($assignment->year?->year ?? '')))
+            ->unique(fn (AcademicTerm $term) => $term->key())
+            ->values();
+    }
+
     public function instructorTeaches(Instructor $instructor, int $courseId, AcademicTerm $term): bool
     {
         return $this->instructorCourseIds($instructor, $term)->contains($courseId);
@@ -151,6 +171,37 @@ class CourseAccessService
             ->where('registrations.year_id', $term->yearId)
             ->where('registrations.semester', $term->semester->value)
             ->where('registrations.status', RegistrationStatus::APPROVED->value));
+    }
+
+    /**
+     * The number of students of each course in the term, in one query (what
+     * courseStudents($courseId, $term)->count() gives for one course).
+     *
+     * @param  iterable<int, int>  $courseIds
+     * @return array<int, int> course id => students
+     */
+    public function courseStudentCounts(iterable $courseIds, AcademicTerm $term): array
+    {
+        $courseIds = collect($courseIds)->map(fn ($id) => (int) $id)->unique()->values();
+
+        if ($courseIds->isEmpty()) {
+            return [];
+        }
+
+        $counts = Registration::query()
+            ->join('registration_courses', 'registration_courses.registration_id', '=', 'registrations.id')
+            ->join('students', 'students.id', '=', 'registrations.student_id')
+            ->whereNull('students.deleted_at')
+            ->whereIn('registration_courses.course_id', $courseIds)
+            ->where('registrations.year_id', $term->yearId)
+            ->where('registrations.semester', $term->semester->value)
+            ->where('registrations.status', RegistrationStatus::APPROVED->value)
+            ->groupBy('registration_courses.course_id')
+            ->selectRaw('registration_courses.course_id as course_id, COUNT(DISTINCT registrations.student_id) as total')
+            ->toBase()
+            ->pluck('total', 'course_id');
+
+        return $courseIds->mapWithKeys(fn (int $id) => [$id => (int) ($counts[$id] ?? 0)])->all();
     }
 
     public static function semesterOf(string|Semester $semester): Semester

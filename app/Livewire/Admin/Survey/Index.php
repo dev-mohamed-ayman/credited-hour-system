@@ -62,7 +62,7 @@ class Index extends Component
             'term' => $term,
             'terms' => AcademicTerm::options(),
             'surveys' => $surveys,
-            'expected' => $surveys->mapWithKeys(fn (Survey $survey) => [$survey->id => $service->expectedResponses($survey)]),
+            'expected' => $service->expectedResponsesForMany($surveys),
         ])->extends('admin.layouts.app')->section('content');
     }
 }

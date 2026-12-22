@@ -51,14 +51,14 @@ class StudentNotifier
         }
 
         if ($students instanceof Collection) {
-            Notification::send($students, $notification);
+            Notification::send($students->loadMissing('pushSubscriptions'), $notification);
 
             return $students->count();
         }
 
         $sent = 0;
 
-        $students->chunkById(500, function ($chunk) use ($notification, &$sent) {
+        $students->with('pushSubscriptions')->chunkById(500, function ($chunk) use ($notification, &$sent) {
             Notification::send($chunk, $notification);
             $sent += $chunk->count();
         });

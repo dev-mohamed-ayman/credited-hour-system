@@ -7,6 +7,10 @@
                 <p class="mb-0 text-body">سجّل دخولك لإدارة محتوى موادك وامتحاناتها</p>
             </div>
 
+            @if (session('error'))
+                <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+            @endif
+
             <form wire:submit="login">
                 <div class="mb-5">
                     <label for="login-username" class="form-label">اسم المستخدم</label>

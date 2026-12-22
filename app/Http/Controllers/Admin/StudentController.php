@@ -35,7 +35,7 @@ class StudentController extends Controller
         abort_unless(auth()->user()->can('student_cards_print.view'), 403);
         $batch = PrintBatch::fromRequest($request);
 
-        $query = Student::query();
+        $query = Student::query()->with(['section.department', 'level']);
 
         if ($request->has('student_ids') && count($request->student_ids) > 0) {
             $query->whereIn('id', $request->student_ids);
@@ -170,7 +170,7 @@ class StudentController extends Controller
             return $batch->chooser($request, $total, 'طباعة شهادات التخرج', route('print.certificates.print'));
         }
 
-        $students = $query->with(['examCommitteeMemberships.committee.year'])->skip($batch->offset())->take($batch->size)->get();
+        $students = $query->with([...GpaCalculator::relations(), 'nationality', 'examCommitteeMemberships.committee.year'])->skip($batch->offset())->take($batch->size)->get();
         $settings = Setting::query()->firstOrCreate();
 
         $calculator = app(GpaCalculator::class);

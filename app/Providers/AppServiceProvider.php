@@ -2,17 +2,18 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\EnsureAdvisorAccountIsActive;
 use App\Http\Middleware\EnsureInstructorAccountIsActive;
 use App\Http\Middleware\EnsureStudentAccountIsActive;
 use App\Http\Middleware\EnsureStudentCompletedSurveys;
 use App\Models\Grade;
-use App\Models\MilitaryEducationCourse;
 use App\Observers\GradeObserver;
-use App\Observers\MilitaryEducationCourseObserver;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
@@ -33,12 +34,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        MilitaryEducationCourse::observe(MilitaryEducationCourseObserver::class);
         Grade::observe(GradeObserver::class);
 
         Livewire::addPersistentMiddleware([
             EnsureStudentAccountIsActive::class,
             EnsureInstructorAccountIsActive::class,
+            EnsureAdvisorAccountIsActive::class,
             EnsureStudentCompletedSurveys::class,
         ]);
 
@@ -47,6 +48,20 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->configureRateLimiting();
+        $this->preventNPlusOneQueries();
+    }
+
+    /**
+     * Loading a relation inside a loop of models (an N+1 query) fails the tests, and is
+     * logged while developing; production is left untouched.
+     */
+    protected function preventNPlusOneQueries(): void
+    {
+        Model::preventLazyLoading(! $this->app->isProduction());
+
+        if (! $this->app->runningUnitTests()) {
+            Model::handleLazyLoadingViolationUsing(fn (Model $model, string $relation) => Log::warning('N+1 query: lazy loading '.$model::class.'::'.$relation));
+        }
     }
 
     /**

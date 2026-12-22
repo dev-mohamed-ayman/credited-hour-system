@@ -17,7 +17,7 @@ class Show extends Component
     {
         abort_unless(auth()->user()->can('student_profile.view'), 403);
 
-        $this->student = $student->load(['section', 'level', 'country', 'city', 'scores', 'year', 'militaryEducationEnrollments.course', 'militaryEducationEnrollments.year']);
+        $this->student = $student->load(['section', 'level', 'country', 'city', 'scores.requirement', 'year']);
     }
 
     public function render(): View

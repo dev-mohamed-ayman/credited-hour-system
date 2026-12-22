@@ -82,5 +82,11 @@
     </table>
 
     <div class="footer">آخر تحديث: {{ $committee->updated_at?->format('Y-m-d H:i') }}</div>
+
+    <script>
+        window.addEventListener('load', function () {
+            setTimeout(function () { window.print(); }, 300);
+        });
+    </script>
 </body>
 </html>

@@ -128,15 +128,16 @@ class FeePayment extends Component
                 $range = array_merge(range($startSec, 59), range(0, $endSec));
             }
 
-            foreach ($range as $sec) {
-                $secStr = str_pad($sec, 2, '0', STR_PAD_LEFT);
-                $ticketNum = $basePrefix.$secStr.$studentCode;
-                $ticket = StudentFeeTicket::where('ticket_number', $ticketNum)
-                    ->with(['student', 'year'])
-                    ->first();
+            $ticketNumbers = array_map(fn (int $sec) => $basePrefix.str_pad((string) $sec, 2, '0', STR_PAD_LEFT).$studentCode, $range);
+            $ticketsByNumber = StudentFeeTicket::query()
+                ->whereIn('ticket_number', $ticketNumbers)
+                ->with(['student', 'year'])
+                ->get()
+                ->keyBy('ticket_number');
 
-                if ($ticket) {
-                    $foundTickets[] = $ticket;
+            foreach ($ticketNumbers as $ticketNumber) {
+                if ($ticketsByNumber->has($ticketNumber)) {
+                    $foundTickets[] = $ticketsByNumber->get($ticketNumber);
                 }
             }
 

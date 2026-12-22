@@ -48,7 +48,6 @@ class Setting extends Model
             'cert_show_cgpa' => 'boolean',
             'cert_show_semester' => 'boolean',
             'cert_show_extra' => 'boolean',
-            'military_education_default_fee' => 'decimal:2',
             'allow_cross_level_registration' => 'boolean',
             'graduation_required_hours' => 'integer',
             'warning_gpa_threshold' => 'decimal:2',

@@ -28,10 +28,17 @@ class Results extends Component
         $survey = Survey::with('courses:id,code,name')->findOrFail($this->surveyId);
         $courseId = $this->courseFilter !== '' && $survey->courses->contains('id', (int) $this->courseFilter) ? (int) $this->courseFilter : null;
 
+        $responsesPerCourse = $survey->responses()
+            ->selectRaw('course_id, count(*) as total')
+            ->groupBy('course_id')
+            ->toBase()
+            ->pluck('total', 'course_id');
+        $expectedPerCourse = $service->expectedResponsesPerCourse($survey);
+
         $perCourse = $survey->courses->map(fn ($course) => [
             'course' => $course,
-            'responses' => $survey->responses()->where('course_id', $course->id)->count(),
-            'expected' => $service->expectedResponses($survey, $course->id),
+            'responses' => (int) ($responsesPerCourse[$course->id] ?? 0),
+            'expected' => $expectedPerCourse[$course->id] ?? 0,
         ]);
 
         return view('livewire.admin.survey.results', [

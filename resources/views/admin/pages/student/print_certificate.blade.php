@@ -325,7 +325,7 @@ html::-webkit-scrollbar,
     </span>
 
     @if(optional($settings)->cert_show_national_id)
-        @if(($student->nationality ?? '') == 'مصري')
+        @if($student->nationality?->name === 'مصري')
             برقم قومى
             <span class="fontcontent">{{ $student->national_id ? convertNumbersToArabic($student->national_id) : '---' }}</span>
         @else
@@ -336,7 +336,7 @@ html::-webkit-scrollbar,
 </label> <br>
         @elseif(optional($settings)->cert_show_national_id)
 <label>
-    @if(($student->nationality ?? '') == 'مصري')
+    @if($student->nationality?->name === 'مصري')
         الرقم القومي:
         <span class="fontcontent">{{ $student->national_id ? convertNumbersToArabic($student->national_id) : '---' }}</span>
     @else

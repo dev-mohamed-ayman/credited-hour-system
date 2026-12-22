@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Enums\DiscountScope;
 use App\Enums\DiscountStatus;
 use App\Models\AdditionalFee;
-use App\Models\MilitaryEducationEnrollment;
 use App\Models\RegistrationFee;
 use App\Models\Student;
 use App\Models\StudentDiscount;
@@ -41,14 +40,14 @@ class FeeTicketService
             ->when($currentSemester, function ($q) use ($currentSemester) {
                 $q->where('semester', $currentSemester);
             })
-            ->get()
-            ->filter(function ($fee) use ($student) {
-                return ! StudentFeeTicket::where('student_id', $student->id)
-                    ->where('fee_type', 'additional')
-                    ->where('fee_id', $fee->id)
-                    ->whereIn('status', ['pending', 'paid'])
-                    ->exists();
-            });
+            ->whereNotIn('id', StudentFeeTicket::query()
+                ->select('fee_id')
+                ->where('student_id', $student->id)
+                ->where('fee_type', 'additional')
+                ->whereNotNull('fee_id')
+                ->whereIn('status', ['pending', 'paid']))
+            ->with('year')
+            ->get();
     }
 
     /**
@@ -63,36 +62,15 @@ class FeeTicketService
 
         return RegistrationFee::where('department_id', $student->section->department_id)
             ->where('level_id', $student->level_id)
-            ->get()
-            ->filter(function ($fee) use ($student, $currentYear, $currentSemester) {
-                return ! StudentFeeTicket::where('student_id', $student->id)
-                    ->where('fee_type', 'registration')
-                    ->where('fee_id', $fee->id)
-                    ->where('year_id', $currentYear?->id)
-                    ->where('semester', $currentSemester)
-                    ->whereIn('status', ['pending', 'paid'])
-                    ->exists();
-            });
-    }
-
-    /**
-     * Enrollments in active military education courses that have no ticket yet.
-     *
-     * @return Collection<int, MilitaryEducationEnrollment>
-     */
-    public function availableMilitaryEducationEnrollments(Student $student): Collection
-    {
-        return MilitaryEducationEnrollment::where('student_id', $student->id)
-            ->whereHas('course', fn ($q) => $q->where('status', 'active'))
-            ->with('course')
-            ->get()
-            ->filter(function ($enrollment) use ($student) {
-                return ! StudentFeeTicket::where('student_id', $student->id)
-                    ->where('fee_type', 'military_education')
-                    ->where('fee_id', $enrollment->course_id)
-                    ->whereIn('status', ['pending', 'paid'])
-                    ->exists();
-            });
+            ->whereNotIn('id', StudentFeeTicket::query()
+                ->select('fee_id')
+                ->where('student_id', $student->id)
+                ->where('fee_type', 'registration')
+                ->whereNotNull('fee_id')
+                ->where('year_id', $currentYear?->id)
+                ->where('semester', $currentSemester)
+                ->whereIn('status', ['pending', 'paid']))
+            ->get();
     }
 
     /**
@@ -178,21 +156,24 @@ class FeeTicketService
      */
     private function fullyCoveredPendingTickets(StudentDiscount $discount, Student $student): Collection
     {
+        $openDiscounts = $this->discounts->openDiscountsOf($student);
+
         return StudentFeeTicket::where('student_id', $student->id)
             ->where('status', 'pending')
+            ->with('discountUsages')
             ->get()
-            ->filter(function (StudentFeeTicket $ticket) use ($discount, $student) {
+            ->filter(function (StudentFeeTicket $ticket) use ($discount, $student, $openDiscounts) {
                 $feeId = $ticket->fee_id ? (int) $ticket->fee_id : null;
 
                 if (! $discount->appliesTo($ticket->fee_type, $feeId, $ticket->year_id, $ticket->semester)) {
                     return false;
                 }
 
-                if ($ticket->discountUsages()->where('student_discount_id', $discount->id)->exists()) {
+                if ($ticket->discountUsages->contains('student_discount_id', $discount->id)) {
                     return false;
                 }
 
-                return $this->isFullyCovered($student, $ticket->fee_type, $feeId, $ticket->year_id, $ticket->semester, (string) $ticket->grossAmount());
+                return $this->isFullyCovered($student, $ticket->fee_type, $feeId, $ticket->year_id, $ticket->semester, (string) $ticket->grossAmount(), $openDiscounts);
             })
             ->values();
     }
@@ -205,11 +186,12 @@ class FeeTicketService
         $yearId = Year::current()?->id;
         $semester = Year::currentSemester();
         $additionalFees = $this->availableAdditionalFees($student);
+        $openDiscounts = $this->discounts->openDiscountsOf($student);
         $lines = [];
 
         if ($discount->scope === DiscountScope::Additional) {
             foreach ($additionalFees->where('id', $discount->fee_id) as $fee) {
-                if ($this->isFullyCovered($student, 'additional', $fee->id, $yearId, $semester, (string) $fee->amount)) {
+                if ($this->isFullyCovered($student, 'additional', $fee->id, $yearId, $semester, (string) $fee->amount, $openDiscounts)) {
                     $lines[] = ['additional', $fee->id];
                 }
             }
@@ -217,7 +199,7 @@ class FeeTicketService
 
         if ($discount->scope === DiscountScope::Registration && $additionalFees->isEmpty()) {
             foreach ($this->availableRegistrationFees($student) as $fee) {
-                if ($this->isFullyCovered($student, 'registration', $fee->id, $yearId, $semester, (string) $fee->total_student_payment)) {
+                if ($this->isFullyCovered($student, 'registration', $fee->id, $yearId, $semester, (string) $fee->total_student_payment, $openDiscounts)) {
                     $lines[] = ['registration', $fee->id];
                 }
             }
@@ -226,14 +208,14 @@ class FeeTicketService
         return $lines;
     }
 
-    private function isFullyCovered(Student $student, string $feeType, ?int $feeId, ?int $yearId, mixed $semester, string $amount): bool
+    private function isFullyCovered(Student $student, string $feeType, ?int $feeId, ?int $yearId, mixed $semester, string $amount, ?Collection $openDiscounts = null): bool
     {
         if ((float) $amount <= 0) {
             return false;
         }
 
         $plan = $this->discounts->planApplication(
-            $this->discounts->eligibleFor($student, $feeType, $feeId, $yearId, $semester),
+            $this->discounts->eligibleFor($student, $feeType, $feeId, $yearId, $semester, $openDiscounts),
             $amount
         );
 
@@ -282,26 +264,6 @@ class FeeTicketService
                     'departments' => $fee->departments->map(fn ($d) => ['id' => $d->id, 'name' => $d->name])->toArray(),
                     'levels' => $fee->levels->map(fn ($l) => ['id' => $l->id, 'name' => $l->name])->toArray(),
                     'sections' => $fee->sections->map(fn ($s) => ['id' => $s->id, 'name' => $s->name])->toArray(),
-                ],
-            ];
-        }
-
-        if ($type === 'military_education') {
-            $enrollment = MilitaryEducationEnrollment::with('course', 'year')->findOrFail($id);
-            $course = $enrollment->course;
-
-            return [
-                ...$line,
-                'amount' => $course->fee_amount,
-                'fee_name' => 'مصاريف تربيه عسكريه - '.$course->name,
-                'gender' => $course->gender,
-                'year_id' => $enrollment->year_id,
-                'semester' => $enrollment->semester,
-                'fee_details' => [
-                    'course_id' => $course->id,
-                    'course_name' => $course->name,
-                    'enrollment_id' => $enrollment->id,
-                    'amount' => $course->fee_amount,
                 ],
             ];
         }

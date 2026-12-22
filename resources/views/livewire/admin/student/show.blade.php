@@ -396,11 +396,7 @@
                                     }
                                 }
 
-                                // Check if passed
-                                $hasPassed = $student->military_education_passed || $student->militaryEducationEnrollments()->where('status', \App\Enums\MilitaryEducationEnrollmentStatus::PASSED)->exists();
-
-                                // Get latest enrollment
-                                $latestEnrollment = $student->militaryEducationEnrollments()->latest()->first();
+                                $hasPassed = (bool) $student->military_education_passed;
                             @endphp
 
                             <div class="row g-4">
@@ -426,56 +422,13 @@
                                         </div>
                                         <div>
                                             <small class="text-muted d-block">الحالة</small>
-                                            <span class="fw-medium text-heading">{{ $hasPassed ? 'ناجح' : ($latestEnrollment ? $latestEnrollment->status?->label() ?? 'غير محدد' : 'لم يسجل بعد') }}</span>
+                                            <span class="fw-medium text-heading">{{ $hasPassed ? 'اجتازها' : 'لم يجتزها بعد' }}</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-                    <!-- Enrollments History -->
-                    @if($student->militaryEducationEnrollments->count() > 0)
-                        <div class="card border-0 shadow-sm">
-                            <div class="card-header border-bottom">
-                                <h5 class="card-title mb-0">سجل الدورات</h5>
-                            </div>
-                            <div class="table-responsive">
-                                <table class="table table-hover align-middle">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>الدورة</th>
-                                            <th>السنة الدراسية</th>
-                                            <th>الترم</th>
-                                            <th class="text-center">الحالة</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach($student->militaryEducationEnrollments as $enrollment)
-                                            <tr>
-                                                <td>
-                                                    <a href="{{ route('military-education-courses.show', $enrollment->course) }}" class="text-heading fw-medium text-decoration-none hover-primary">{{ $enrollment->course->name }}</a>
-                                                </td>
-                                                <td>{{ $enrollment->year?->year ?? '-' }}</td>
-                                                <td>{{ $enrollment->semester?->label() ?? '-' }}</td>
-                                                <td class="text-center">
-                                                    @php
-                                                        $statusClass = match($enrollment->status?->value) {
-                                                            'registered' => 'bg-label-info',
-                                                            'passed' => 'bg-label-success',
-                                                            'failed' => 'bg-label-danger',
-                                                            default => 'bg-label-secondary'
-                                                        };
-                                                    @endphp
-                                                    <span class="badge {{ $statusClass }}">{{ $enrollment->status?->label() ?? 'غير محدد' }}</span>
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    @endif
                 </div>
                 @endif
 

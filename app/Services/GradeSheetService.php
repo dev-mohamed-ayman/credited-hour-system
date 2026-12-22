@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\MilitaryEducationEnrollmentStatus;
 use App\Enums\RegistrationStatus;
 use App\Enums\Semester;
 use App\Models\Level;
@@ -73,7 +72,6 @@ class GradeSheetService
             ...GpaCalculator::relations(),
             'section.department',
             'termNotes',
-            'militaryEducationEnrollments',
         ]);
 
         return $students
@@ -123,9 +121,7 @@ class GradeSheetService
             'terms' => $terms,
             'cumulative' => $cumulative,
             'classification' => $cumulative['total_hours'] > 0 ? $this->gpaCalculator->classification($cumulative['gpa']) : '',
-            'military_education' => $student->military_education_passed
-                || $student->militaryEducationEnrollments->contains(fn ($enrollment) => $enrollment->status === MilitaryEducationEnrollmentStatus::PASSED)
-                    ? 'مجتاز' : 'غير مجتاز',
+            'military_education' => $student->military_education_passed ? 'مجتاز' : 'غير مجتاز',
         ];
     }
 

@@ -116,6 +116,7 @@ class CourseRegistrationService
 
         $attempts = $this->eligibilityService->getStudentAttempts($student);
         $buckets = $this->eligibilityService->getBuckets($student, $year, $semester, $registration);
+        $registeredCourseIds = $registration->courses()->pluck('course_id');
 
         $validCourseIds = [];
         $rejectedCourseIds = [];
@@ -128,7 +129,8 @@ class CourseRegistrationService
                 $semester,
                 $registration,
                 $attempts,
-                $buckets
+                $buckets,
+                $registeredCourseIds,
             );
 
             if ($validationError !== null) {
@@ -252,6 +254,7 @@ class CourseRegistrationService
      *     improvement: Collection,
      *     due: Collection
      * }  $buckets
+     * @param  Collection<int, int>  $registeredCourseIds  courses already in the registration
      */
     protected function validateCourse(
         Course $course,
@@ -259,13 +262,14 @@ class CourseRegistrationService
         Semester $semester,
         Registration $registration,
         Collection $attempts,
-        array $buckets
+        array $buckets,
+        Collection $registeredCourseIds,
     ): ?string {
         if (! $course->is_active) {
             return 'المادة غير مفعّلة.';
         }
 
-        if ($registration->courses()->where('course_id', $course->id)->exists()) {
+        if ($registeredCourseIds->contains($course->id)) {
             return 'المادة مسجّلة بالفعل في هذا الترم.';
         }
 

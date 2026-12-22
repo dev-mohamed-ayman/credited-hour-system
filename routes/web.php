@@ -176,10 +176,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('surveys/{survey}/results', \App\Livewire\Admin\Survey\Results::class)->name('surveys.results')->middleware('permission:surveys.view');
     Route::get('learning-platform/attempts/{attempt}', \App\Livewire\Admin\Platform\AttemptShow::class)->name('platform.attempts.show')->middleware('permission:learning_platform.view');
 
-    // Military Education Courses Routes
-    Route::get('military-education-courses', \App\Livewire\Admin\MilitaryEducationCourses\Index::class)->name('military-education-courses.index')->middleware('permission:military_education.view');
-    Route::get('military-education-courses/{militaryEducationCourse}', \App\Livewire\Admin\MilitaryEducationCourses\Show::class)->name('military-education-courses.show')->middleware('permission:military_education.view');
-
     // Reports Routes
     Route::prefix('reports')->name('reports.')->group(function () {
         Route::get('/', \App\Livewire\Admin\Reports\Index::class)->name('index')->middleware('permission:'.implode('|', \App\Livewire\Admin\Reports\Index::hubPermissions()));
@@ -216,7 +212,7 @@ Route::prefix('advisor')->name('advisor.')->group(function () {
         Route::get('login', \App\Livewire\Advisor\Auth\Login::class)->name('login');
     });
 
-    Route::middleware('auth:advisor')->group(function () {
+    Route::middleware(['auth:advisor', 'advisor.active'])->group(function () {
         Route::post('logout', function () {
             Auth::guard('advisor')->logout();
             request()->session()->invalidate();

@@ -43,7 +43,7 @@ class Registration extends Model
 
     public function courses(): HasMany
     {
-        return $this->hasMany(RegistrationCourse::class);
+        return $this->hasMany(RegistrationCourse::class)->chaperone();
     }
 
     public function createdByUser(): BelongsTo

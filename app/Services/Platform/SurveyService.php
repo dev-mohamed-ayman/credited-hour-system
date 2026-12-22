@@ -215,11 +215,45 @@ class SurveyService
      */
     public function expectedResponses(Survey $survey, ?int $courseId = null): int
     {
-        $term = new AcademicTerm($survey->year_id, $survey->semester);
+        return array_sum($this->expectedResponsesPerCourse($survey, $courseId));
+    }
 
-        return $survey->courses()
-            ->when($courseId, fn ($query) => $query->where('courses.id', $courseId))
-            ->get(['courses.id'])
-            ->sum(fn (Course $course) => $this->access->courseStudents($course->id, $term)->count());
+    /**
+     * Expected answers for each course of the survey, counted in one query.
+     *
+     * @return array<int, int> course id => students
+     */
+    public function expectedResponsesPerCourse(Survey $survey, ?int $courseId = null): array
+    {
+        $courseIds = $survey->relationLoaded('courses')
+            ? $survey->courses->pluck('id')
+            : $survey->courses()->pluck('courses.id');
+
+        if ($courseId !== null) {
+            $courseIds = $courseIds->filter(fn ($id) => (int) $id === $courseId);
+        }
+
+        return $this->access->courseStudentCounts($courseIds, new AcademicTerm($survey->year_id, $survey->semester));
+    }
+
+    /**
+     * Expected answers of several surveys with one count query per term.
+     *
+     * @param  Collection<int, Survey>  $surveys
+     * @return Collection<int, int> survey id => expected answers
+     */
+    public function expectedResponsesForMany(Collection $surveys): Collection
+    {
+        $surveys->loadMissing('courses:id');
+        $termKey = fn (Survey $survey): string => $survey->year_id.'|'.CourseAccessService::semesterOf($survey->semester)->value;
+
+        $countsPerTerm = $surveys->groupBy($termKey)->map(fn (Collection $termSurveys) => $this->access->courseStudentCounts(
+            $termSurveys->flatMap(fn (Survey $survey) => $survey->courses->pluck('id')),
+            new AcademicTerm($termSurveys->first()->year_id, $termSurveys->first()->semester),
+        ));
+
+        return $surveys->mapWithKeys(fn (Survey $survey) => [
+            $survey->id => $survey->courses->sum(fn (Course $course) => $countsPerTerm[$termKey($survey)][$course->id] ?? 0),
+        ]);
     }
 }

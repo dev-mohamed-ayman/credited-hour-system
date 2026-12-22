@@ -97,8 +97,8 @@ class ImportLegacyUsers extends Command
             '16-طباعة الكارنيهات' => ['student_cards_print.view'],
             '17-طباعة ارقام الجلوس' => ['seat_numbers_print.view'],
             '18-رفع اللجان' => ['exam_schedules.view', 'exam_schedules.create', 'exam_schedules.edit', 'venues.view'],
-            '19-الكارنيهات و العسكرية' => ['military_education.view', 'military_education.edit'],
-            '21-إصدار حافظة ادارية' => ['fee_issuance.view', 'fee_issuance.issue', 'fee_issuance.print_ticket', 'fee_issuance.delete_ticket', 'fee_issuance.section.administrative_fees', 'fee_issuance.section.military_fees', 'fee_issuance.section.issued_tickets', 'fee_issuance.column.*'],
+            '19-الكارنيهات و العسكرية' => [],
+            '21-إصدار حافظة ادارية' => ['fee_issuance.view', 'fee_issuance.issue', 'fee_issuance.print_ticket', 'fee_issuance.delete_ticket', 'fee_issuance.section.administrative_fees', 'fee_issuance.section.issued_tickets', 'fee_issuance.column.*'],
             '66-شهادة التخرج' => ['certificates_print.view'],
         ],
         'finance' => [

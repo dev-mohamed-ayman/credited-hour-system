@@ -120,6 +120,15 @@ class ExamScheduleService
             $sessions = $committee->sessions()->with('course:id,name')->get();
             $remaining = $committee->capacity - $committee->members()->count();
             $nextSeat = ((int) $committee->members()->max('seat_number')) + 1;
+            $courseIdsByStudent = collect();
+
+            if ($sessions->count() >= 2 && $students->isNotEmpty()) {
+                $courseIdsByStudent = $this->approvedRegistrationCourses($committee->year_id, $committee->semester)
+                    ->whereIn('registrations.student_id', $students->pluck('id'))
+                    ->get(['registrations.student_id', 'registration_courses.course_id'])
+                    ->groupBy('student_id')
+                    ->map(fn ($rows) => $rows->pluck('course_id')->map(fn ($id) => (int) $id)->all());
+            }
 
             $added = [];
             $errors = [];
@@ -149,7 +158,7 @@ class ExamScheduleService
                     continue;
                 }
 
-                if ($clash = $this->studentClashInSessions($student, $committee, $sessions)) {
+                if ($clash = $this->studentClashInSessions($courseIdsByStudent->get($student->id, []), $sessions)) {
                     $errors[$code] = $clash;
 
                     continue;
@@ -605,17 +614,14 @@ class ExamScheduleService
      *
      * @param  Collection<int, ExamSession>  $sessions
      */
-    private function studentClashInSessions(Student $student, ExamCommittee $committee, Collection $sessions): ?string
+    /**
+     * @param  array<int, int>  $courseIds  the student's approved courses of the committee's term
+     */
+    private function studentClashInSessions(array $courseIds, Collection $sessions): ?string
     {
         if ($sessions->count() < 2) {
             return null;
         }
-
-        $courseIds = $this->approvedRegistrationCourses($committee->year_id, $committee->semester)
-            ->where('registrations.student_id', $student->id)
-            ->pluck('registration_courses.course_id')
-            ->map(fn ($id) => (int) $id)
-            ->all();
 
         $sitting = $sessions->filter(fn (ExamSession $session) => in_array((int) $session->course_id, $courseIds, true))->values();
 

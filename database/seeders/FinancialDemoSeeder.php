@@ -18,7 +18,6 @@ use App\Models\Department;
 use App\Models\FeeTemplate;
 use App\Models\Grade;
 use App\Models\Level;
-use App\Models\MilitaryEducationCourse;
 use App\Models\Registration;
 use App\Models\RegistrationCourse;
 use App\Models\RegistrationFee;
@@ -161,11 +160,6 @@ class FinancialDemoSeeder extends Seeder
             ['gender' => 'both', 'amount' => 4500, 'is_one_time' => true, 'semester' => Semester::FIRST->value]
         );
 
-        MilitaryEducationCourse::firstOrCreate(
-            ['name' => 'التربية العسكرية - الفرق الأولى'],
-            ['gender' => 'male', 'capacity' => 60, 'fee_amount' => 300, 'status' => 'active']
-        );
-
         $issuerId = User::query()->value('id');
         FeeTemplate::firstOrCreate(['name' => 'رسوم سحب اختبار'], ['amount' => 150, 'is_active' => true, 'created_by_user_id' => $issuerId]);
         FeeTemplate::firstOrCreate(['name' => 'طباعة بيان حالة'], ['amount' => 100, 'is_active' => true, 'created_by_user_id' => $issuerId]);
@@ -280,7 +274,7 @@ class FinancialDemoSeeder extends Seeder
         // FS250101 — fully paid across three fee types inside the closed day-3 window.
         $this->pay($this->issue('FIN101-REG', 'FS250101', $year, Semester::FIRST, 'registration', 3100, 'مصاريف التسجيل - الفرقة الأولى'), 'cash', day: 'd3', time: '10:30', admin: $admin, ministerial: true);
         $this->pay($this->issue('FIN101-PRINT', 'FS250101', $year, Semester::FIRST, 'additional', 150, 'رسوم التصوير والطباعة'), 'credit', day: 'd3', time: '11:30', admin: $admin, visa: '4321');
-        $this->pay($this->issue('FIN101-MIL', 'FS250101', $year, Semester::FIRST, 'military_education', 300, 'التربية العسكرية - الفرق الأولى'), 'cash', day: 'd3', time: '12:30', admin: $admin);
+        $this->pay($this->issue('FIN101-CARD', 'FS250101', $year, Semester::FIRST, 'other', 300, 'رسوم الكارنيه'), 'cash', day: 'd3', time: '12:30', admin: $admin);
 
         // FS250102 — study ticket discounted 3100 -> 2500 and paid mixed; graduation fee still pending.
         $this->pay($this->issue('FIN102-REG', 'FS250102', $year, Semester::FIRST, 'registration', 2500, 'مصاريف التسجيل - الفرقة الأولى', original: 3100, discount: 600), 'both', day: 'd2', time: '10:30', admin: $admin, ministerial: true);
@@ -298,7 +292,7 @@ class FinancialDemoSeeder extends Seeder
         // FS250105 — big payer for range filters; cancelled noise must be ignored.
         $this->pay($this->issue('FIN105-REG', 'FS250105', $year, Semester::FIRST, 'registration', 3100, 'مصاريف التسجيل - الفرقة الأولى'), 'credit', day: 'd1', time: '12:00', admin: $admin, visa: '8765', ministerial: true);
         $this->pay($this->issue('FIN105-LAB', 'FS250105', $year, Semester::FIRST, 'additional', 4500, 'رسوم معمل خاص'), 'cash', day: 'today', admin: $admin);
-        $this->issue('FIN105-MIL', 'FS250105', $year, Semester::FIRST, 'military_education', 300, 'التربية العسكرية - الفرق الأولى');
+        $this->issue('FIN105-CARD', 'FS250105', $year, Semester::FIRST, 'other', 300, 'رسوم الكارنيه');
         $this->issue('FIN105-CANCELLED', 'FS250105', $year, Semester::FIRST, 'other', 9999, 'حافظه ملغيه بالخطأ')->update(['status' => 'cancelled']);
 
         if (! StudentDiscount::where('decision_number', 'قرار-٧٧٧')->exists()) {
@@ -368,7 +362,6 @@ class FinancialDemoSeeder extends Seeder
                 ->where('level_id', $student->level_id)
                 ->value('id'),
             'additional' => (int) AdditionalFee::where('name', $feeName)->value('id'),
-            'military_education' => (int) MilitaryEducationCourse::where('name', $feeName)->value('id'),
             default => 0,
         };
 

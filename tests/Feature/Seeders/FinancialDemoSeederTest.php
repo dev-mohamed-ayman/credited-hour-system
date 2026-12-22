@@ -104,7 +104,7 @@ it('lets the wallets report answer every amount/status scenario', function () {
         ->assertSee('محمد إبراهيم')
         ->assertDontSee('خالد سمير');
 
-    $screen()->set('searchFeeType', 'military_education')
+    $screen()->set('searchFeeType', 'other')
         ->assertSee('أحمد كامل السيد')
         ->assertSee('خالد سمير')
         ->assertDontSee('سارة محمود');

@@ -212,21 +212,6 @@ class Student extends Authenticatable
         return $this->hasMany(StudentTermRecord::class);
     }
 
-    public function militaryEducationEnrollments(): HasMany
-    {
-        return $this->hasMany(MilitaryEducationEnrollment::class);
-    }
-
-    public function hasPassedMilitaryEducation(): bool
-    {
-        return $this->military_education_passed || $this->militaryEducationEnrollments()->where('status', 'passed')->exists();
-    }
-
-    public function lastMilitaryEducationEnrollment()
-    {
-        return $this->militaryEducationEnrollments()->latest()->first();
-    }
-
     public function registrations(): HasMany
     {
         return $this->hasMany(Registration::class);

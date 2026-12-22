@@ -20,7 +20,7 @@ class WalletManagement extends Component
 
         $this->student = Student::where('username', 'like', '%'.$this->searchQuery.'%')
             ->orWhere('name', 'like', '%'.$this->searchQuery.'%')
-            ->with(['wallet', 'walletTransactions' => fn ($q) => $q->with('year')->latest()])
+            ->with(['wallet', 'walletTransactions' => fn ($q) => $q->with(['year', 'performedBy'])->latest()])
             ->first();
 
         if (! $this->student) {
@@ -32,7 +32,7 @@ class WalletManagement extends Component
 
     public function selectStudent($studentId)
     {
-        $this->student = Student::with(['wallet', 'walletTransactions' => fn ($q) => $q->with('year')->latest()])
+        $this->student = Student::with(['wallet', 'walletTransactions' => fn ($q) => $q->with(['year', 'performedBy'])->latest()])
             ->find($studentId);
 
         if (! $this->student) {

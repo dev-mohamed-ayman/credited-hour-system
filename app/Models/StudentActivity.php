@@ -37,7 +37,7 @@ class StudentActivity extends Model
         StudentWithdrawal::class => 'سحب ملف',
         TransferEquivalency::class => 'معادلة مواد',
         StudentEnlistment::class => 'بيانات التجنيد',
-        MilitaryEducationEnrollment::class => 'التربية العسكرية',
+        'App\Models\MilitaryEducationEnrollment' => 'التربية العسكرية',
         ExamCommitteeStudent::class => 'لجنة امتحان',
     ];
 

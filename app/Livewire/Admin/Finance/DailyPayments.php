@@ -240,6 +240,7 @@ class DailyPayments extends Component
             ->where('type', WalletTransactionType::DEPOSIT->value)
             ->where('reference_type', (new StudentFeeTicket)->getMorphClass())
             ->whereIn('reference_id', $tickets->pluck('id'))
+            ->with('performedBy')
             ->get(['reference_id', 'performed_by_type', 'performed_by_id'])
             ->mapWithKeys(fn (WalletTransaction $m) => [(int) $m->reference_id => $m->performedBy?->name ?? '—']);
     }

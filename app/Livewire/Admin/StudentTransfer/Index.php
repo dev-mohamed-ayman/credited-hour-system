@@ -137,7 +137,7 @@ class Index extends Component
     public function render(): View
     {
         $requests = StudentTransferRequest::query()
-            ->with(['student', 'fromDepartment', 'toDepartment', 'toSection', 'toLevel'])
+            ->with(['student', 'fromDepartment', 'fromSection', 'toDepartment', 'toSection', 'toLevel'])
             ->when($this->searchStudent !== '', fn ($query) => $query->whereHas(
                 'student',
                 fn ($studentQuery) => $studentQuery

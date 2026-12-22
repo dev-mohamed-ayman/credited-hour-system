@@ -250,6 +250,7 @@ class WalletsReport extends Component
 
         return $this->ticketScopeQuery()
             ->whereIn('student_id', $this->expanded)
+            ->with('year:id,year')
             ->orderBy('created_at')
             ->get()
             ->groupBy('student_id');

@@ -53,12 +53,7 @@ trait InteractsWithInstructorCourse
      */
     protected function assignedTerms(int $courseId): Collection
     {
-        $access = app(CourseAccessService::class);
-        $instructor = $this->instructor();
-
-        return $access->instructorTerms($instructor)
-            ->filter(fn (AcademicTerm $term) => $access->instructorTeaches($instructor, $courseId, $term))
-            ->values();
+        return app(CourseAccessService::class)->instructorCourseTerms($this->instructor(), $courseId);
     }
 
     protected function unavailableView(): \Illuminate\Contracts\View\View

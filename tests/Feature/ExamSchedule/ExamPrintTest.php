@@ -17,7 +17,8 @@ test('the committee sheet shows its timetable and every member with seat numbers
         ->assertSee('لجنة 1')
         ->assertSee('مدرج أ')
         ->assertSee('إحصاء')
-        ->assertSee('09:00 – 11:00');
+        ->assertSee('09:00 – 11:00')
+        ->assertSee("window.addEventListener('load'", false);
 
     foreach ($world['students'] as $student) {
         $response->assertSee($student->name)->assertSee($student->username);
@@ -35,7 +36,8 @@ test('the session sheet lists only members sitting that exam', function () {
         ->assertSuccessful()
         ->assertSee('كشف حضور')
         ->assertSee($world['students']->first()->name)
-        ->assertDontSee($world['pendingStudent']->name);
+        ->assertDontSee($world['pendingStudent']->name)
+        ->assertSee("window.addEventListener('load'", false);
 });
 
 test('the student schedule print shows the published committee exams', function () {
@@ -51,7 +53,8 @@ test('the student schedule print shows the published committee exams', function 
         ->get(route('exam-schedules.print.student', $world['students']->first()))
         ->assertSuccessful()
         ->assertSee('إحصاء')
-        ->assertSee('لجنة 1');
+        ->assertSee('لجنة 1')
+        ->assertSee("window.addEventListener('load'", false);
 });
 
 test('print sheets require the exam view permission', function () {

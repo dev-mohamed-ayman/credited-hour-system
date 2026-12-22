@@ -48,18 +48,20 @@ class Index extends Component
         $this->improvementGradeIds = ImprovementGradeSetting::query()->pluck('grade_id')->map(fn ($id) => (int) $id)->all();
 
         $levels = Level::query()->orderBy('id')->get();
+        $registrationSettings = CourseRegistrationSetting::query()->get()
+            ->keyBy(fn (CourseRegistrationSetting $setting) => $setting->level_id.'|'.$setting->term_type?->value);
+        $visibleLevelIds = CrossLevelVisibility::query()->get(['source_level_id', 'visible_level_id'])
+            ->groupBy('source_level_id')
+            ->map(fn ($rows) => $rows->pluck('visible_level_id')->map(fn ($id) => (int) $id)->all());
 
         foreach ($levels as $level) {
             foreach ([Semester::FIRST, Semester::SECOND] as $semester) {
-                $setting = CourseRegistrationSetting::query()
-                    ->where('level_id', $level->id)
-                    ->where('term_type', $semester->value)
-                    ->first();
+                $setting = $registrationSettings->get($level->id.'|'.$semester->value);
 
                 $this->maxOptionalSettings[$level->id][$semester->value] = $setting?->max_optional_courses;
             }
 
-            $visibleIds = Level::getVisibleLevelIds($level->id);
+            $visibleIds = $visibleLevelIds->get($level->id, []);
             foreach ($levels as $targetLevel) {
                 $this->crossLevelVisibility[$level->id][$targetLevel->id] = in_array($targetLevel->id, $visibleIds, true);
             }

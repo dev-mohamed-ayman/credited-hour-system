@@ -114,7 +114,7 @@ class RegistrationBillingService
     private function settleLocked(Registration $registration, ?Model $performedBy): array
     {
         $this->lockRegistration($registration);
-        $registration->refresh()->load(['student', 'courses.course']);
+        $registration->load(['student', 'courses.course', 'courses.grade']);
 
         $delta = $this->outstandingDelta($registration);
 
@@ -179,7 +179,7 @@ class RegistrationBillingService
     {
         return DB::transaction(function () use ($registration, $performedBy, $reason) {
             $this->lockRegistration($registration);
-            $registration->refresh()->loadMissing('student');
+            $registration->loadMissing('student');
 
             $charged = round((float) $registration->charged_amount, 2);
 
@@ -209,11 +209,14 @@ class RegistrationBillingService
 
     /**
      * Holds the registration row until the surrounding transaction ends, so its charge is
-     * read and changed by one request at a time.
+     * read and changed by one request at a time. The model gets the row's current values
+     * (another request may have just changed the charge) and keeps its loaded relations.
      */
     private function lockRegistration(Registration $registration): void
     {
-        Registration::query()->whereKey($registration->getKey())->lockForUpdate()->first();
+        $locked = Registration::query()->whereKey($registration->getKey())->lockForUpdate()->firstOrFail();
+
+        $registration->setRawAttributes($locked->getAttributes(), true);
     }
 
     /**
