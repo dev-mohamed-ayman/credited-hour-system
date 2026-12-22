@@ -2,11 +2,14 @@
 
 namespace App\Livewire\Auth;
 
+use App\Livewire\Concerns\ThrottlesLoginAttempts;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Login extends Component
 {
+    use ThrottlesLoginAttempts;
+
     public string $email = '';
 
     public string $password = '';
@@ -35,12 +38,18 @@ class Login extends Component
     {
         $this->validate();
 
+        if ($this->loginIsThrottled('admin', $this->email, 'email')) {
+            return;
+        }
+
         if (! Auth::attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
+            $this->recordFailedLogin('admin', $this->email);
             $this->dispatch('toast', ['message' => 'بيانات الدخول غير صحيحة', 'type' => 'error']);
 
             return;
         }
 
+        $this->clearFailedLogins('admin', $this->email);
         session()->regenerate();
 
         $intended = session()->pull('url.intended');

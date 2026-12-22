@@ -10,6 +10,7 @@ use App\Services\Chat\ChatService;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
@@ -21,6 +22,8 @@ trait InteractsWithChat
     use WithFileUploads;
 
     public const MESSAGES_PAGE = 40;
+
+    public const MESSAGES_PER_MINUTE = 20;
 
     public string $body = '';
 
@@ -42,6 +45,10 @@ trait InteractsWithChat
 
     public function send(): void
     {
+        if ($this->sendingTooFast()) {
+            return;
+        }
+
         $chat = $this->chatService();
         $conversation = $this->authorizedConversation();
 
@@ -72,6 +79,10 @@ trait InteractsWithChat
 
     public function sendVoice(int $duration): void
     {
+        if ($this->sendingTooFast()) {
+            return;
+        }
+
         $chat = $this->chatService();
         $conversation = $this->authorizedConversation();
 
@@ -83,6 +94,24 @@ trait InteractsWithChat
 
         $this->reset('voice');
         $this->dispatch('chat-message-sent');
+    }
+
+    /**
+     * Allows MESSAGES_PER_MINUTE messages a minute per person; beyond that the message is refused.
+     */
+    protected function sendingTooFast(): bool
+    {
+        $allowed = RateLimiter::attempt(
+            'chat-send:'.$this->chatParticipant()->value.':'.$this->chatUser()->getAuthIdentifier(),
+            self::MESSAGES_PER_MINUTE,
+            fn () => true,
+        );
+
+        if (! $allowed) {
+            $this->addError('body', 'أرسلت رسائل كثيرة في وقت قصير. انتظر دقيقة ثم حاول مرة أخرى.');
+        }
+
+        return ! $allowed;
     }
 
     public function removeUpload(): void

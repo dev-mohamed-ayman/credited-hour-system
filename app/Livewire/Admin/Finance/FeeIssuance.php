@@ -10,6 +10,8 @@ use App\Services\DiscountService;
 use App\Services\FeeTicketService;
 use App\Services\StudentNotifier;
 use App\Support\PermissionCatalog;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Component;
@@ -138,10 +140,20 @@ class FeeIssuance extends Component
     {
         abort_unless(auth()->user()->can('fee_issuance.delete_ticket'), 403);
 
-        $ticket = StudentFeeTicket::find($ticketId);
-        if ($ticket && $ticket->status === 'pending') {
+        $deleted = DB::transaction(function () use ($ticketId) {
+            $ticket = StudentFeeTicket::query()->lockForUpdate()->find($ticketId);
+
+            if (! $ticket || $ticket->status !== 'pending') {
+                return false;
+            }
+
             app(DiscountService::class)->revertTicket($ticket, auth()->user());
             $ticket->delete();
+
+            return true;
+        });
+
+        if ($deleted) {
             $this->dispatch('alert', ['type' => 'success', 'message' => 'تم حذف الحافظة بنجاح']);
             $this->loadFees();
             $this->loadPendingTickets();
@@ -219,7 +231,50 @@ class FeeIssuance extends Component
             return;
         }
 
+        try {
+            $ticketNumbers = Cache::lock('fee-tickets:student:'.$this->student->id, 30)
+                ->block(15, fn () => $this->issueSelectedTickets());
+        } catch (LockTimeoutException) {
+            $this->dispatch('alert', ['type' => 'error', 'message' => 'يتم الآن إصدار حوافظ لهذا الطالب من مستخدم آخر. حاول مرة أخرى بعد لحظات.']);
+
+            return;
+        }
+
+        if ($ticketNumbers === []) {
+            $this->dispatch('alert', ['type' => 'error', 'message' => 'تم إصدار المصروفات المختارة بالفعل من مستخدم آخر.']);
+            $this->loadFees();
+            $this->loadPendingTickets();
+
+            return;
+        }
+
+        // Redirect to print page with ticket numbers
+        return redirect()->route('admin.finance.print-tickets', [
+            'tickets' => implode(',', $ticketNumbers),
+        ]);
+    }
+
+    /**
+     * Issues the selected fees while holding the student's ticket lock: fees another user
+     * issued in the meantime are skipped, and ticket numbers (which carry the second they
+     * were issued) cannot collide.
+     *
+     * @return array<int, string> the numbers of the tickets issued
+     */
+    private function issueSelectedTickets(): array
+    {
         $ticketNumbers = [];
+        $fees = app(FeeTicketService::class);
+        $stillAvailable = collect()
+            ->merge($fees->availableAdditionalFees($this->student)->map(fn ($fee) => 'additional-'.$fee->id))
+            ->merge($fees->availableRegistrationFees($this->student)->map(fn ($fee) => 'registration-'.$fee->id))
+            ->merge($fees->availableMilitaryEducationEnrollments($this->student)->map(fn ($enrollment) => 'military_education-'.$enrollment->id))
+            ->all();
+
+        $this->selectedFees = array_values(array_filter(
+            $this->selectedFees,
+            fn (string $feeKey) => str_starts_with($feeKey, 'other-') || in_array($feeKey, $stillAvailable, true),
+        ));
 
         DB::transaction(function () use (&$ticketNumbers) {
             $fees = app(FeeTicketService::class);
@@ -253,10 +308,7 @@ class FeeIssuance extends Component
             }
         });
 
-        // Redirect to print page with ticket numbers
-        return redirect()->route('admin.finance.print-tickets', [
-            'tickets' => implode(',', $ticketNumbers),
-        ]);
+        return $ticketNumbers;
     }
 
     /**

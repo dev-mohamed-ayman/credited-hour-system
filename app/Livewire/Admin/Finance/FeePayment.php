@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Finance;
 
+use App\Exceptions\FeePaymentException;
 use App\Models\DailyPaymentDateTime;
 use App\Models\Setting;
 use App\Models\StudentFeeTicket;
@@ -183,6 +184,12 @@ class FeePayment extends Component
             ->values();
         $selectedTotal = round((float) $selectedTicketModels->sum('amount'), 2);
 
+        if ($this->selectedTickets !== [] && $selectedTicketModels->isEmpty()) {
+            $this->dispatch('alert', ['type' => 'error', 'message' => 'تم سداد الحوافظ المحددة بالفعل من مستخدم آخر. ابحث عن الحافظة مرة أخرى.']);
+
+            return;
+        }
+
         $this->validate([
             'paymentMethod' => 'required|in:cash,credit,both',
             'visaLastFour' => $this->paymentMethod !== 'cash' ? 'required|digits:4' : 'nullable',
@@ -201,65 +208,13 @@ class FeePayment extends Component
             'cashAmount.lt' => 'المبلغ المدفوع كاش يجب أن يكون أقل من الإجمالي ('.number_format($selectedTotal, 2).' ج.م)، وإلا اختر "كاش".',
         ]);
 
-        $split = $this->splitPayment($selectedTicketModels, $selectedTotal);
-
-        $settings = Setting::first();
-        $next = $settings->ministerial_receipt_current + 1;
-        $registrationFeesCount = $selectedTicketModels
-            ->filter(fn ($t) => $t->fee_type === 'registration' && (float) $t->amount > 0)
-            ->count();
-
-        if ($registrationFeesCount > 0 && $next > $settings->ministerial_receipt_end) {
-            $this->dispatch('alert', ['type' => 'error', 'message' => 'لا يمكن السداد، لقد وصلت لنهاية مدى الأرقام الوزارية']);
+        try {
+            $split = DB::transaction(fn () => $this->payTickets($selectedTicketModels, $selectedTotal));
+        } catch (FeePaymentException $exception) {
+            $this->dispatch('alert', ['type' => 'error', 'message' => $exception->getMessage()]);
 
             return;
         }
-
-        DB::transaction(function () use ($settings, $next, $registrationFeesCount, $selectedTicketModels, $split) {
-            $currentReceiptNumber = $next;
-
-            foreach ($selectedTicketModels as $ticket) {
-                ['cash' => $cash, 'credit' => $credit, 'method' => $method] = $split[$ticket->id];
-
-                $updateData = [
-                    'status' => 'paid',
-                    'payment_method' => $method,
-                    'cash_amount' => $cash,
-                    'credit_amount' => $credit,
-                    'visa_last_four' => $method === 'cash' ? null : $this->visaLastFour,
-                    'paid_at' => now(),
-                ];
-
-                if ((float) $ticket->amount <= 0) {
-                    $updateData['notes'] = trim(($ticket->notes ? $ticket->notes.' — ' : '').'سداد بخصم كامل');
-                }
-
-                if ($ticket->fee_type === 'registration' && (float) $ticket->amount > 0) {
-                    $updateData['ministerial_receipt_number'] = $currentReceiptNumber;
-                    $currentReceiptNumber++;
-                }
-
-                $ticket->update($updateData);
-
-                if ((float) $ticket->amount > 0) {
-                    app(\App\Services\WalletService::class)->deposit(
-                        student: $ticket->student,
-                        amount: $ticket->amount,
-                        yearId: $ticket->year_id,
-                        semester: $ticket->semester,
-                        reason: 'إيداع مبلغ مالي من سداد حافظة',
-                        reference: $ticket,
-                        performedBy: auth()->user()
-                    );
-                }
-            }
-
-            if ($registrationFeesCount > 0) {
-                $settings->update([
-                    'ministerial_receipt_current' => $currentReceiptNumber - 1,
-                ]);
-            }
-        });
 
         $message = 'تم سداد '.$selectedTicketModels->count().' حافظة بنجاح بمبلغ إجمالي: '.number_format($selectedTotal, 2).' ج.م';
 
@@ -270,6 +225,97 @@ class FeePayment extends Component
         $this->dispatch('alert', ['type' => 'success', 'message' => $message]);
         $this->reset(['ticketNumber', 'tickets', 'showForm', 'visaLastFour', 'paymentMethod', 'cashAmount', 'selectedTickets', 'selectAll']);
         $this->generateNextReceiptNumber();
+    }
+
+    /**
+     * Pays the tickets inside the caller's transaction. The settings row is locked so two
+     * cashiers never hand out the same ministerial receipt number, and the tickets are
+     * locked and re-read so a ticket another cashier just paid is never paid (and
+     * deposited into the wallet) twice.
+     *
+     * @param  Collection<int, StudentFeeTicket>  $shownTickets
+     * @return array<int, array{cash: float, credit: float, method: string}>
+     *
+     * @throws FeePaymentException
+     */
+    private function payTickets(Collection $shownTickets, float $shownTotal): array
+    {
+        $settings = Setting::query()->lockForUpdate()->first();
+
+        $locked = StudentFeeTicket::query()
+            ->with('student')
+            ->whereKey($shownTickets->pluck('id')->all())
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('id');
+
+        $selectedTicketModels = $shownTickets->map(fn (StudentFeeTicket $ticket) => $locked->get($ticket->id))->filter()->values();
+
+        if ($selectedTicketModels->count() !== $shownTickets->count()
+            || $selectedTicketModels->contains(fn (StudentFeeTicket $ticket) => $ticket->status === 'paid')) {
+            throw new FeePaymentException('تم سداد بعض هذه الحوافظ أو حذفها من مستخدم آخر الآن. ابحث عن الحافظة مرة أخرى.');
+        }
+
+        if (round((float) $selectedTicketModels->sum('amount'), 2) !== $shownTotal) {
+            throw new FeePaymentException('تغيرت قيمة الحوافظ منذ عرضها. ابحث عن الحافظة مرة أخرى.');
+        }
+
+        $registrationFeesCount = $selectedTicketModels
+            ->filter(fn (StudentFeeTicket $ticket) => $ticket->fee_type === 'registration' && (float) $ticket->amount > 0)
+            ->count();
+        $next = (int) $settings?->ministerial_receipt_current + 1;
+
+        if ($registrationFeesCount > 0 && ($settings === null || $next + $registrationFeesCount - 1 > $settings->ministerial_receipt_end)) {
+            throw new FeePaymentException('لا يمكن السداد، لقد وصلت لنهاية مدى الأرقام الوزارية');
+        }
+
+        $split = $this->splitPayment($selectedTicketModels, $shownTotal);
+
+        $currentReceiptNumber = $next;
+
+        foreach ($selectedTicketModels as $ticket) {
+            ['cash' => $cash, 'credit' => $credit, 'method' => $method] = $split[$ticket->id];
+
+            $updateData = [
+                'status' => 'paid',
+                'payment_method' => $method,
+                'cash_amount' => $cash,
+                'credit_amount' => $credit,
+                'visa_last_four' => $method === 'cash' ? null : $this->visaLastFour,
+                'paid_at' => now(),
+            ];
+
+            if ((float) $ticket->amount <= 0) {
+                $updateData['notes'] = trim(($ticket->notes ? $ticket->notes.' — ' : '').'سداد بخصم كامل');
+            }
+
+            if ($ticket->fee_type === 'registration' && (float) $ticket->amount > 0) {
+                $updateData['ministerial_receipt_number'] = $currentReceiptNumber;
+                $currentReceiptNumber++;
+            }
+
+            $ticket->update($updateData);
+
+            if ((float) $ticket->amount > 0) {
+                app(\App\Services\WalletService::class)->deposit(
+                    student: $ticket->student,
+                    amount: $ticket->amount,
+                    yearId: $ticket->year_id,
+                    semester: $ticket->semester,
+                    reason: 'إيداع مبلغ مالي من سداد حافظة',
+                    reference: $ticket,
+                    performedBy: auth()->user()
+                );
+            }
+        }
+
+        if ($registrationFeesCount > 0) {
+            $settings->update([
+                'ministerial_receipt_current' => $currentReceiptNumber - 1,
+            ]);
+        }
+
+        return $split;
     }
 
     /**

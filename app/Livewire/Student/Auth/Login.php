@@ -2,11 +2,14 @@
 
 namespace App\Livewire\Student\Auth;
 
+use App\Livewire\Concerns\ThrottlesLoginAttempts;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Login extends Component
 {
+    use ThrottlesLoginAttempts;
+
     public string $username = '';
 
     public string $password = '';
@@ -33,12 +36,18 @@ class Login extends Component
     {
         $this->validate();
 
+        if ($this->loginIsThrottled('student', $this->username, 'username')) {
+            return;
+        }
+
         if (! Auth::guard('student')->attempt(['username' => $this->username, 'password' => $this->password], $this->remember)) {
+            $this->recordFailedLogin('student', $this->username);
             $this->dispatch('toast', message: 'بيانات الدخول غير صحيحة', type: 'error');
 
             return;
         }
 
+        $this->clearFailedLogins('student', $this->username);
         session()->regenerate();
 
         $this->redirect(route('student.dashboard'), navigate: false);

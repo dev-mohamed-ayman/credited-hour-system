@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\RegistrationStatus;
+use App\Exceptions\InsufficientWalletBalanceException;
 use App\Models\Registration;
 use App\Models\Student;
 use App\Models\StudentFeeTicket;
@@ -101,7 +102,19 @@ class RegistrationBillingService
      */
     public function settle(Registration $registration, ?Model $performedBy = null): array
     {
-        $registration->refresh()->loadMissing(['student', 'courses.course']);
+        return DB::transaction(fn () => $this->settleLocked($registration, $performedBy));
+    }
+
+    /**
+     * The registration row is locked and re-read before the amount is worked out, so two
+     * people approving or editing it at the same moment never charge it twice.
+     *
+     * @return array{success: bool, message: string, delta: float}
+     */
+    private function settleLocked(Registration $registration, ?Model $performedBy): array
+    {
+        $this->lockRegistration($registration);
+        $registration->refresh()->load(['student', 'courses.course']);
 
         $delta = $this->outstandingDelta($registration);
 
@@ -109,19 +122,8 @@ class RegistrationBillingService
             return ['success' => true, 'message' => '', 'delta' => 0.0];
         }
 
-        if ($delta > 0 && ! $this->walletService->hasEnoughBalance($registration->student, $delta)) {
-            $balance = number_format($this->walletService->getBalance($registration->student), 2);
-            $needed = number_format($delta, 2);
-
-            return [
-                'success' => false,
-                'message' => "رصيد المحفظة غير كافٍ. المطلوب {$needed} ج.م والرصيد الحالي {$balance} ج.م.",
-                'delta' => $delta,
-            ];
-        }
-
-        DB::transaction(function () use ($registration, $delta, $performedBy) {
-            if ($delta > 0) {
+        if ($delta > 0) {
+            try {
                 $this->walletService->withdraw(
                     student: $registration->student,
                     amount: $delta,
@@ -131,22 +133,33 @@ class RegistrationBillingService
                     reference: $registration,
                     performedBy: $performedBy,
                 );
-            } else {
-                $this->walletService->refund(
-                    student: $registration->student,
-                    amount: abs($delta),
-                    yearId: $registration->year_id,
-                    semester: $registration->semester,
-                    reason: 'استرداد رسوم تسجيل مواد',
-                    reference: $registration,
-                    performedBy: $performedBy,
-                );
-            }
+            } catch (InsufficientWalletBalanceException) {
+                $balance = number_format($this->walletService->getBalance($registration->student), 2);
+                $needed = number_format($delta, 2);
 
-            $registration->forceFill([
-                'charged_amount' => round((float) $registration->charged_amount + $delta, 2),
-            ])->save();
-        });
+                return [
+                    'success' => false,
+                    'message' => "رصيد المحفظة غير كافٍ. المطلوب {$needed} ج.م والرصيد الحالي {$balance} ج.م.",
+                    'delta' => $delta,
+                ];
+            }
+        }
+
+        if ($delta < 0) {
+            $this->walletService->refund(
+                student: $registration->student,
+                amount: abs($delta),
+                yearId: $registration->year_id,
+                semester: $registration->semester,
+                reason: 'استرداد رسوم تسجيل مواد',
+                reference: $registration,
+                performedBy: $performedBy,
+            );
+        }
+
+        $registration->forceFill([
+            'charged_amount' => round((float) $registration->charged_amount + $delta, 2),
+        ])->save();
 
         $amount = number_format(abs($delta), 2);
         $message = $delta > 0
@@ -164,15 +177,16 @@ class RegistrationBillingService
      */
     public function refundAll(Registration $registration, ?Model $performedBy = null, string $reason = 'استرداد رسوم تسجيل مواد بعد رفض التسجيل'): array
     {
-        $registration->refresh()->loadMissing('student');
+        return DB::transaction(function () use ($registration, $performedBy, $reason) {
+            $this->lockRegistration($registration);
+            $registration->refresh()->loadMissing('student');
 
-        $charged = round((float) $registration->charged_amount, 2);
+            $charged = round((float) $registration->charged_amount, 2);
 
-        if ($charged < 0.01) {
-            return ['success' => true, 'message' => '', 'delta' => 0.0];
-        }
+            if ($charged < 0.01) {
+                return ['success' => true, 'message' => '', 'delta' => 0.0];
+            }
 
-        DB::transaction(function () use ($registration, $charged, $performedBy, $reason) {
             $this->walletService->refund(
                 student: $registration->student,
                 amount: $charged,
@@ -184,13 +198,22 @@ class RegistrationBillingService
             );
 
             $registration->forceFill(['charged_amount' => 0])->save();
-        });
 
-        return [
-            'success' => true,
-            'message' => 'تم استرداد '.number_format($charged, 2).' ج.م إلى المحفظة.',
-            'delta' => -$charged,
-        ];
+            return [
+                'success' => true,
+                'message' => 'تم استرداد '.number_format($charged, 2).' ج.م إلى المحفظة.',
+                'delta' => -$charged,
+            ];
+        });
+    }
+
+    /**
+     * Holds the registration row until the surrounding transaction ends, so its charge is
+     * read and changed by one request at a time.
+     */
+    private function lockRegistration(Registration $registration): void
+    {
+        Registration::query()->whereKey($registration->getKey())->lockForUpdate()->first();
     }
 
     /**

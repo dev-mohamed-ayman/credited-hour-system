@@ -115,21 +115,26 @@ class Student extends Authenticatable
         return $this->hasMany(StudentScore::class);
     }
 
+    /**
+     * The next free code for the department this year: prefix + two-digit year + serial.
+     * Deleted students are counted too, as their codes stay taken. Callers creating a
+     * student must hold the department's "student-code:{PREFIX}" lock until it is saved.
+     */
     public static function generateStudentCode(string $prefix): string
     {
         $prefix = strtoupper($prefix);
         $year = date('y');
+        $codePrefix = $prefix.$year;
 
-        $lastStudent = self::where('username', 'like', $prefix.$year.'%')->orderByDesc('username')->first();
+        $lastCode = self::withTrashed()
+            ->where('username', 'like', $codePrefix.'%')
+            ->orderByRaw('LENGTH(username) DESC')
+            ->orderByDesc('username')
+            ->value('username');
 
-        if ($lastStudent) {
-            $lastNumber = (int) substr($lastStudent->username, -4);
-            $newNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
-        } else {
-            $newNumber = '0001';
-        }
+        $lastNumber = $lastCode !== null && ctype_digit($serial = substr($lastCode, strlen($codePrefix))) ? (int) $serial : 0;
 
-        return $prefix.$year.$newNumber;
+        return $codePrefix.str_pad((string) ($lastNumber + 1), 4, '0', STR_PAD_LEFT);
     }
 
     public function section()

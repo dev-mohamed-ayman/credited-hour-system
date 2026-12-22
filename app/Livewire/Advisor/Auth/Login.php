@@ -2,11 +2,14 @@
 
 namespace App\Livewire\Advisor\Auth;
 
+use App\Livewire\Concerns\ThrottlesLoginAttempts;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class Login extends Component
 {
+    use ThrottlesLoginAttempts;
+
     public string $username = '';
 
     public string $password = '';
@@ -33,12 +36,18 @@ class Login extends Component
     {
         $this->validate();
 
+        if ($this->loginIsThrottled('advisor', $this->username, 'username')) {
+            return;
+        }
+
         if (! Auth::guard('advisor')->attempt(['username' => $this->username, 'password' => $this->password, 'is_active' => true], $this->remember)) {
+            $this->recordFailedLogin('advisor', $this->username);
             $this->dispatch('toast', message: 'بيانات الدخول غير صحيحة أو الحساب غير مفعل', type: 'error');
 
             return;
         }
 
+        $this->clearFailedLogins('advisor', $this->username);
         session()->regenerate();
 
         $this->redirect(route('advisor.dashboard'), navigate: false);

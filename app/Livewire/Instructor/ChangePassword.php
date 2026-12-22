@@ -2,13 +2,15 @@
 
 namespace App\Livewire\Instructor;
 
+use App\Livewire\Concerns\ChecksCurrentPassword;
 use App\Models\Instructor;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
 
 class ChangePassword extends Component
 {
+    use ChecksCurrentPassword;
+
     public string $current_password = '';
 
     public string $password = '';
@@ -47,9 +49,7 @@ class ChangePassword extends Component
         /** @var Instructor $instructor */
         $instructor = auth('instructor')->user();
 
-        if (! Hash::check($this->current_password, $instructor->password)) {
-            $this->addError('current_password', 'كلمة المرور الحالية غير صحيحة');
-
+        if (! $this->currentPasswordMatches($instructor, 'instructor')) {
             return;
         }
 

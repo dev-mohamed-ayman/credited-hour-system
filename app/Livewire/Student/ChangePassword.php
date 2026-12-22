@@ -2,12 +2,14 @@
 
 namespace App\Livewire\Student;
 
+use App\Livewire\Concerns\ChecksCurrentPassword;
 use Closure;
-use Illuminate\Support\Facades\Hash;
 use Livewire\Component;
 
 class ChangePassword extends Component
 {
+    use ChecksCurrentPassword;
+
     /**
      * Special characters accepted inside a password.
      */
@@ -51,9 +53,7 @@ class ChangePassword extends Component
 
         $student = auth('student')->user();
 
-        if (! Hash::check($this->current_password, $student->password)) {
-            $this->addError('current_password', 'كلمة المرور الحالية غير صحيحة');
-
+        if (! $this->currentPasswordMatches($student, 'student')) {
             return;
         }
 

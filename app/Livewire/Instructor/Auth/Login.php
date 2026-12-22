@@ -2,15 +2,16 @@
 
 namespace App\Livewire\Instructor\Auth;
 
+use App\Livewire\Concerns\ThrottlesLoginAttempts;
 use App\Models\Instructor;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Livewire\Component;
 
 class Login extends Component
 {
+    use ThrottlesLoginAttempts;
+
     public string $username = '';
 
     public string $password = '';
@@ -37,23 +38,18 @@ class Login extends Component
     {
         $this->validate();
 
-        $throttleKey = 'instructor-login:'.Str::lower($this->username).'|'.request()->ip();
-
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
-            $minutes = (int) ceil(RateLimiter::availableIn($throttleKey) / 60);
-            $this->dispatch('toast', message: "محاولات كثيرة، حاول مرة أخرى بعد {$minutes} دقيقة", type: 'warning');
-
+        if ($this->loginIsThrottled('instructor', $this->username, 'username')) {
             return;
         }
 
         if (! Auth::guard('instructor')->attempt(['username' => $this->username, 'password' => $this->password, 'is_active' => true], $this->remember)) {
-            RateLimiter::hit($throttleKey, 300);
+            $this->recordFailedLogin('instructor', $this->username);
             $this->dispatch('toast', message: 'بيانات الدخول غير صحيحة أو الحساب غير مفعل', type: 'error');
 
             return;
         }
 
-        RateLimiter::clear($throttleKey);
+        $this->clearFailedLogins('instructor', $this->username);
         session()->regenerate();
 
         /** @var Instructor $instructor */

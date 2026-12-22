@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\Semester;
 use App\Enums\WalletTransactionType;
+use App\Exceptions\InsufficientWalletBalanceException;
 use App\Models\Registration;
 use App\Models\RegistrationFee;
 use App\Models\Student;
@@ -60,7 +61,10 @@ class WalletService
 
     /**
      * Withdraw an amount from the student's wallet.
-     * Throws an exception if the balance is insufficient.
+     * The balance is checked with the wallet row locked, so two withdrawals at the same
+     * moment can never take the wallet below zero.
+     *
+     * @throws InsufficientWalletBalanceException
      */
     public function withdraw(
         Student $student,
@@ -71,12 +75,12 @@ class WalletService
         ?Model $reference = null,
         ?Model $performedBy = null
     ): WalletTransaction {
-        if (! $this->hasEnoughBalance($student, $amount)) {
-            throw new \Exception('رصيد المحفظة غير كافٍ.');
-        }
-
         return DB::transaction(function () use ($student, $amount, $yearId, $semester, $reason, $reference, $performedBy) {
-            $wallet = $student->wallet;
+            $wallet = StudentWallet::query()->where('student_id', $student->id)->lockForUpdate()->first();
+
+            if ($wallet === null || round((float) $wallet->balance, 2) < round($amount, 2)) {
+                throw new InsufficientWalletBalanceException('رصيد المحفظة غير كافٍ.');
+            }
 
             $wallet->decrement('balance', $amount);
 

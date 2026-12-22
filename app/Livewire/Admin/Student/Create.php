@@ -18,7 +18,10 @@ use App\Models\StudentScore;
 use App\Models\Year;
 use App\Rules\EgyptianNationalId;
 use App\Rules\PassportNumber;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
@@ -279,7 +282,6 @@ class Create extends Component
             'score' => $certificateTotal > 0
                 ? ['required', 'numeric', 'min:'.($certificateTotal / 2), 'max:'.$certificateTotal]
                 : ['required', 'numeric', 'gt:0'],
-            'username' => ['required', 'unique:students,username'],
             'password' => ['required', 'min:8'],
             'gender' => ['required', 'in:male,female'],
 
@@ -403,49 +405,73 @@ class Create extends Component
         $validated['semester'] = Year::currentSemester()?->value;
         unset($validated['requirements']);
 
-        // Find best academic advisor
-        $advisor = AcademicAdvisor::query()
-            ->where('is_active', true)
-            ->whereHas('assignments', function ($query) use ($validated) {
-                $query->where(function ($q) {
-                    $q->where('department_id', $this->department_id)
-                        ->orWhereNull('department_id');
-                })->where(function ($q) use ($validated) {
-                    $q->where('section_id', $validated['section_id'])
-                        ->orWhereNull('section_id');
-                })->where(function ($q) use ($validated) {
-                    $q->where('level_id', $validated['level_id'])
-                        ->orWhereNull('level_id');
-                });
-            })
-            ->whereColumn('current_students', '<', 'max_students')
-            ->orderBy('current_students')
-            ->first();
+        $department = Department::query()->findOrFail($this->department_id);
 
-        if ($advisor) {
-            $validated['academic_advisor_id'] = $advisor->id;
-            $advisor->increment('current_students');
-        } else {
+        try {
+            $student = Cache::lock('student-code:'.strtoupper((string) $department->code), 15)
+                ->block(10, fn () => $this->createStudent($validated, $department));
+        } catch (LockTimeoutException) {
+            $this->addError('department_id', 'يتم الآن إضافة طالب آخر في نفس التخصص. حاول مرة أخرى بعد لحظات.');
+
+            return;
+        }
+
+        if ($student === null) {
             session()->flash('error', 'لا يوجد مرشد أكاديمي متاح لهذا القسم والشعبة والمستوى. يرجى التواصل مع الإدارة.');
             $this->addError('department_id', 'لا يوجد مرشد أكاديمي متاح لهذا القسم والشعبة والمستوى. يرجى التواصل مع الإدارة.');
 
             return;
         }
 
-        $student = Student::create($validated);
-
-        // Handle requirements
-        foreach ($this->requirements as $reqId => $score) {
-            StudentScore::create([
-                'student_id' => $student->id,
-                'department_requirement_id' => $reqId,
-                'score' => $score,
-            ]);
-        }
-
-        session()->flash('success', 'تم إضافة الطالب بنجاح');
+        session()->flash('success', 'تم إضافة الطالب بنجاح بالكود '.$student->username);
 
         return redirect()->route('students.index');
+    }
+
+    /**
+     * Creates the student with a fresh code, so two staff adding students to the same
+     * department at once never get the same code. Runs while holding the department's
+     * code lock; the advisor row is locked so its capacity is never exceeded.
+     * Returns null when no advisor has room.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function createStudent(array $validated, Department $department): ?Student
+    {
+        return DB::transaction(function () use ($validated, $department) {
+            $advisor = AcademicAdvisor::query()
+                ->where('is_active', true)
+                ->whereHas('assignments', fn ($query) => $query
+                    ->where(fn ($q) => $q->where('department_id', $department->id)->orWhereNull('department_id'))
+                    ->where(fn ($q) => $q->where('section_id', $validated['section_id'])->orWhereNull('section_id'))
+                    ->where(fn ($q) => $q->where('level_id', $validated['level_id'])->orWhereNull('level_id')))
+                ->whereColumn('current_students', '<', 'max_students')
+                ->orderBy('current_students')
+                ->lockForUpdate()
+                ->first();
+
+            if ($advisor === null) {
+                return null;
+            }
+
+            $student = Student::create([
+                ...$validated,
+                'username' => Student::generateStudentCode($department->code),
+                'academic_advisor_id' => $advisor->id,
+            ]);
+
+            $advisor->increment('current_students');
+
+            foreach ($this->requirements as $requirementId => $score) {
+                StudentScore::create([
+                    'student_id' => $student->id,
+                    'department_requirement_id' => $requirementId,
+                    'score' => $score,
+                ]);
+            }
+
+            return $student;
+        });
     }
 
     protected function validationAttributes(): array
