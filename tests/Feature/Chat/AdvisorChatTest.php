@@ -19,6 +19,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -269,3 +270,22 @@ it('authorizes the private broadcast channels per guard', function () {
         ->and($policy->participate(AcademicAdvisor::factory()->create(), $conversation))->toBeFalse()
         ->and($policy->participate(AcademicAdvisor::factory()->create(['is_active' => false]), $conversation))->toBeFalse();
 });
+
+it('refuses a student swapping the conversation id to read another student\'s chat', function () {
+    $otherStudent = Student::factory()->create(['academic_advisor_id' => $this->advisor->id]);
+    $otherConversation = app(ChatService::class)->conversationFor($otherStudent);
+    app(ChatService::class)->sendText($otherConversation, ChatParticipant::ADVISOR, $this->advisor->id, 'رسالة خاصة بطالب آخر');
+
+    Livewire::actingAs($this->student, 'student')
+        ->test(AdvisorChat::class)
+        ->assertDontSee('رسالة خاصة بطالب آخر')
+        ->set('conversationId', $otherConversation->id);
+})->throws(CannotUpdateLockedPropertyException::class);
+
+it('refuses an advisor swapping the conversation id', function () {
+    $conversation = app(ChatService::class)->conversationFor($this->student);
+
+    Livewire::actingAs($this->advisor, 'advisor')
+        ->test(AdvisorInbox::class)
+        ->set('conversationId', $conversation->id);
+})->throws(CannotUpdateLockedPropertyException::class);

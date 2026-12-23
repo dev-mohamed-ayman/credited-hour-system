@@ -8,6 +8,7 @@ use App\Models\AcademicAdvisor;
 use App\Models\ChatConversation;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -26,6 +27,7 @@ class Index extends Component
     #[Url(except: '')]
     public string $search = '';
 
+    #[Locked]
     public ?int $conversationId = null;
 
     public function mount(): void

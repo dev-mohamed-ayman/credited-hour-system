@@ -8,6 +8,7 @@ use App\Models\ChatConversation;
 use App\Models\Student;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -17,6 +18,7 @@ class AdvisorChat extends Component
 {
     use InteractsWithChat;
 
+    #[Locked]
     public ?int $conversationId = null;
 
     public function mount(): void
@@ -59,7 +61,10 @@ class AdvisorChat extends Component
             return null;
         }
 
-        return once(fn () => ChatConversation::query()->with('student')->find($this->conversationId));
+        return once(fn () => ChatConversation::query()
+            ->with('student')
+            ->where('student_id', $this->student()->id)
+            ->find($this->conversationId));
     }
 
     protected function chatParticipant(): ChatParticipant
