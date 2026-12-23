@@ -23,6 +23,11 @@ it('no longer has the unused cgpa column on departments', function () {
     expect(Schema::hasColumn('departments', 'cgpa'))->toBeFalse();
 });
 
+it('no longer has the unused lecture schedule pivot on departments', function () {
+    expect(Schema::hasTable('department_lecture_schedule'))->toBeFalse()
+        ->and(Schema::hasTable('lecture_schedule_section'))->toBeFalse();
+});
+
 it('creates a department from its name and specialization only', function () {
     $this->actingAs($this->admin)
         ->post(route('departments.store'), ['name' => 'شعبة أ', 'specialization_id' => $this->specialization->id])
