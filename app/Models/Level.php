@@ -21,11 +21,11 @@ class Level extends Model
         ];
     }
 
-    protected $blockingRelations = ['sections', 'students'];
+    protected $blockingRelations = ['departments', 'students'];
 
-    public function sections(): BelongsToMany
+    public function departments(): BelongsToMany
     {
-        return $this->belongsToMany(Section::class, 'level_section');
+        return $this->belongsToMany(Department::class, 'department_level');
     }
 
     public function students(): HasMany

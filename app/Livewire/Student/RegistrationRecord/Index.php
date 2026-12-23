@@ -53,7 +53,7 @@ class Index extends Component
 
         $registrations = Registration::query()
             ->where('student_id', $student->id)
-            ->with(['student.level', 'student.section.specialization', 'year', 'courses.course', 'approvedByUser', 'approvedByAdvisor'])
+            ->with(['student.level', 'student.department.specialization', 'year', 'courses.course', 'approvedByUser', 'approvedByAdvisor'])
             ->when($this->searchYear, fn ($query) => $query->where('year_id', $this->searchYear))
             ->when($this->searchSemester, fn ($query) => $query->where('semester', $this->searchSemester))
             ->orderBy($this->sortField, $this->sortDirection)

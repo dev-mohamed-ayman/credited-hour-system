@@ -4,7 +4,7 @@
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">قائمة الشعب</h5>
-            <a class="btn btn-primary waves-effect waves-light" href="{{ route('sections.create') }}">
+            <a class="btn btn-primary waves-effect waves-light" href="{{ route('departments.create') }}">
                 <i class="fa-solid fa-plus me-1"></i> إضافة شعبة
             </a>
         </div>
@@ -20,27 +20,27 @@
                     </tr>
                 </thead>
                 <tbody class="table-border-bottom-0">
-                    @forelse($sections as $section)
+                    @forelse($departments as $department)
                         <tr>
                             <td class="text-center">{{ $loop->iteration }}</td>
                             <td>
-                                <span class="fw-bold text-primary">{{ $section->name }}</span>
+                                <span class="fw-bold text-primary">{{ $department->name }}</span>
                             </td>
                             <td>
-                                <span class="badge bg-label-secondary">{{ $section->specialization->name }}</span>
+                                <span class="badge bg-label-secondary">{{ $department->specialization->name }}</span>
                             </td>
                             <td class="text-center">
-                                <a class="btn btn-sm btn-success" href="{{ route('sections.edit', $section->id) }}">
+                                <a class="btn btn-sm btn-success" href="{{ route('departments.edit', $department->id) }}">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </a>
                                 <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal"
-                                    data-bs-target="#deleteModal{{ $section->id }}">
+                                    data-bs-target="#deleteModal{{ $department->id }}">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </td>
                         </tr>
                         <!-- Modal Delete -->
-                        <div class="modal fade" id="deleteModal{{ $section->id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal fade" id="deleteModal{{ $department->id }}" tabindex="-1" aria-hidden="true">
                             <div class="modal-dialog modal-dialog-centered" role="document">
                                 <div class="modal-content">
                                     <div class="modal-header">
@@ -48,7 +48,7 @@
                                         <button type="button" class="btn-close" data-bs-dismiss="modal"
                                             aria-label="Close"></button>
                                     </div>
-                                    <form action="{{ route('sections.destroy', $section->id) }}" method="POST">
+                                    <form action="{{ route('departments.destroy', $department->id) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
                                         <div class="modal-body">
@@ -57,7 +57,7 @@
                                             </div>
                                             <div class="text-center">
                                                 <p>هل أنت متأكد من حذف الشعبة: <br>
-                                                    <strong class="text-danger">{{ $section->name }}</strong>؟
+                                                    <strong class="text-danger">{{ $department->name }}</strong>؟
                                                 </p>
                                                 <small class="text-muted">هذا الإجراء لا يمكن التراجع عنه.</small>
                                             </div>

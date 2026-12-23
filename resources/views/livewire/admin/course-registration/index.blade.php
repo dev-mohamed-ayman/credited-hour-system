@@ -46,7 +46,7 @@
                         <span class="mx-2">|</span>
                         الفرقة: {{ $student->level?->name ?? '—' }}
                         <span class="mx-2">|</span>
-                        التخصص: {{ $student->section?->specialization?->name ?? '—' }}
+                        التخصص: {{ $student->department?->specialization?->name ?? '—' }}
                         <span class="mx-2">|</span>
                         الترم الحالي: {{ $currentSemester?->label() ?? '—' }}
                     </div>

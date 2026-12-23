@@ -69,25 +69,25 @@
                             @error('selectedSpecializations') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                         </div>
 
-                        <!-- Sections -->
+                        <!-- Departments -->
                         <div class="mb-4">
                             <label class="form-label d-block fw-bold mb-2">الشعب</label>
                             <div class="row g-3">
                                 <div class="col-md-3">
                                     <div class="form-check custom-option custom-option-basic">
                                         <label class="form-check-label custom-option-content" for="sect_all">
-                                            <input class="form-check-input" type="checkbox" wire:model.live="selectedSections" value="all" id="sect_all" {{ empty($selectedSpecializations) ? 'disabled' : '' }}>
+                                            <input class="form-check-input" type="checkbox" wire:model.live="selectedDepartments" value="all" id="sect_all" {{ empty($selectedSpecializations) ? 'disabled' : '' }}>
                                             <span class="custom-option-header">
                                                 <span class="h6 mb-0">الكل</span>
                                             </span>
                                         </label>
                                     </div>
                                 </div>
-                                @foreach($this->availableSections as $sect)
+                                @foreach($this->availableDepartments as $sect)
                                     <div class="col-md-3">
                                         <div class="form-check custom-option custom-option-basic">
                                             <label class="form-check-label custom-option-content" for="sect_{{ $sect->id }}">
-                                                <input class="form-check-input" type="checkbox" wire:model.live="selectedSections" value="{{ $sect->id }}" id="sect_{{ $sect->id }}" {{ in_array('all', $selectedSections) ? 'disabled' : '' }}>
+                                                <input class="form-check-input" type="checkbox" wire:model.live="selectedDepartments" value="{{ $sect->id }}" id="sect_{{ $sect->id }}" {{ in_array('all', $selectedDepartments) ? 'disabled' : '' }}>
                                                 <span class="custom-option-header">
                                                     <span class="h6 mb-0">{{ $sect->name }}</span>
                                                 </span>
@@ -99,7 +99,7 @@
                                     </div>
                                 @endforeach
                             </div>
-                            @error('selectedSections') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                            @error('selectedDepartments') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                         </div>
 
                         <!-- Levels -->
@@ -109,7 +109,7 @@
                                 <div class="col-md-3">
                                     <div class="form-check custom-option custom-option-basic">
                                         <label class="form-check-label custom-option-content" for="lvl_all">
-                                            <input class="form-check-input" type="checkbox" wire:model.live="selectedLevels" value="all" id="lvl_all" {{ empty($selectedSections) ? 'disabled' : '' }}>
+                                            <input class="form-check-input" type="checkbox" wire:model.live="selectedLevels" value="all" id="lvl_all" {{ empty($selectedDepartments) ? 'disabled' : '' }}>
                                             <span class="custom-option-header">
                                                 <span class="h6 mb-0">الكل</span>
                                             </span>

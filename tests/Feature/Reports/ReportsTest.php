@@ -68,7 +68,7 @@ function rptStudent(array $world, string $username, string $name, array $attribu
         'username' => $username,
         'password' => bcrypt('password'),
         'plain_password' => 'password',
-        'section_id' => $world['section']->id,
+        'department_id' => $world['department']->id,
         'level_id' => $world['level']->id,
         'year_id' => $world['year']->id,
         'semester' => Semester::FIRST->value,

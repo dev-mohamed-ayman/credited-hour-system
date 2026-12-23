@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Section extends Model
+class Department extends Model
 {
     use HasDeletionGuards;
 
@@ -23,12 +23,12 @@ class Section extends Model
 
     public function levels(): BelongsToMany
     {
-        return $this->belongsToMany(Level::class, 'level_section');
+        return $this->belongsToMany(Level::class, 'department_level');
     }
 
     public function certificateTypes(): BelongsToMany
     {
-        return $this->belongsToMany(CertificateType::class, 'certificate_type_section');
+        return $this->belongsToMany(CertificateType::class, 'certificate_type_department');
     }
 
     public function students(): HasMany

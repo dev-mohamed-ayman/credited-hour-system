@@ -65,7 +65,7 @@ class UnregisteredStudentsReport extends TableReport
     public function rows(): array
     {
         return $this->filterStudents(Student::query())
-            ->with(['level', 'section.specialization'])
+            ->with(['level', 'department.specialization'])
             ->when($this->studentStatus !== '', fn (Builder $q) => $q->where('students.status', $this->studentStatus))
             ->whereDoesntHave('registrations', fn (Builder $q) => $q
                 ->where('year_id', $this->yearId)
@@ -78,7 +78,7 @@ class UnregisteredStudentsReport extends TableReport
                 'username' => $student->username,
                 'name' => $student->name,
                 'level' => $student->level?->name,
-                'specialization' => $student->section?->specialization?->name,
+                'specialization' => $student->department?->specialization?->name,
                 'study_status' => $student->study_status?->label(),
                 'status' => $student->status?->label(),
                 'phone' => $student->phone,

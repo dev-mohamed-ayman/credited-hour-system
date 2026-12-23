@@ -13,7 +13,7 @@ class CourseController extends Controller
     {
         abort_unless(auth()->user()->can('courses.view'), 403);
 
-        $courses = Course::with(['specialization', 'level', 'sections'])->latest()->get();
+        $courses = Course::with(['specialization', 'level', 'departments'])->latest()->get();
 
         return view('admin.pages.course.index', compact('courses'));
     }
@@ -29,7 +29,7 @@ class CourseController extends Controller
     {
         abort_unless(auth()->user()->can('courses.edit'), 403);
 
-        $course->load(['prerequisites', 'sections', 'level']);
+        $course->load(['prerequisites', 'departments', 'level']);
 
         return view('admin.pages.course.edit', compact('course'));
     }

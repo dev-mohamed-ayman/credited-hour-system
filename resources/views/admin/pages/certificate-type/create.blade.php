@@ -56,26 +56,26 @@
                     <hr>
                     <label class="form-label d-block mb-3">الشعب المتاحة لهذه الشهادة</label>
                     <div class="row g-3">
-                        @foreach($sections as $section)
+                        @foreach($departments as $department)
                             <div class="col-md-4 col-sm-6">
                                 <div class="form-check custom-option custom-option-basic h-100">
                                     <label class="form-check-label custom-option-content"
-                                        for="sec{{ $section->id }}">
-                                        <input class="form-check-input" type="checkbox" name="section_ids[]"
-                                            value="{{ $section->id }}" id="sec{{ $section->id }}"
-                                            {{ in_array($section->id, old('section_ids', [])) ? 'checked' : '' }} />
+                                        for="sec{{ $department->id }}">
+                                        <input class="form-check-input" type="checkbox" name="department_ids[]"
+                                            value="{{ $department->id }}" id="sec{{ $department->id }}"
+                                            {{ in_array($department->id, old('department_ids', [])) ? 'checked' : '' }} />
                                         <span class="custom-option-header mb-1">
-                                            <span class="h6 mb-0">{{ $section->name }}</span>
+                                            <span class="h6 mb-0">{{ $department->name }}</span>
                                         </span>
                                         <span class="custom-option-body">
-                                            <small class="text-muted">التخصص: {{ $section->specialization->name }}</small>
+                                            <small class="text-muted">التخصص: {{ $department->specialization->name }}</small>
                                         </span>
                                     </label>
                                 </div>
                             </div>
                         @endforeach
                     </div>
-                    @error('section_ids')
+                    @error('department_ids')
                         <div class="text-danger small mt-2">{{ $message }}</div>
                     @enderror
                 </div>

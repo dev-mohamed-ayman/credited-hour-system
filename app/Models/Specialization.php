@@ -10,15 +10,16 @@ class Specialization extends Model
     use HasDeletionGuards;
 
     protected $fillable = ['name', 'code', 'course_code'];
-    protected $blockingRelations = ['sections', 'requirements'];
+
+    protected $blockingRelations = ['departments', 'requirements'];
 
     public function requirements()
     {
         return $this->hasMany(SpecializationRequirement::class);
     }
 
-    public function sections()
+    public function departments()
     {
-        return $this->hasMany(Section::class);
+        return $this->hasMany(Department::class);
     }
 }

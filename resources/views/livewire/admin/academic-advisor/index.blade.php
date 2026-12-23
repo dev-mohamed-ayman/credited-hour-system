@@ -99,14 +99,14 @@
                         </td>
                         <td>
                             @php
-                                $allSections = $advisor->assignments->pluck('section_id')->unique();
-                                $hasAllSections = $allSections->contains(null);
+                                $allDepartments = $advisor->assignments->pluck('department_id')->unique();
+                                $hasAllDepartments = $allDepartments->contains(null);
                             @endphp
-                            @if($hasAllSections)
+                            @if($hasAllDepartments)
                                 <span class="badge bg-label-primary">الكل</span>
                             @else
                                 <div class="d-flex flex-wrap gap-1">
-                                    @foreach($advisor->assignments->pluck('section.name')->unique()->filter() as $name)
+                                    @foreach($advisor->assignments->pluck('department.name')->unique()->filter() as $name)
                                         <span class="badge bg-label-info">{{ $name }}</span>
                                     @endforeach
                                     @if($advisor->assignments->isEmpty())

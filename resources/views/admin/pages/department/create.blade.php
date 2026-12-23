@@ -5,7 +5,7 @@
         <div class="card-header">
             <h5 class="mb-0">إضافة شعبة جديدة</h5>
         </div>
-        <form action="{{ route('sections.store') }}" method="POST">
+        <form action="{{ route('departments.store') }}" method="POST">
             @csrf
             <div class="card-body">
                 <div class="form-group mb-3">
@@ -33,7 +33,7 @@
             </div>
             <div class="card-footer">
                 <button type="submit" class="btn btn-primary">حفظ</button>
-                <a href="{{ route('sections.index') }}" class="btn btn-label-secondary">إلغاء</a>
+                <a href="{{ route('departments.index') }}" class="btn btn-label-secondary">إلغاء</a>
             </div>
         </form>
     </div>

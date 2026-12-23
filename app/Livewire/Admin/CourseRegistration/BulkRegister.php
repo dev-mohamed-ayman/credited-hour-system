@@ -3,8 +3,8 @@
 namespace App\Livewire\Admin\CourseRegistration;
 
 use App\Enums\Semester;
+use App\Models\Department;
 use App\Models\Level;
-use App\Models\Section;
 use App\Models\Specialization;
 use App\Models\Year;
 use App\Services\BulkCourseRegistrationService;
@@ -15,14 +15,14 @@ class BulkRegister extends Component
 {
     public ?int $specializationId = null;
 
-    public ?int $sectionId = null;
+    public ?int $departmentId = null;
 
     /** @var array{registered: array<int, array{code: string, name: string, courses: int}>, skipped: array<int, array{code: string, name: string, reason: string}>}|null */
     public ?array $result = null;
 
     public function updatedSpecializationId(): void
     {
-        $this->sectionId = null;
+        $this->departmentId = null;
     }
 
     public function register(BulkCourseRegistrationService $service): void
@@ -31,7 +31,7 @@ class BulkRegister extends Component
 
         $this->validate([
             'specializationId' => ['nullable', 'integer', 'exists:specializations,id'],
-            'sectionId' => ['nullable', 'integer', 'exists:sections,id'],
+            'departmentId' => ['nullable', 'integer', 'exists:departments,id'],
         ]);
 
         $year = Year::current();
@@ -56,7 +56,7 @@ class BulkRegister extends Component
             $semester,
             $firstLevel->id,
             $this->specializationId ?: null,
-            $this->sectionId ?: null,
+            $this->departmentId ?: null,
         );
 
         $this->dispatch('toast', [
@@ -77,7 +77,7 @@ class BulkRegister extends Component
             'currentSemester' => Year::currentSemester(),
             'firstLevel' => $this->firstLevel(),
             'specializations' => Specialization::orderBy('name')->get(['id', 'name']),
-            'sections' => Section::query()
+            'departments' => Department::query()
                 ->when($this->specializationId, fn ($query) => $query->where('specialization_id', $this->specializationId))
                 ->orderBy('name')
                 ->get(['id', 'name']),

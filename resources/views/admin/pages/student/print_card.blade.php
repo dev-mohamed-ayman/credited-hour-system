@@ -140,12 +140,12 @@
                 <div><span style="margin-left: 12px;">كود الطالب </span><span id="code"> {{$student->username}}</span></div>
                 @endif
                 
-                @if(optional($settings)->card_show_specialization && $student->section && $student->section->specialization)
-                <div><span style="margin-left: 12px;">التخصص </span><span>{{$student->section->specialization->name}}</span></div>
+                @if(optional($settings)->card_show_specialization && $student->department && $student->department->specialization)
+                <div><span style="margin-left: 12px;">التخصص </span><span>{{$student->department->specialization->name}}</span></div>
                 @endif
                 
-                @if(optional($settings)->card_show_section && $student->section)
-                <div><span style="margin-left: 12px;">الشعبة </span><span>{{$student->section->name}}</span></div>
+                @if(optional($settings)->card_show_department && $student->department)
+                <div><span style="margin-left: 12px;">الشعبة </span><span>{{$student->department->name}}</span></div>
                 @endif
                 
                 @if(optional($settings)->card_show_level && $student->level)

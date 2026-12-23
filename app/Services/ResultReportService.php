@@ -50,9 +50,9 @@ class ResultReportService
     {
         $ranked = Student::query()
             ->active()
-            ->when($specializationId, fn (Builder $query) => $query->whereHas('section', fn (Builder $section) => $section->where('specialization_id', $specializationId)))
+            ->when($specializationId, fn (Builder $query) => $query->whereHas('department', fn (Builder $department) => $department->where('specialization_id', $specializationId)))
             ->when($levelId, fn (Builder $query) => $query->where('level_id', $levelId))
-            ->with([...GpaCalculator::relations(), 'level', 'section.specialization'])
+            ->with([...GpaCalculator::relations(), 'level', 'department.specialization'])
             ->get()
             ->map(function (Student $student) {
                 $standing = $this->gpaCalculator->cumulative($student);

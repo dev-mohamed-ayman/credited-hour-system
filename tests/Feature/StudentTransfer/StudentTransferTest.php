@@ -24,9 +24,9 @@ test('a transfer request freezes where the student currently stands', function (
 
     expect($request->status)->toBe(TransferRequestStatus::PENDING)
         ->and($request->from_specialization_id)->toBe($world['specialization']->id)
-        ->and($request->from_section_id)->toBe($world['section']->id)
+        ->and($request->from_department_id)->toBe($world['department']->id)
         ->and($request->to_specialization_id)->toBe($world['targetSpecialization']->id)
-        ->and($request->to_section_id)->toBe($world['targetSection']->id)
+        ->and($request->to_department_id)->toBe($world['targetDepartment']->id)
         ->and($request->year_id)->toBe($world['year']->id)
         ->and($request->semester)->toBe(Semester::FIRST)
         ->and($request->created_by_user_id)->toBe($world['admin']->id);
@@ -39,12 +39,12 @@ test('a student cannot have two pending transfer requests', function () {
     makeRequest($world);
 })->throws(TransferRequestException::class, 'يوجد طلب تحويل قيد المراجعة بالفعل لهذا الطالب.');
 
-test('a transfer to the same section and level is refused', function () {
+test('a transfer to the same department and level is refused', function () {
     $world = transferWorld();
 
     app(StudentTransferService::class)->create(
         student: $world['student'],
-        toSectionId: $world['section']->id,
+        toDepartmentId: $world['department']->id,
         toLevelId: $world['level']->id,
         reason: null,
         actor: $world['admin'],
@@ -141,13 +141,13 @@ test('every refund is traceable to the record it reverses and the admin who appr
         ->and((float) $transaction->amount)->toBe(2000.0);
 });
 
-test('approving moves the student to the new section and level', function () {
+test('approving moves the student to the new department and level', function () {
     $world = transferWorld();
     $newLevel = \App\Models\Level::create(['name' => 'الفرقة الثانية']);
 
     $request = app(StudentTransferService::class)->create(
         student: $world['student'],
-        toSectionId: $world['targetSection']->id,
+        toDepartmentId: $world['targetDepartment']->id,
         toLevelId: $newLevel->id,
         reason: null,
         actor: $world['admin'],
@@ -157,7 +157,7 @@ test('approving moves the student to the new section and level', function () {
 
     $student = $world['student']->refresh();
 
-    expect($student->section_id)->toBe($world['targetSection']->id)
+    expect($student->department_id)->toBe($world['targetDepartment']->id)
         ->and($student->level_id)->toBe($newLevel->id)
         ->and($student->specializationId())->toBe($world['targetSpecialization']->id);
 });
@@ -244,7 +244,7 @@ test('rejecting moves no money and leaves the student where they are', function 
 
     expect($request->status)->toBe(TransferRequestStatus::REJECTED)
         ->and($request->rejection_reason)->toBe('المستندات غير مكتملة')
-        ->and($world['student']->refresh()->section_id)->toBe($world['section']->id)
+        ->and($world['student']->refresh()->department_id)->toBe($world['department']->id)
         ->and($registration->refresh()->status)->toBe(RegistrationStatus::APPROVED)
         ->and($ticket->refresh()->status)->toBe('paid')
         ->and(app(WalletService::class)->getBalance($world['student']))->toBe(3900.0);

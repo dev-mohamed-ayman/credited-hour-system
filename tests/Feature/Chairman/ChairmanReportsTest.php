@@ -48,7 +48,7 @@ function chairmanStudent(array $world, string $username, ?string $studyStatus, s
         'username' => $username,
         'password' => bcrypt('password'),
         'plain_password' => 'password',
-        'section_id' => $world['section']->id,
+        'department_id' => $world['department']->id,
         'level_id' => $world['level']->id,
         'year_id' => $world['year']->id,
         'semester' => Semester::FIRST->value,
@@ -92,7 +92,7 @@ function chairmanTicket(Student $student, Year $year, string $feeType, float $gr
         'payment_method' => $status === 'paid' ? 'cash' : null,
         'year_id' => $year->id,
         'semester' => Semester::FIRST->value,
-        'specialization_id' => $student->section->specialization_id,
+        'specialization_id' => $student->department->specialization_id,
         'level_id' => $student->level_id,
         'paid_at' => $status === 'paid' ? ($paidAt ?? now()) : null,
     ]);

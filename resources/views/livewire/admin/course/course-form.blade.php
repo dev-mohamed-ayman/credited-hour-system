@@ -110,7 +110,7 @@
                 @endif
             </div>
 
-            <!-- Sections -->
+            <!-- Departments -->
             <div class="form-group col-12 mb-4">
                 <label class="form-label fw-bold d-block mb-2">
                     اختيار الشعب المرتبطة 
@@ -121,14 +121,14 @@
                 
                 @if($specialization_id)
                     <div class="row g-3">
-                        @forelse($sections as $section)
+                        @forelse($departments as $department)
                             <div class="col-md-4 col-sm-6">
-                                <div class="form-check custom-option custom-option-basic h-100 {{ in_array($section->id, $section_ids) ? 'checked' : '' }}">
-                                    <label class="form-check-label custom-option-content" for="section_{{ $section->id }}">
-                                        <input class="form-check-input" type="checkbox" wire:model="section_ids"
-                                               value="{{ $section->id }}" id="section_{{ $section->id }}">
+                                <div class="form-check custom-option custom-option-basic h-100 {{ in_array($department->id, $department_ids) ? 'checked' : '' }}">
+                                    <label class="form-check-label custom-option-content" for="department_{{ $department->id }}">
+                                        <input class="form-check-input" type="checkbox" wire:model="department_ids"
+                                               value="{{ $department->id }}" id="department_{{ $department->id }}">
                                         <span class="custom-option-header">
-                                            <span class="h6 mb-0">{{ $section->name }}</span>
+                                            <span class="h6 mb-0">{{ $department->name }}</span>
                                             <i class="ti tabler-circle-check text-primary"></i>
                                         </span>
                                     </label>
@@ -141,7 +141,7 @@
                             </div>
                         @endforelse
                     </div>
-                    @error('section_ids')
+                    @error('department_ids')
                     <div class="text-danger small mt-2">{{ $message }}</div>
                     @enderror
                 @else

@@ -49,7 +49,7 @@ function openStudentForm(User $admin, array $world, string $name, string $nation
         ->set('name', $name)
         ->set('national_id', $nationalId)
         ->set('specialization_id', $world['specialization']->id)
-        ->set('section_id', $world['section']->id)
+        ->set('department_id', $world['department']->id)
         ->set('level_id', $world['level']->id)
         ->set('certificate_type_id', CertificateType::query()->value('id'))
         ->set('score', 300);

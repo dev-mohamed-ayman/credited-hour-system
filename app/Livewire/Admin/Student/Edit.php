@@ -6,9 +6,9 @@ use App\Models\AcademicAdvisor;
 use App\Models\CertificateType;
 use App\Models\City;
 use App\Models\Country;
+use App\Models\Department;
 use App\Models\Level;
 use App\Models\Nationality;
-use App\Models\Section;
 use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\StudentScore;
@@ -82,7 +82,7 @@ class Edit extends Component
 
     public $specialization_id;
 
-    public $section_id;
+    public $department_id;
 
     public $level_id;
 
@@ -135,17 +135,17 @@ class Edit extends Component
         $this->application_category = $student->application_category?->value;
         $this->status = $student->status?->value;
         $this->status_notes = $student->status_notes;
-        $this->section_id = $student->section_id;
+        $this->department_id = $student->department_id;
         $this->level_id = $student->level_id;
         $this->study_status = $student->study_status?->value;
         $this->username = $student->username;
         $this->year_id = $student->year_id;
         $this->semester = $student->semester?->value;
 
-        if ($this->section_id) {
-            $section = Section::find($this->section_id);
-            if ($section) {
-                $this->specialization_id = $section->specialization_id;
+        if ($this->department_id) {
+            $department = Department::find($this->department_id);
+            if ($department) {
+                $this->specialization_id = $department->specialization_id;
             }
         }
 
@@ -203,15 +203,15 @@ class Edit extends Component
     }
 
     #[Computed]
-    public function sections()
+    public function departments()
     {
-        return $this->specialization_id ? Section::where('specialization_id', $this->specialization_id)->get() : collect();
+        return $this->specialization_id ? Department::where('specialization_id', $this->specialization_id)->get() : collect();
     }
 
     #[Computed]
     public function levels()
     {
-        return $this->section_id ? Level::whereHas('sections', fn ($q) => $q->where('section_id', $this->section_id))->get() : collect();
+        return $this->department_id ? Level::whereHas('departments', fn ($q) => $q->where('department_id', $this->department_id))->get() : collect();
     }
 
     #[Computed]
@@ -249,25 +249,25 @@ class Edit extends Component
 
     public function updatedSpecializationId($value)
     {
-        $this->section_id = null;
+        $this->department_id = null;
         $this->level_id = null;
         $this->dispatch('specialization-updated');
 
         if ($value) {
-            $sections = Section::where('specialization_id', $value)->get(['id', 'name'])->toArray();
-            $this->dispatch('sections-loaded', sections: $sections);
+            $departments = Department::where('specialization_id', $value)->get(['id', 'name'])->toArray();
+            $this->dispatch('departments-loaded', departments: $departments);
         } else {
-            $this->dispatch('sections-loaded', sections: []);
+            $this->dispatch('departments-loaded', departments: []);
         }
     }
 
-    public function updatedSectionId($value)
+    public function updatedDepartmentId($value)
     {
         $this->level_id = null;
-        $this->dispatch('section-updated');
+        $this->dispatch('department-updated');
 
         if ($value) {
-            $levels = Level::whereHas('sections', fn ($q) => $q->where('section_id', $value))->get(['id', 'name'])->toArray();
+            $levels = Level::whereHas('departments', fn ($q) => $q->where('department_id', $value))->get(['id', 'name'])->toArray();
             $this->dispatch('levels-loaded', levels: $levels);
         } else {
             $this->dispatch('levels-loaded', levels: []);
@@ -282,7 +282,7 @@ class Edit extends Component
             'name' => 'required|string|max:255',
             'national_id' => 'required|string|unique:students,national_id,'.$this->student->id,
             'specialization_id' => 'required|exists:specializations,id',
-            'section_id' => 'required|exists:sections,id',
+            'department_id' => 'required|exists:departments,id',
             'level_id' => 'required|exists:levels,id',
             'certificate_type_id' => 'required|exists:certificate_types,id',
             'score' => 'required|numeric|min:0',
@@ -377,8 +377,8 @@ class Edit extends Component
         unset($validated['specialization_id']);
         unset($validated['requirements']);
 
-        // Handle Academic Advisor re-assignment if section or level changed
-        if ($this->student->section_id != $validated['section_id'] || $this->student->level_id != $validated['level_id']) {
+        // Handle Academic Advisor re-assignment if department or level changed
+        if ($this->student->department_id != $validated['department_id'] || $this->student->level_id != $validated['level_id']) {
             // Decrement old advisor's count
             if ($this->student->academicAdvisor) {
                 $this->student->academicAdvisor->decrement('current_students');
@@ -391,8 +391,8 @@ class Edit extends Component
                         $q->where('specialization_id', $this->specialization_id)
                             ->orWhereNull('specialization_id');
                     })->where(function ($q) use ($validated) {
-                        $q->where('section_id', $validated['section_id'])
-                            ->orWhereNull('section_id');
+                        $q->where('department_id', $validated['department_id'])
+                            ->orWhereNull('department_id');
                     })->where(function ($q) use ($validated) {
                         $q->where('level_id', $validated['level_id'])
                             ->orWhereNull('level_id');

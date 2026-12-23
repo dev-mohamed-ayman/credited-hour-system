@@ -129,7 +129,7 @@
                             <li class="d-flex align-items-center gap-2 mb-2">
                                 <i class="ti tabler-subtask text-warning"></i>
                                 <span class="fw-medium small">الشعبة:</span>
-                                <span class="small text-muted ms-auto">{{ $student->section?->name ?? 'غير محدد' }}</span>
+                                <span class="small text-muted ms-auto">{{ $student->department?->name ?? 'غير محدد' }}</span>
                             </li>
                             <li class="d-flex align-items-center gap-2 mb-2">
                                 <i class="ti tabler-user-check text-success"></i>
@@ -219,7 +219,7 @@
                                 </div>
                             </div>
 
-                            {{-- Section (specialization) --}}
+                            {{-- Department (specialization) --}}
                             <div class="col-md-6">
                                 <div class="d-flex align-items-center gap-3">
                                     <div class="avatar flex-shrink-0">
@@ -229,7 +229,7 @@
                                     </div>
                                     <div>
                                         <small class="text-muted d-block">الشعبة</small>
-                                        <span class="fw-medium text-heading">{{ $student->section?->name ?? 'غير محدد' }}</span>
+                                        <span class="fw-medium text-heading">{{ $student->department?->name ?? 'غير محدد' }}</span>
                                     </div>
                                 </div>
                             </div>

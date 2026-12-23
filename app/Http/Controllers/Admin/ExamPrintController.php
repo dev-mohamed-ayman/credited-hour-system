@@ -28,7 +28,7 @@ class ExamPrintController extends Controller
             ->get();
 
         $members = $committee->members()
-            ->with(['student:id,name,username,section_id', 'student.section:id,name'])
+            ->with(['student:id,name,username,department_id', 'student.department:id,name'])
             ->orderBy('seat_number')
             ->get();
 

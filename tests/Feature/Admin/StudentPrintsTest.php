@@ -88,6 +88,19 @@ it('prints the exam committee seat on the certificate, not the high school seat 
         ->assertDontSee('HS-998877');
 });
 
+it('prints the study language from the student specialization on the certificate', function (string $specializationName, string $language, string $otherLanguage) {
+    Setting::query()->firstOrFail()->update(['cert_show_specialization' => true]);
+    $this->world['specialization']->update(['name' => $specializationName]);
+
+    $this->actingAs($this->admin)
+        ->post(route('print.certificates.print'), ['student_ids' => [$this->student->id]])
+        ->assertSee("باللغة {$language}")
+        ->assertDontSee("باللغة {$otherLanguage}");
+})->with([
+    'arabic' => ['عربي', 'العربية', 'الانجليزية'],
+    'english' => ['انجليزي', 'الانجليزية', 'العربية'],
+]);
+
 it('prints the current term committee seat on the admin seat cards', function () {
     $this->student->update(['seat_number' => 'HS-998877']);
     printsCommitteeSeat($this->world, $this->student, 1234);
@@ -113,7 +126,7 @@ it('numbers the current term committee seats alphabetically from the start numbe
     Livewire::actingAs($this->admin)
         ->test(SeatNumbers::class)
         ->set('specialization_id', $this->world['specialization']->id)
-        ->set('section_id', $this->world['section']->id)
+        ->set('department_id', $this->world['department']->id)
         ->set('level_id', $this->world['level']->id)
         ->set('start_seat_number', 100001)
         ->call('generate')

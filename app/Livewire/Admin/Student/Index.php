@@ -3,9 +3,9 @@
 namespace App\Livewire\Admin\Student;
 
 use App\Models\CertificateType;
+use App\Models\Department;
 use App\Models\Level;
 use App\Models\Nationality;
-use App\Models\Section;
 use App\Models\Specialization;
 use App\Models\Student;
 use Livewire\Attributes\Computed;
@@ -15,7 +15,7 @@ use Livewire\WithPagination;
 
 /**
  * @property-read \Illuminate\Database\Eloquent\Collection $specializations
- * @property-read \Illuminate\Database\Eloquent\Collection $sections
+ * @property-read \Illuminate\Database\Eloquent\Collection $departments
  * @property-read \Illuminate\Database\Eloquent\Collection $levels
  * @property-read \Illuminate\Database\Eloquent\Collection $nationalities
  * @property-read \Illuminate\Database\Eloquent\Collection $certificateTypes
@@ -35,7 +35,7 @@ class Index extends Component
     public $specialization_id = '';
 
     #[Url(except: '')]
-    public $section_id = '';
+    public $department_id = '';
 
     #[Url(except: '')]
     public $level_id = '';
@@ -136,7 +136,7 @@ class Index extends Component
         $this->reset([
             'search',
             'specialization_id',
-            'section_id',
+            'department_id',
             'level_id',
             'gender',
             'nationality_id',
@@ -152,7 +152,7 @@ class Index extends Component
     public function updated($property): void
     {
         if (in_array($property, [
-            'search', 'perPage', 'specialization_id', 'section_id', 'level_id',
+            'search', 'perPage', 'specialization_id', 'department_id', 'level_id',
             'gender', 'nationality_id', 'certificate_type_id',
             'application_category', 'status', 'study_status', 'academic_advisor_id',
         ])) {
@@ -167,9 +167,9 @@ class Index extends Component
     }
 
     #[Computed]
-    public function sections()
+    public function departments()
     {
-        return $this->specialization_id ? Section::where('specialization_id', $this->specialization_id)->get() : Section::all();
+        return $this->specialization_id ? Department::where('specialization_id', $this->specialization_id)->get() : Department::all();
     }
 
     #[Computed]
@@ -200,7 +200,7 @@ class Index extends Component
     {
         if (! auth()->user()->can('students.filter')) {
             $this->reset([
-                'specialization_id', 'section_id', 'level_id', 'gender', 'nationality_id',
+                'specialization_id', 'department_id', 'level_id', 'gender', 'nationality_id',
                 'certificate_type_id', 'application_category', 'status', 'study_status',
                 'academic_advisor_id', 'showFilters',
             ]);
@@ -217,12 +217,12 @@ class Index extends Component
                 });
             })
             ->when($this->specialization_id, function ($query) {
-                $query->whereHas('section', function ($q) {
+                $query->whereHas('department', function ($q) {
                     $q->where('specialization_id', $this->specialization_id);
                 });
             })
-            ->when($this->section_id, function ($query) {
-                $query->where('section_id', $this->section_id);
+            ->when($this->department_id, function ($query) {
+                $query->where('department_id', $this->department_id);
             })
             ->when($this->level_id, function ($query) {
                 $query->where('level_id', $this->level_id);
@@ -248,7 +248,7 @@ class Index extends Component
             ->when($this->academic_advisor_id, function ($query) {
                 $query->where('academic_advisor_id', $this->academic_advisor_id);
             })
-            ->with(['level', 'section.specialization', 'academicAdvisor', 'country', 'city', 'nationality', 'certificateType', 'scores.requirement', 'year'])
+            ->with(['level', 'department.specialization', 'academicAdvisor', 'country', 'city', 'nationality', 'certificateType', 'scores.requirement', 'year'])
             ->orderBy($this->sortField, $this->sortDirection)
             ->paginate($this->perPage);
 

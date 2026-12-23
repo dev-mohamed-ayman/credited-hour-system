@@ -36,12 +36,12 @@
                 <div class="col-md-4">
                     <small class="text-muted d-block mb-1">من</small>
                     <h6 class="mb-0">{{ $transferRequest->fromSpecialization?->name ?? '—' }}</h6>
-                    <small class="text-muted">{{ $transferRequest->fromSection?->name }} — {{ $transferRequest->fromLevel?->name }}</small>
+                    <small class="text-muted">{{ $transferRequest->fromDepartment?->name }} — {{ $transferRequest->fromLevel?->name }}</small>
                 </div>
                 <div class="col-md-4">
                     <small class="text-muted d-block mb-1">إلى</small>
                     <h6 class="mb-0 text-primary">{{ $transferRequest->toSpecialization?->name ?? '—' }}</h6>
-                    <small class="text-muted">{{ $transferRequest->toSection?->name }} — {{ $transferRequest->toLevel?->name }}</small>
+                    <small class="text-muted">{{ $transferRequest->toDepartment?->name }} — {{ $transferRequest->toLevel?->name }}</small>
                 </div>
             </div>
 

@@ -110,7 +110,7 @@
                             </li>
                             <li class="mb-2">
                                 <span class="fw-medium me-1">الشعبة:</span>
-                                <span>{{ $student->section?->name ?? 'لا يوجد' }}</span>
+                                <span>{{ $student->department?->name ?? 'لا يوجد' }}</span>
                             </li>
                             <li class="mb-2">
                                 <span class="fw-medium me-1">الجنسية:</span>

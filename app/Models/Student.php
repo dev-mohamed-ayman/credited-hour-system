@@ -45,7 +45,7 @@ class Student extends Authenticatable
         'gender',
         'status',
         'status_notes',
-        'section_id',
+        'department_id',
         'level_id',
         'year_id',
         'semester',
@@ -137,9 +137,9 @@ class Student extends Authenticatable
         return $codePrefix.str_pad((string) ($lastNumber + 1), 4, '0', STR_PAD_LEFT);
     }
 
-    public function section()
+    public function department()
     {
-        return $this->belongsTo(Section::class);
+        return $this->belongsTo(Department::class);
     }
 
     public function level()
@@ -231,20 +231,20 @@ class Student extends Authenticatable
             return true;
         }
 
-        if (! $this->isDirty('section_id')) {
+        if (! $this->isDirty('department_id')) {
             return false;
         }
 
-        $specializationIds = Section::query()
-            ->whereKey(array_filter([$this->getOriginal('section_id'), $this->section_id]))
+        $specializationIds = Department::query()
+            ->whereKey(array_filter([$this->getOriginal('department_id'), $this->department_id]))
             ->pluck('specialization_id', 'id');
 
-        return $specializationIds->get($this->getOriginal('section_id')) !== $specializationIds->get($this->section_id);
+        return $specializationIds->get($this->getOriginal('department_id')) !== $specializationIds->get($this->department_id);
     }
 
     public function specializationId(): ?int
     {
-        return $this->section?->specialization_id;
+        return $this->department?->specialization_id;
     }
 
     public function examCommitteeMemberships(): HasMany

@@ -49,7 +49,7 @@ trait HasDeletionGuards
     protected function getRelationName(string $relation): string
     {
         $names = [
-            'sections' => 'شعب',
+            'departments' => 'شعب',
             'requirements' => 'متطلبات',
             'levels' => 'فرق',
             'cities' => 'مدن',

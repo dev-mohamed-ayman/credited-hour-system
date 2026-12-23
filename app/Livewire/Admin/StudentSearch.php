@@ -20,7 +20,7 @@ class StudentSearch extends Component
         ]);
 
         $this->student = Student::where('username', trim($this->searchCode))
-            ->with(['level', 'section.specialization', 'academicAdvisor', 'warnings' => function ($query) {
+            ->with(['level', 'department.specialization', 'academicAdvisor', 'warnings' => function ($query) {
                 $query->orderBy('created_at', 'desc');
             }])
             ->first();

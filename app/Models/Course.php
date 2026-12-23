@@ -30,7 +30,7 @@ class Course extends Model
         'allow_material_downloads' => 'boolean',
     ];
 
-    protected $blockingRelations = ['sections', 'registrationCourses', 'dependents', 'lectureSchedules', 'examSessions'];
+    protected $blockingRelations = ['departments', 'registrationCourses', 'dependents', 'lectureSchedules', 'examSessions'];
 
     public function specialization(): BelongsTo
     {
@@ -77,9 +77,9 @@ class Course extends Model
         return $this->belongsTo(Level::class);
     }
 
-    public function sections(): BelongsToMany
+    public function departments(): BelongsToMany
     {
-        return $this->belongsToMany(Section::class, 'course_section');
+        return $this->belongsToMany(Department::class, 'course_department');
     }
 
     public function prerequisites(): BelongsToMany

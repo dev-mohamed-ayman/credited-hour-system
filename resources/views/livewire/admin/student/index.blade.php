@@ -69,9 +69,9 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label small">الشعبة</label>
-                        <select wire:model.live="section_id" class="form-select form-select-sm">
+                        <select wire:model.live="department_id" class="form-select form-select-sm">
                             <option value="">كل الشعب</option>
-                            @foreach($this->sections as $sec)
+                            @foreach($this->departments as $sec)
                                 <option value="{{ $sec->id }}">{{ $sec->name }}</option>
                             @endforeach
                         </select>
@@ -232,8 +232,8 @@
                     @if(in_array('level', $visibleColumns))
                         <td>{{ $student->level?->name }}</td>
                     @endif
-                    @if(in_array('section', $visibleColumns))
-                        <td>{{ $student->section?->name }}</td>
+                    @if(in_array('department', $visibleColumns))
+                        <td>{{ $student->department?->name }}</td>
                     @endif
                     @if(in_array('academic_advisor', $visibleColumns))
                         <td>
@@ -326,7 +326,7 @@
                         <td>{{ $student->study_status?->label() ?? '-' }}</td>
                     @endif
                     @if(in_array('specialization', $visibleColumns))
-                        <td>{{ $student->section?->specialization?->name ?? '-' }}</td>
+                        <td>{{ $student->department?->specialization?->name ?? '-' }}</td>
                     @endif
                     @if(in_array('is_foreign', $visibleColumns))
                         <td>

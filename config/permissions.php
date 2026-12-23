@@ -30,7 +30,7 @@ return [
         'label' => 'التخصصات',
         'actions' => ['view' => 'عرض', 'create' => 'إنشاء', 'edit' => 'تعديل', 'delete' => 'حذف'],
     ],
-    'sections' => [
+    'departments' => [
         'label' => 'الشعب',
         'actions' => ['view' => 'عرض', 'create' => 'إنشاء', 'edit' => 'تعديل', 'delete' => 'حذف'],
     ],
@@ -150,7 +150,7 @@ return [
             'phone' => 'رقم الهاتف',
             'gender' => 'الجنس',
             'level' => 'الفرقة',
-            'section' => 'الشعبة',
+            'department' => 'الشعبة',
             'academic_advisor' => 'المرشد الأكاديمي',
             'plain_password' => 'كلمة السر',
             'national_id_place' => 'جهة اصدار الرقم القومي',

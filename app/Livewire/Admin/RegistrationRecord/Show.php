@@ -24,7 +24,7 @@ class Show extends Component
 
     public function mount(Registration $registration, CourseEligibilityService $eligibilityService): void
     {
-        $this->registration = $registration->loadMissing(['student.level', 'student.section.specialization', 'year', 'courses.course', 'courses.grade', 'approvedByUser', 'approvedByAdvisor']);
+        $this->registration = $registration->loadMissing(['student.level', 'student.department.specialization', 'year', 'courses.course', 'courses.grade', 'approvedByUser', 'approvedByAdvisor']);
 
         $this->loadAvailableCourses($eligibilityService);
     }

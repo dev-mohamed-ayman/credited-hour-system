@@ -112,7 +112,7 @@
                                 <td>{{ $student?->username }}</td>
                                 <td>{{ $student?->name }}</td>
                                 <td>{{ $student?->level?->name ?? '—' }}</td>
-                                <td>{{ $student?->section?->specialization?->name ?? '—' }}</td>
+                                <td>{{ $student?->department?->specialization?->name ?? '—' }}</td>
                                 <td class="text-center">
                                     <span class="badge {{ $enrollment->registration->status === \App\Enums\RegistrationStatus::APPROVED ? 'bg-label-success' : 'bg-label-warning' }}">
                                         {{ $enrollment->registration->status?->label() }}

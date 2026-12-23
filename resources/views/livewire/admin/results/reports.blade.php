@@ -88,7 +88,7 @@
                                 <td class="fw-bold">{{ $row['rank'] }}</td>
                                 <td>{{ $row['student']->username }}</td>
                                 <td>{{ $row['student']->name }}</td>
-                                <td>{{ $row['student']->section?->specialization?->name }}</td>
+                                <td>{{ $row['student']->department?->specialization?->name }}</td>
                                 <td>{{ $row['student']->level?->name }}</td>
                                 <td class="text-center fw-bold">{{ number_format($row['gpa'], 2) }}</td>
                                 <td class="text-center">{{ $row['earned_hours'] }}</td>

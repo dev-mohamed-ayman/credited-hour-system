@@ -57,7 +57,7 @@ class TopStudentsReport extends TableReport
         $ranked = $this->filterStudents(Student::query())
             ->where('students.status', StudentStatus::REGISTERED->value)
             ->with([
-                'level', 'section.specialization',
+                'level', 'department.specialization',
                 'transferEquivalencies' => fn ($query) => $query->with(['course', 'grade']),
                 'registrations' => fn ($query) => $query
                     ->whereNotIn('status', [RegistrationStatus::REJECTED->value, RegistrationStatus::CANCELLED->value])
@@ -83,7 +83,7 @@ class TopStudentsReport extends TableReport
                 'username' => $item['student']->username,
                 'name' => $item['student']->name,
                 'level' => $item['student']->level?->name,
-                'specialization' => $item['student']->section?->specialization?->name,
+                'specialization' => $item['student']->department?->specialization?->name,
                 'n_cgpa' => self::formatDecimal($item['gpa']['gpa']),
                 'n_earned_hours' => $item['gpa']['earned_hours'],
                 'n_total_hours' => $item['gpa']['total_hours'],

@@ -71,7 +71,7 @@ class SeatNumbersReport extends TableReport
             ->keyBy('student_id');
 
         return $this->filterStudents(Student::query())
-            ->with(['level', 'section.specialization'])
+            ->with(['level', 'department.specialization'])
             ->when($this->studentStatus !== '', fn (Builder $q) => $q->where('students.status', $this->studentStatus))
             ->orderBy('students.name')
             ->get()
@@ -82,7 +82,7 @@ class SeatNumbersReport extends TableReport
                 'username' => $student->username,
                 'name' => $student->name,
                 'level' => $student->level?->name,
-                'specialization' => $student->section?->specialization?->name,
+                'specialization' => $student->department?->specialization?->name,
                 'study_status' => $student->study_status?->label(),
             ])
             ->sortBy(fn (array $row) => [$row['n_seat_number'] === null ? 1 : 0, (int) $row['n_seat_number']])

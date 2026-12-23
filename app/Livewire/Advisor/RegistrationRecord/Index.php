@@ -60,7 +60,7 @@ class Index extends Component
             ->whereHas('student', function ($query) {
                 $query->where('academic_advisor_id', auth('advisor')->id());
             })
-            ->with(['student.level', 'student.section.specialization', 'year', 'courses'])
+            ->with(['student.level', 'student.department.specialization', 'year', 'courses'])
             ->when($this->searchStudent, function ($query) {
                 $query->whereHas('student', function ($q) {
                     $q->where('name', 'like', '%'.$this->searchStudent.'%')

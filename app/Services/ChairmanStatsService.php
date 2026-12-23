@@ -266,11 +266,11 @@ class ChairmanStatsService
     private function groupedByStudent(Builder $query): \Illuminate\Database\Query\Builder
     {
         return $query
-            ->join('sections', 'sections.id', '=', 'students.section_id')
+            ->join('departments', 'departments.id', '=', 'students.department_id')
             ->toBase()
-            ->select('students.level_id', 'sections.specialization_id', 'students.study_status')
+            ->select('students.level_id', 'departments.specialization_id', 'students.study_status')
             ->whereNotNull('students.level_id')
-            ->groupBy('students.level_id', 'sections.specialization_id', 'students.study_status');
+            ->groupBy('students.level_id', 'departments.specialization_id', 'students.study_status');
     }
 
     /**

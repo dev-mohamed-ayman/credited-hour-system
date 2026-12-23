@@ -91,7 +91,7 @@ class Dashboard extends Component
     public function render(): View
     {
         $student = auth('student')->user();
-        $student->loadMissing(['level', 'section', 'section.specialization', 'academicAdvisor']);
+        $student->loadMissing(['level', 'department', 'department.specialization', 'academicAdvisor']);
 
         $stats = $this->calculateCumulativeStats($student);
         $requiredHours = $this->getGraduationRequiredHours();

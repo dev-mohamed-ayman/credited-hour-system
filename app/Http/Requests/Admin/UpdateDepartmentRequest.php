@@ -4,7 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class StoreSectionRequest extends FormRequest
+class UpdateDepartmentRequest extends FormRequest
 {
     public function authorize(): bool
     {

@@ -9,9 +9,9 @@ use App\Models\AcademicAdvisor;
 use App\Models\CertificateType;
 use App\Models\City;
 use App\Models\Country;
+use App\Models\Department;
 use App\Models\Level;
 use App\Models\Nationality;
-use App\Models\Section;
 use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\StudentScore;
@@ -95,7 +95,7 @@ class Create extends Component
 
     public $specialization_id;
 
-    public $section_id;
+    public $department_id;
 
     public $level_id;
 
@@ -176,15 +176,15 @@ class Create extends Component
     }
 
     #[Computed]
-    public function sections()
+    public function departments()
     {
-        return $this->specialization_id ? Section::where('specialization_id', $this->specialization_id)->get() : collect();
+        return $this->specialization_id ? Department::where('specialization_id', $this->specialization_id)->get() : collect();
     }
 
     #[Computed]
     public function levels()
     {
-        return $this->section_id ? Level::whereHas('sections', fn ($q) => $q->where('section_id', $this->section_id))->get() : collect();
+        return $this->department_id ? Level::whereHas('departments', fn ($q) => $q->where('department_id', $this->department_id))->get() : collect();
     }
 
     #[Computed]
@@ -276,7 +276,7 @@ class Create extends Component
                 Rule::unique('students', 'national_id'),
             ],
             'specialization_id' => ['required', 'exists:specializations,id'],
-            'section_id' => ['required', 'exists:sections,id'],
+            'department_id' => ['required', 'exists:departments,id'],
             'level_id' => ['required', 'exists:levels,id'],
             'certificate_type_id' => ['required', 'exists:certificate_types,id'],
             'score' => $certificateTotal > 0
@@ -349,7 +349,7 @@ class Create extends Component
 
     public function updatedSpecializationId($value)
     {
-        $this->section_id = null;
+        $this->department_id = null;
         $this->level_id = null;
         $this->dispatch('specialization-updated');
 
@@ -359,21 +359,21 @@ class Create extends Component
                 $this->username = Student::generateStudentCode($specialization->code);
             }
 
-            $sections = Section::where('specialization_id', $value)->get(['id', 'name'])->toArray();
-            $this->dispatch('sections-loaded', sections: $sections);
+            $departments = Department::where('specialization_id', $value)->get(['id', 'name'])->toArray();
+            $this->dispatch('departments-loaded', departments: $departments);
         } else {
             $this->username = '';
-            $this->dispatch('sections-loaded', sections: []);
+            $this->dispatch('departments-loaded', departments: []);
         }
     }
 
-    public function updatedSectionId($value)
+    public function updatedDepartmentId($value)
     {
         $this->level_id = null;
-        $this->dispatch('section-updated');
+        $this->dispatch('department-updated');
 
         if ($value) {
-            $levels = Level::whereHas('sections', fn ($q) => $q->where('section_id', $value))->get(['id', 'name'])->toArray();
+            $levels = Level::whereHas('departments', fn ($q) => $q->where('department_id', $value))->get(['id', 'name'])->toArray();
             $this->dispatch('levels-loaded', levels: $levels);
         } else {
             $this->dispatch('levels-loaded', levels: []);
@@ -443,7 +443,7 @@ class Create extends Component
                 ->where('is_active', true)
                 ->whereHas('assignments', fn ($query) => $query
                     ->where(fn ($q) => $q->where('specialization_id', $specialization->id)->orWhereNull('specialization_id'))
-                    ->where(fn ($q) => $q->where('section_id', $validated['section_id'])->orWhereNull('section_id'))
+                    ->where(fn ($q) => $q->where('department_id', $validated['department_id'])->orWhereNull('department_id'))
                     ->where(fn ($q) => $q->where('level_id', $validated['level_id'])->orWhereNull('level_id')))
                 ->whereColumn('current_students', '<', 'max_students')
                 ->orderBy('current_students')
@@ -481,7 +481,7 @@ class Create extends Component
             'national_id' => $this->identity_type === 'passport' ? 'رقم جواز السفر' : 'الرقم القومي',
             'identity_type' => 'نوع الهوية',
             'specialization_id' => 'التخصص',
-            'section_id' => 'الشعبة',
+            'department_id' => 'الشعبة',
             'level_id' => 'الفرقة الدراسية',
             'certificate_type_id' => 'الشهادة',
             'score' => 'مجموع الطالب',

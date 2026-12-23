@@ -137,7 +137,7 @@ class EditResult extends Component
 
     public function render(): View
     {
-        $student = $this->studentId ? Student::with(['level', 'section.specialization'])->find($this->studentId) : null;
+        $student = $this->studentId ? Student::with(['level', 'department.specialization'])->find($this->studentId) : null;
 
         return view('livewire.admin.results.edit-result', [
             'student' => $student,

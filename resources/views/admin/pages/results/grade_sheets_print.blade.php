@@ -33,8 +33,8 @@
         <div class="info">
             <div><b>الاسم:</b> {{ $student->name }}</div>
             <div><b>الكود:</b> {{ $student->username }}</div>
-            <div><b>التخصص:</b> {{ $student->section?->specialization?->name }}</div>
-            <div><b>الشعبة:</b> {{ $student->section?->name }}</div>
+            <div><b>التخصص:</b> {{ $student->department?->specialization?->name }}</div>
+            <div><b>الشعبة:</b> {{ $student->department?->name }}</div>
             <div><b>الفرقة:</b> {{ $page['level']?->name }}</div>
             <div><b>حالة القيد:</b> {{ $student->study_status?->label() }}</div>
         </div>

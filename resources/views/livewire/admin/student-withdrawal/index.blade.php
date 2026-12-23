@@ -182,7 +182,7 @@
                             <div class="alert alert-primary mb-4" role="alert">
                                 <strong>{{ $student->name }}</strong> ({{ $student->username }})
                                 <div class="small">
-                                    {{ $student->section?->specialization?->name ?? '—' }} — {{ $student->section?->name ?? '—' }} — {{ $student->level?->name ?? '—' }}
+                                    {{ $student->department?->specialization?->name ?? '—' }} — {{ $student->department?->name ?? '—' }} — {{ $student->level?->name ?? '—' }}
                                     — الحالة: {{ $student->status?->label() ?? '—' }}
                                 </div>
                             </div>

@@ -27,8 +27,8 @@ class StudentStatus extends Component
             ->orWhere('name', 'like', '%'.$this->searchQuery.'%')
             ->with([
                 'level',
-                'section',
-                'section.specialization',
+                'department',
+                'department.specialization',
                 'year',
                 'registrations' => function ($q) {
                     $q->orderByDesc('year_id')
@@ -62,8 +62,8 @@ class StudentStatus extends Component
     {
         $this->student = Student::with([
             'level',
-            'section',
-            'section.specialization',
+            'department',
+            'department.specialization',
             'year',
             'registrations' => function ($q) {
                 $q->orderByDesc('year_id')

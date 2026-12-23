@@ -4,8 +4,8 @@ namespace App\Livewire\Admin\AdditionalFee;
 
 use App\Enums\Semester;
 use App\Models\AdditionalFee;
+use App\Models\Department;
 use App\Models\Level;
-use App\Models\Section;
 use App\Models\Specialization;
 use App\Models\Year;
 use Livewire\Attributes\Locked;
@@ -31,7 +31,7 @@ class Index extends Component
 
     public $selectedLevels = [];
 
-    public $selectedSections = [];
+    public $selectedDepartments = [];
 
     #[Locked]
     public $semester = null;
@@ -67,7 +67,7 @@ class Index extends Component
         'items.*.amount' => 'required|numeric|min:0',
         'selectedSpecializations' => 'array',
         'selectedLevels' => 'array',
-        'selectedSections' => 'array',
+        'selectedDepartments' => 'array',
         'semester' => 'nullable|in:first,second,summer',
     ];
 
@@ -88,7 +88,7 @@ class Index extends Component
         // Default to all selected
         $this->selectedSpecializations = Specialization::pluck('id')->map(fn ($id) => (string) $id)->toArray();
         $this->selectedLevels = Level::pluck('id')->map(fn ($id) => (string) $id)->toArray();
-        $this->selectedSections = Section::pluck('id')->map(fn ($id) => (string) $id)->toArray();
+        $this->selectedDepartments = Department::pluck('id')->map(fn ($id) => (string) $id)->toArray();
 
         $this->editingFeeId = null;
         $this->editingYearLabel = null;
@@ -165,7 +165,7 @@ class Index extends Component
 
     public function edit($id)
     {
-        $fee = AdditionalFee::with(['specializations', 'levels', 'sections', 'items', 'year'])->findOrFail($id);
+        $fee = AdditionalFee::with(['specializations', 'levels', 'departments', 'items', 'year'])->findOrFail($id);
 
         $this->editingFeeId = $fee->id;
         $this->name = $fee->name;
@@ -182,7 +182,7 @@ class Index extends Component
 
         $this->selectedSpecializations = $fee->specializations->pluck('id')->map(fn ($id) => (string) $id)->toArray();
         $this->selectedLevels = $fee->levels->pluck('id')->map(fn ($id) => (string) $id)->toArray();
-        $this->selectedSections = $fee->sections->pluck('id')->map(fn ($id) => (string) $id)->toArray();
+        $this->selectedDepartments = $fee->departments->pluck('id')->map(fn ($id) => (string) $id)->toArray();
 
         $this->showForm = true;
     }
@@ -228,7 +228,7 @@ class Index extends Component
 
         $fee->specializations()->sync($this->selectedSpecializations);
         $fee->levels()->sync($this->selectedLevels);
-        $fee->sections()->sync($this->selectedSections);
+        $fee->departments()->sync($this->selectedDepartments);
 
         $this->resetForm();
     }
@@ -271,21 +271,21 @@ class Index extends Component
         }
     }
 
-    public function selectAllSections()
+    public function selectAllDepartments()
     {
-        $allIds = Section::pluck('id')->map(fn ($id) => (string) $id)->toArray();
+        $allIds = Department::pluck('id')->map(fn ($id) => (string) $id)->toArray();
 
-        if (count($this->selectedSections) === count($allIds)) {
-            $this->selectedSections = [];
+        if (count($this->selectedDepartments) === count($allIds)) {
+            $this->selectedDepartments = [];
         } else {
-            $this->selectedSections = $allIds;
+            $this->selectedDepartments = $allIds;
         }
     }
 
     public function render()
     {
         return view('livewire.admin.additional-fee.index', [
-            'additionalFees' => AdditionalFee::with(['items', 'specializations', 'levels', 'sections', 'year'])
+            'additionalFees' => AdditionalFee::with(['items', 'specializations', 'levels', 'departments', 'year'])
                 ->when($this->search, function ($query) {
                     $query->where('name', 'like', '%'.$this->search.'%');
                 })
@@ -299,7 +299,7 @@ class Index extends Component
                 ->paginate($this->perPage),
             'specializations' => Specialization::all(),
             'levels' => Level::all(),
-            'sections' => Section::all(),
+            'departments' => Department::all(),
             'currentYear' => Year::current(),
             'semesters' => Semester::cases(),
         ])->extends('admin.layouts.app')->section('content');

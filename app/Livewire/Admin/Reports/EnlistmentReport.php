@@ -95,7 +95,7 @@ class EnlistmentReport extends TableReport
     public function rows(): array
     {
         return $this->filterStudents(Student::query())
-            ->with(['enlistment', 'level', 'section.specialization'])
+            ->with(['enlistment', 'level', 'department.specialization'])
             ->where('students.gender', 'male')
             ->where(fn (Builder $q) => $q->where('students.is_foreign', false)->orWhereNull('students.is_foreign'))
             ->when($this->enlistmentStatus === self::MISSING, fn (Builder $q) => $q->whereDoesntHave('enlistment', fn (Builder $e) => $e->whereNotNull('status')))
@@ -124,7 +124,7 @@ class EnlistmentReport extends TableReport
                     'n_military_center' => $enlistment?->military_number_center,
                     'n_military_serial' => $enlistment?->military_number_serial,
                     'level' => $student->level?->name,
-                    'specialization' => $student->section?->specialization?->name,
+                    'specialization' => $student->department?->specialization?->name,
                     'status' => $enlistment?->status?->label(),
                     'recruitment_area' => $enlistment?->recruitment_area,
                     'age_28_date' => $birthDate?->copy()->addYears(28)->toDateString(),

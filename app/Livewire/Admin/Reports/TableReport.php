@@ -251,7 +251,7 @@ abstract class TableReport extends Component
     {
         return $query
             ->when($this->levelId, fn (Builder $q) => $q->where('students.level_id', $this->levelId))
-            ->when($this->specializationId, fn (Builder $q) => $q->whereHas('section', fn (Builder $s) => $s->where('specialization_id', $this->specializationId)));
+            ->when($this->specializationId, fn (Builder $q) => $q->whereHas('department', fn (Builder $s) => $s->where('specialization_id', $this->specializationId)));
     }
 
     protected function datesAreValid(): bool

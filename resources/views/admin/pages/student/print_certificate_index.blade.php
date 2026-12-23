@@ -48,10 +48,10 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label>الشعبة</label>
-                                    <select class="form-control" name="section_id">
+                                    <select class="form-control" name="department_id">
                                         <option value="">كل الشعب</option>
-                                        @foreach($sections as $section)
-                                            <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                        @foreach($departments as $department)
+                                            <option value="{{ $department->id }}">{{ $department->name }}</option>
                                         @endforeach
                                     </select>
                                 </div>

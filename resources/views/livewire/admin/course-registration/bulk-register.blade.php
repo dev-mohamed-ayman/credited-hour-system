@@ -29,13 +29,13 @@
             </div>
             <div class="col-md-2">
                 <label class="form-label fw-bold">الشعبة</label>
-                <select class="form-select" wire:model="sectionId">
+                <select class="form-select" wire:model="departmentId">
                     <option value="">الكل</option>
-                    @foreach($sections as $section)
-                        <option value="{{ $section->id }}">{{ $section->name }}</option>
+                    @foreach($departments as $department)
+                        <option value="{{ $department->id }}">{{ $department->name }}</option>
                     @endforeach
                 </select>
-                @error('sectionId')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                @error('departmentId')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-3">
                 <button type="button" class="btn btn-primary w-100" wire:click="register"

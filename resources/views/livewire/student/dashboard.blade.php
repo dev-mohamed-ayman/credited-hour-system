@@ -15,7 +15,7 @@
                 <div class="d-flex flex-wrap gap-2 mt-3">
                     <span class="pf-chip" dir="ltr"><i class="ti tabler-id"></i> {{ $student->username }}</span>
                     @if($student->level)<span class="pf-chip"><i class="ti tabler-stairs"></i> {{ $student->level->name }}</span>@endif
-                    @if($student->section)<span class="pf-chip"><i class="ti tabler-users-group"></i> {{ $student->section->name }}</span>@endif
+                    @if($student->department)<span class="pf-chip"><i class="ti tabler-users-group"></i> {{ $student->department->name }}</span>@endif
                     @if($student->section_number)<span class="pf-chip"><i class="ti tabler-hash"></i> سكشن {{ $student->section_number }}</span>@endif
                     @if($term)<span class="pf-chip"><i class="ti tabler-calendar"></i> {{ $term->label() }}</span>@endif
                 </div>

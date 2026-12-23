@@ -18,6 +18,7 @@ use App\Models\City;
 use App\Models\Country;
 use App\Models\Course;
 use App\Models\CourseRegistrationSetting;
+use App\Models\Department;
 use App\Models\ExamCommittee;
 use App\Models\FailingGradeSetting;
 use App\Models\Grade;
@@ -27,7 +28,6 @@ use App\Models\Nationality;
 use App\Models\Registration;
 use App\Models\RegistrationCourse;
 use App\Models\RegistrationFee;
-use App\Models\Section;
 use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\StudentFeeTicket;
@@ -110,7 +110,7 @@ class DemoDataSeeder extends Seeder
             ['name' => 'علوم الحاسب', 'course_code' => 'CS']
         );
 
-        $section = Section::firstOrCreate(
+        $department = Department::firstOrCreate(
             ['name' => 'شعبة نظم المعلومات', 'specialization_id' => $specialization->id]
         );
 
@@ -127,7 +127,7 @@ class DemoDataSeeder extends Seeder
             }
         }
 
-        return compact('certificateType', 'specialization', 'section', 'levels');
+        return compact('certificateType', 'specialization', 'department', 'levels');
     }
 
     /**
@@ -342,7 +342,7 @@ class DemoDataSeeder extends Seeder
                 'status' => StudentStatus::REGISTERED,
                 'study_status' => StudyStatus::FRESHMAN,
                 'application_category' => ApplicationCategory::DIRECT,
-                'section_id' => $refs['section']->id,
+                'department_id' => $refs['department']->id,
                 'level_id' => $refs['levels'][1]->id,
                 'year_id' => $year->id,
                 'semester' => Semester::FIRST->value,
@@ -386,9 +386,9 @@ class DemoDataSeeder extends Seeder
                 'paid_at' => $status === 'paid' ? now() : null,
                 'year_id' => $year->id,
                 'semester' => Semester::FIRST->value,
-                'specialization_id' => $student->section?->specialization_id,
+                'specialization_id' => $student->department?->specialization_id,
                 'level_id' => $student->level_id,
-                'section_id' => $student->section_id,
+                'department_id' => $student->department_id,
             ]
         );
     }
@@ -472,7 +472,7 @@ class DemoDataSeeder extends Seeder
             ['type' => VenueType::LAB, 'capacity' => 40, 'is_active' => true],
         );
 
-        $section = $refs['section'];
+        $department = $refs['department'];
 
         app(StudentSectionDistributionService::class)->distribute($refs['specialization']->id, $refs['levels'][1]->id);
 
@@ -485,7 +485,7 @@ class DemoDataSeeder extends Seeder
 
         foreach ($plan as [$code, $venueId, $day, $start, $end]) {
             $course = $courses[$code];
-            $course->sections()->syncWithoutDetaching([$section->id]);
+            $course->departments()->syncWithoutDetaching([$department->id]);
 
             $schedule = LectureSchedule::firstOrCreate(
                 [

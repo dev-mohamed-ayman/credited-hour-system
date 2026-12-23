@@ -4,8 +4,8 @@ use App\Enums\DayOfWeek;
 use App\Enums\SemesterStatus;
 use App\Exceptions\LectureScheduleConflictException;
 use App\Models\Course;
+use App\Models\Department;
 use App\Models\LectureSchedule;
-use App\Models\Section;
 use App\Models\Specialization;
 use App\Models\Year;
 use App\Services\LectureScheduleService;
@@ -109,7 +109,7 @@ test('same section numbers in another specialization never clash', function () {
 
     $otherSpecialization = Specialization::create(['name' => 'إدارة أعمال', 'code' => 'BUS-'.uniqid()]);
     $otherWorld = array_merge($world, [
-        'section' => Section::create(['name' => 'شعبة الإدارة', 'specialization_id' => $otherSpecialization->id]),
+        'department' => Department::create(['name' => 'شعبة الإدارة', 'specialization_id' => $otherSpecialization->id]),
     ]);
     seedSectionStudents(1, 3, $otherWorld);
 

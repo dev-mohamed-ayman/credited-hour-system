@@ -74,7 +74,7 @@ class StudentActivity extends Model
         'city_id' => 'المدينة',
         'nationality_id' => 'الجنسية',
         'is_foreign' => 'وافد',
-        'section_id' => 'الشعبة',
+        'department_id' => 'الشعبة',
         'level_id' => 'الفرقة',
         'year_id' => 'السنة الدراسية',
         'semester' => 'الترم',
@@ -111,7 +111,7 @@ class StudentActivity extends Model
      * @var array<string, array{0: class-string<Model>, 1: string}>
      */
     public const REFERENCES = [
-        'section_id' => [Section::class, 'name'],
+        'department_id' => [Department::class, 'name'],
         'level_id' => [Level::class, 'name'],
         'year_id' => [Year::class, 'year'],
         'course_id' => [Course::class, 'name'],

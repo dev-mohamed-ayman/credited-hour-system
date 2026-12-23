@@ -137,7 +137,7 @@ class PlatformDemoSeeder extends Seeder
             'status' => $template->status,
             'study_status' => $template->study_status,
             'application_category' => $template->application_category,
-            'section_id' => $template->section_id,
+            'department_id' => $template->department_id,
             'level_id' => $courses['CS101']->level_id ?? $template->level_id,
             'year_id' => $term->yearId,
             'semester' => $term->semester->value,

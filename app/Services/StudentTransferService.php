@@ -6,8 +6,8 @@ use App\Enums\RegistrationStatus;
 use App\Enums\Semester;
 use App\Enums\TransferRequestStatus;
 use App\Exceptions\TransferRequestException;
+use App\Models\Department;
 use App\Models\Registration;
-use App\Models\Section;
 use App\Models\Student;
 use App\Models\StudentFeeTicket;
 use App\Models\StudentTransferRequest;
@@ -35,19 +35,19 @@ class StudentTransferService
      * Guard the creation of a request. Throws rather than returning a result because
      * every failure here is a mistake the operator has to fix before anything is stored.
      */
-    public function assertCanCreate(Student $student, int $toSectionId, int $toLevelId): void
+    public function assertCanCreate(Student $student, int $toDepartmentId, int $toLevelId): void
     {
         if ($student->transferRequests()->pending()->exists()) {
             throw new TransferRequestException('يوجد طلب تحويل قيد المراجعة بالفعل لهذا الطالب.');
         }
 
-        $section = Section::query()->find($toSectionId);
+        $department = Department::query()->find($toDepartmentId);
 
-        if (! $section) {
+        if (! $department) {
             throw new TransferRequestException('الشعبة المختارة غير موجودة.');
         }
 
-        if ($student->section_id === $toSectionId && $student->level_id === $toLevelId) {
+        if ($student->department_id === $toDepartmentId && $student->level_id === $toLevelId) {
             throw new TransferRequestException('الطالب موجود بالفعل في نفس الشعبة والفرقة.');
         }
     }
@@ -55,22 +55,22 @@ class StudentTransferService
     /**
      * Create a pending request, freezing where the student stands right now.
      */
-    public function create(Student $student, int $toSectionId, int $toLevelId, ?string $reason, User $actor): StudentTransferRequest
+    public function create(Student $student, int $toDepartmentId, int $toLevelId, ?string $reason, User $actor): StudentTransferRequest
     {
-        $this->assertCanCreate($student, $toSectionId, $toLevelId);
+        $this->assertCanCreate($student, $toDepartmentId, $toLevelId);
 
-        $student->loadMissing('section');
-        $section = Section::query()->findOrFail($toSectionId);
+        $student->loadMissing('department');
+        $department = Department::query()->findOrFail($toDepartmentId);
 
         [$yearId, $semester] = $this->termInScope($student);
 
         return StudentTransferRequest::create([
             'student_id' => $student->id,
             'from_specialization_id' => $student->specializationId(),
-            'from_section_id' => $student->section_id,
+            'from_department_id' => $student->department_id,
             'from_level_id' => $student->level_id,
-            'to_specialization_id' => $section->specialization_id,
-            'to_section_id' => $section->id,
+            'to_specialization_id' => $department->specialization_id,
+            'to_department_id' => $department->id,
             'to_level_id' => $toLevelId,
             'year_id' => $yearId,
             'semester' => $semester,
@@ -205,7 +205,7 @@ class StudentTransferService
             }
 
             $student->forceFill([
-                'section_id' => $request->to_section_id,
+                'department_id' => $request->to_department_id,
                 'level_id' => $request->to_level_id,
             ])->save();
 

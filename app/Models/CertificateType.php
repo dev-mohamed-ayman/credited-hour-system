@@ -29,16 +29,16 @@ class CertificateType extends Model
 
     protected $fillable = ['name', 'total_score'];
 
-    protected $blockingRelations = ['sections', 'students'];
+    protected $blockingRelations = ['departments', 'students'];
 
     public function requirements(): BelongsToMany
     {
         return $this->belongsToMany(SpecializationRequirement::class, 'certificate_type_requirement', 'certificate_type_id', 'specialization_requirement_id');
     }
 
-    public function sections(): BelongsToMany
+    public function departments(): BelongsToMany
     {
-        return $this->belongsToMany(Section::class, 'certificate_type_section');
+        return $this->belongsToMany(Department::class, 'certificate_type_department');
     }
 
     public function students(): HasMany

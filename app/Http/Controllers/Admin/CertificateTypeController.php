@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreCertificateTypeRequest;
 use App\Http\Requests\Admin\UpdateCertificateTypeRequest;
 use App\Models\CertificateType;
-use App\Models\Section;
+use App\Models\Department;
 
 class CertificateTypeController extends Controller
 {
@@ -14,7 +14,7 @@ class CertificateTypeController extends Controller
     {
         abort_unless(auth()->user()->can('certificate_types.view'), 403);
 
-        $certificateTypes = CertificateType::with(['requirements.specialization', 'sections.specialization'])->latest()->get();
+        $certificateTypes = CertificateType::with(['requirements.specialization', 'departments.specialization'])->latest()->get();
 
         return view('admin.pages.certificate-type.index', compact('certificateTypes'));
     }
@@ -24,9 +24,9 @@ class CertificateTypeController extends Controller
         abort_unless(auth()->user()->can('certificate_types.create'), 403);
 
         $requirements = \App\Models\SpecializationRequirement::with('specialization')->get();
-        $sections = Section::with('specialization')->get();
+        $departments = Department::with('specialization')->get();
 
-        return view('admin.pages.certificate-type.create', compact('requirements', 'sections'));
+        return view('admin.pages.certificate-type.create', compact('requirements', 'departments'));
     }
 
     public function store(StoreCertificateTypeRequest $request)
@@ -36,7 +36,7 @@ class CertificateTypeController extends Controller
         $certificateType = CertificateType::create($request->validated());
 
         $certificateType->requirements()->sync($request->input('requirement_ids', []));
-        $certificateType->sections()->sync($request->input('section_ids', []));
+        $certificateType->departments()->sync($request->input('department_ids', []));
 
         return redirect()->route('certificate-types.index')->with('success', 'تم إضافة الشهادة بنجاح');
     }
@@ -45,11 +45,11 @@ class CertificateTypeController extends Controller
     {
         abort_unless(auth()->user()->can('certificate_types.edit'), 403);
 
-        $certificateType->load(['requirements', 'sections']);
+        $certificateType->load(['requirements', 'departments']);
         $requirements = \App\Models\SpecializationRequirement::with('specialization')->get();
-        $sections = Section::with('specialization')->get();
+        $departments = Department::with('specialization')->get();
 
-        return view('admin.pages.certificate-type.edit', compact('certificateType', 'requirements', 'sections'));
+        return view('admin.pages.certificate-type.edit', compact('certificateType', 'requirements', 'departments'));
     }
 
     public function update(UpdateCertificateTypeRequest $request, CertificateType $certificateType)
@@ -59,7 +59,7 @@ class CertificateTypeController extends Controller
         $certificateType->update($request->validated());
 
         $certificateType->requirements()->sync($request->input('requirement_ids', []));
-        $certificateType->sections()->sync($request->input('section_ids', []));
+        $certificateType->departments()->sync($request->input('department_ids', []));
 
         return redirect()->route('certificate-types.index')->with('success', 'تم تحديث الشهادة بنجاح');
     }

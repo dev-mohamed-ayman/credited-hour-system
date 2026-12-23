@@ -6,11 +6,11 @@ use App\Enums\SemesterStatus;
 use App\Enums\Student\StudentStatus;
 use App\Livewire\Admin\CourseRegistration\BulkRegister;
 use App\Models\Course;
+use App\Models\Department;
 use App\Models\Grade;
 use App\Models\Level;
 use App\Models\Registration;
 use App\Models\RegistrationCourse;
-use App\Models\Section;
 use App\Models\User;
 use App\Models\Year;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -132,13 +132,13 @@ it('only registers students of the first level', function () {
         ->and($component->get('result')['skipped'])->toBeEmpty();
 });
 
-it('filters students by section', function () {
-    $otherSection = Section::create(['name' => 'شعبة ب', 'specialization_id' => $this->world['specialization']->id]);
+it('filters students by department', function () {
+    $otherDepartment = Department::create(['name' => 'شعبة ب', 'specialization_id' => $this->world['specialization']->id]);
 
     $component = Livewire::actingAs($this->world['admin'])
         ->test(BulkRegister::class)
         ->set('specializationId', $this->world['specialization']->id)
-        ->set('sectionId', $otherSection->id)
+        ->set('departmentId', $otherDepartment->id)
         ->call('register')
         ->assertHasNoErrors();
 

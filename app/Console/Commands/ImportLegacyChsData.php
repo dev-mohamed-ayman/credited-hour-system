@@ -135,7 +135,7 @@ class ImportLegacyChsData extends Command
     /** @var array<string, int> */
     private array $yearIds = [];
 
-    /** @var array<string, array{specialization_id: int, section_id: int}> */
+    /** @var array<string, array{specialization_id: int, department_id: int}> */
     private array $specializations = [];
 
     /** @var array<int, int> level position → level id */
@@ -150,7 +150,7 @@ class ImportLegacyChsData extends Command
     /** @var array<string, int> */
     private array $studentIds = [];
 
-    /** @var array<string, array{specialization: string, level: int, section_id: int, specialization_id: int, gender: ?string}> */
+    /** @var array<string, array{specialization: string, level: int, department_id: int, specialization_id: int, gender: ?string}> */
     private array $studentProfiles = [];
 
     /** @var array<string, array<string, int>> student code → normalized year → level position */
@@ -330,7 +330,7 @@ class ImportLegacyChsData extends Command
                 'created_at' => $this->now,
                 'updated_at' => $this->now,
             ]);
-            $sectionId = DB::table('sections')->insertGetId([
+            $departmentId = DB::table('departments')->insertGetId([
                 'specialization_id' => $specializationId,
                 'name' => $definition['name'],
                 'created_at' => $this->now,
@@ -338,10 +338,10 @@ class ImportLegacyChsData extends Command
             ]);
 
             foreach ($this->levelIds as $levelId) {
-                DB::table('level_section')->insert(['level_id' => $levelId, 'section_id' => $sectionId, 'created_at' => $this->now, 'updated_at' => $this->now]);
+                DB::table('department_level')->insert(['level_id' => $levelId, 'department_id' => $departmentId, 'created_at' => $this->now, 'updated_at' => $this->now]);
             }
 
-            $this->specializations[$specialization] = ['specialization_id' => $specializationId, 'section_id' => $sectionId];
+            $this->specializations[$specialization] = ['specialization_id' => $specializationId, 'department_id' => $departmentId];
         }
 
         foreach ([1, 2, 3, 4] as $position) {
@@ -392,7 +392,7 @@ class ImportLegacyChsData extends Command
                 'updated_at' => $this->now,
             ]);
 
-            DB::table('course_section')->insert(['course_id' => $this->courseIds[$fullCode], 'section_id' => $specializationIds['section_id'], 'created_at' => $this->now, 'updated_at' => $this->now]);
+            DB::table('course_department')->insert(['course_id' => $this->courseIds[$fullCode], 'department_id' => $specializationIds['department_id'], 'created_at' => $this->now, 'updated_at' => $this->now]);
         }
 
         $pairs = [];
@@ -483,7 +483,7 @@ class ImportLegacyChsData extends Command
             DB::table('academic_advisor_assignments')->insert([
                 'academic_advisor_id' => $advisorId,
                 'specialization_id' => $this->specializations[$legacyAdvisor->specialization]['specialization_id'] ?? null,
-                'section_id' => null,
+                'department_id' => null,
                 'level_id' => isset(self::STUDY_GROUPS[$legacyAdvisor->study_group]) ? $this->levelIds[self::STUDY_GROUPS[$legacyAdvisor->study_group]] : null,
                 'created_at' => $this->now,
                 'updated_at' => $this->now,
@@ -503,7 +503,7 @@ class ImportLegacyChsData extends Command
 
         foreach ($certificateTypes as $certificateTypeId) {
             foreach ($this->specializations as $specializationIds) {
-                DB::table('certificate_type_section')->insert(['certificate_type_id' => $certificateTypeId, 'section_id' => $specializationIds['section_id'], 'created_at' => $this->now, 'updated_at' => $this->now]);
+                DB::table('certificate_type_department')->insert(['certificate_type_id' => $certificateTypeId, 'department_id' => $specializationIds['department_id'], 'created_at' => $this->now, 'updated_at' => $this->now]);
             }
         }
 
@@ -550,7 +550,7 @@ class ImportLegacyChsData extends Command
             $this->studentProfiles[$row->username] = [
                 'specialization' => self::SPECIALIZATIONS[$specialization]['code'],
                 'specialization_id' => $specializationIds['specialization_id'],
-                'section_id' => $specializationIds['section_id'],
+                'department_id' => $specializationIds['department_id'],
                 'level' => $levelPosition,
                 'gender' => $gender,
             ];
@@ -581,7 +581,7 @@ class ImportLegacyChsData extends Command
                 'gender' => $gender,
                 'status' => (self::STUDENT_STATUSES[trim((string) $row->student_classification)] ?? null)?->value,
                 'status_notes' => $this->studentNotes($row),
-                'section_id' => $specializationIds['section_id'],
+                'department_id' => $specializationIds['department_id'],
                 'level_id' => $this->levelIds[$levelPosition],
                 'section_number' => $sectionNumbers[$row->username][1] ?? null,
                 'study_status' => (self::STUDY_STATUSES[trim((string) $row->studying_status)] ?? null)?->value,
@@ -976,7 +976,7 @@ class ImportLegacyChsData extends Command
                 'year_id' => $this->yearIds[$year] ?? null,
                 'specialization_id' => $profile['specialization_id'],
                 'level_id' => $this->levelIds[$levelPosition],
-                'section_id' => $profile['section_id'],
+                'department_id' => $profile['department_id'],
                 'gender' => $profile['gender'],
             ]);
 

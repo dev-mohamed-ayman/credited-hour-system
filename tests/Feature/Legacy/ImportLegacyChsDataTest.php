@@ -167,7 +167,7 @@ it('replaces the current academic data with the legacy chs data', function () {
     expect(Hash::check('Plain123', $student->password))->toBeTrue()
         ->and($student->plain_password)->toBe('Plain123')
         ->and($student->gender)->toBe('male')
-        ->and($student->section->specialization->code)->toBe('A')
+        ->and($student->department->specialization->code)->toBe('A')
         ->and($student->section_number)->toBe(7)
         ->and($student->academic_advisor_id)->toBe($this->advisor->id)
         ->and($student->military_education_passed)->toBeTrue()

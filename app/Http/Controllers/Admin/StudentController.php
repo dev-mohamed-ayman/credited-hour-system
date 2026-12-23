@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\Semester;
 use App\Enums\TermOutcome;
 use App\Http\Controllers\Controller;
+use App\Models\Department;
 use App\Models\ExamCommitteeStudent;
 use App\Models\Level;
-use App\Models\Section;
 use App\Models\Setting;
 use App\Models\Specialization;
 use App\Models\Student;
@@ -24,10 +24,10 @@ class StudentController extends Controller
 
         $students = Student::orderBy('name')->get(['id', 'username', 'name']);
         $specializations = Specialization::all();
-        $sections = Section::all();
+        $departments = Department::all();
         $levels = Level::all();
 
-        return view('admin.pages.student.print_card_index', compact('students', 'specializations', 'sections', 'levels'));
+        return view('admin.pages.student.print_card_index', compact('students', 'specializations', 'departments', 'levels'));
     }
 
     public function printCards(Request $request)
@@ -35,17 +35,17 @@ class StudentController extends Controller
         abort_unless(auth()->user()->can('student_cards_print.view'), 403);
         $batch = PrintBatch::fromRequest($request);
 
-        $query = Student::query()->with(['section.specialization', 'level']);
+        $query = Student::query()->with(['department.specialization', 'level']);
 
         if ($request->has('student_ids') && count($request->student_ids) > 0) {
             $query->whereIn('id', $request->student_ids);
         } else {
             if ($request->filled('specialization_id')) {
-                $sectionIds = Section::where('specialization_id', $request->specialization_id)->pluck('id');
-                $query->whereIn('section_id', $sectionIds);
+                $departmentIds = Department::where('specialization_id', $request->specialization_id)->pluck('id');
+                $query->whereIn('department_id', $departmentIds);
             }
-            if ($request->filled('section_id')) {
-                $query->where('section_id', $request->section_id);
+            if ($request->filled('department_id')) {
+                $query->where('department_id', $request->department_id);
             }
             if ($request->filled('level_id')) {
                 $query->where('level_id', $request->level_id);
@@ -71,10 +71,10 @@ class StudentController extends Controller
 
         $students = Student::with($this->currentExamSeats())->orderBy('name')->get(['id', 'username', 'name']);
         $specializations = Specialization::all();
-        $sections = Section::all();
+        $departments = Department::all();
         $levels = Level::all();
 
-        return view('admin.pages.student.print_seat_number_index', compact('students', 'specializations', 'sections', 'levels'));
+        return view('admin.pages.student.print_seat_number_index', compact('students', 'specializations', 'departments', 'levels'));
     }
 
     public function printSeatNumbers(Request $request)
@@ -82,17 +82,17 @@ class StudentController extends Controller
         abort_unless(auth()->user()->can('seat_numbers_print.view'), 403);
         $batch = PrintBatch::fromRequest($request);
 
-        $query = Student::with(['section.specialization', 'level', ...$this->currentExamSeats()]);
+        $query = Student::with(['department.specialization', 'level', ...$this->currentExamSeats()]);
 
         if ($request->has('student_ids') && count($request->student_ids) > 0) {
             $query->whereIn('id', $request->student_ids);
         } else {
             if ($request->filled('specialization_id')) {
-                $sectionIds = Section::where('specialization_id', $request->specialization_id)->pluck('id');
-                $query->whereIn('section_id', $sectionIds);
+                $departmentIds = Department::where('specialization_id', $request->specialization_id)->pluck('id');
+                $query->whereIn('department_id', $departmentIds);
             }
-            if ($request->filled('section_id')) {
-                $query->where('section_id', $request->section_id);
+            if ($request->filled('department_id')) {
+                $query->where('department_id', $request->department_id);
             }
             if ($request->filled('level_id')) {
                 $query->where('level_id', $request->level_id);
@@ -118,12 +118,12 @@ class StudentController extends Controller
 
         $students = Student::orderBy('name')->get(['id', 'username', 'name', 'seat_number']);
         $specializations = Specialization::all();
-        $sections = Section::all();
+        $departments = Department::all();
         $levels = Level::all();
         $years = Year::query()->orderByDesc('year')->get();
         $semesters = Semester::cases();
 
-        return view('admin.pages.student.print_certificate_index', compact('students', 'specializations', 'sections', 'levels', 'years', 'semesters'));
+        return view('admin.pages.student.print_certificate_index', compact('students', 'specializations', 'departments', 'levels', 'years', 'semesters'));
     }
 
     public function printCertificates(Request $request): \Illuminate\View\View
@@ -131,17 +131,17 @@ class StudentController extends Controller
         abort_unless(auth()->user()->can('certificates_print.view'), 403);
         $batch = PrintBatch::fromRequest($request);
 
-        $query = Student::with(['section.specialization', 'level']);
+        $query = Student::with(['department.specialization', 'level']);
 
         if ($request->has('student_ids') && count($request->student_ids) > 0) {
             $query->whereIn('id', $request->student_ids);
         } else {
             if ($request->filled('specialization_id')) {
-                $sectionIds = Section::where('specialization_id', $request->specialization_id)->pluck('id');
-                $query->whereIn('section_id', $sectionIds);
+                $departmentIds = Department::where('specialization_id', $request->specialization_id)->pluck('id');
+                $query->whereIn('department_id', $departmentIds);
             }
-            if ($request->filled('section_id')) {
-                $query->where('section_id', $request->section_id);
+            if ($request->filled('department_id')) {
+                $query->where('department_id', $request->department_id);
             }
             if ($request->filled('level_id')) {
                 $query->where('level_id', $request->level_id);
@@ -211,7 +211,7 @@ class StudentController extends Controller
     {
         abort_unless(auth()->user()->can('student_profile.print_report'), 403);
 
-        $student->load(['level', 'section.specialization', 'academicAdvisor', 'warnings']);
+        $student->load(['level', 'department.specialization', 'academicAdvisor', 'warnings']);
         $settings = Setting::query()->firstOrCreate();
 
         return view('admin.pages.student.print_report', compact('student', 'settings'));

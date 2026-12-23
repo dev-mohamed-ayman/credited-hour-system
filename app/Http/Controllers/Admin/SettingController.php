@@ -29,7 +29,7 @@ class SettingController extends Controller
             'card_show_code' => $request->has('card_show_code'),
             'card_show_barcode' => $request->has('card_show_barcode'),
             'card_show_specialization' => $request->has('card_show_specialization'),
-            'card_show_section' => $request->has('card_show_section'),
+            'card_show_department' => $request->has('card_show_department'),
             'card_show_level' => $request->has('card_show_level'),
             'card_show_national_id' => $request->has('card_show_national_id'),
 
@@ -37,7 +37,7 @@ class SettingController extends Controller
             'seat_show_name' => $request->has('seat_show_name'),
             'seat_show_code' => $request->has('seat_show_code'),
             'seat_show_specialization' => $request->has('seat_show_specialization'),
-            'seat_show_section' => $request->has('seat_show_section'),
+            'seat_show_department' => $request->has('seat_show_department'),
             'seat_show_level' => $request->has('seat_show_level'),
             'seat_show_seat_number' => $request->has('seat_show_seat_number'),
 

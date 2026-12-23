@@ -10,7 +10,7 @@ class AcademicAdvisorAssignment extends Model
     protected $fillable = [
         'academic_advisor_id',
         'specialization_id',
-        'section_id',
+        'department_id',
         'level_id',
     ];
 
@@ -24,9 +24,9 @@ class AcademicAdvisorAssignment extends Model
         return $this->belongsTo(Specialization::class);
     }
 
-    public function section(): BelongsTo
+    public function department(): BelongsTo
     {
-        return $this->belongsTo(Section::class);
+        return $this->belongsTo(Department::class);
     }
 
     public function level(): BelongsTo

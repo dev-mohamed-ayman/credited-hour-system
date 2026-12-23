@@ -232,7 +232,7 @@ class Manage extends Component
         $search = trim((string) $this->memberSearch);
 
         $members = $this->committee->members()
-            ->with(['student:id,name,username,section_id,level_id', 'student.section:id,name', 'student.level:id,name'])
+            ->with(['student:id,name,username,department_id,level_id', 'student.department:id,name', 'student.level:id,name'])
             ->when($search !== '', fn ($query) => $query->whereHas('student', fn ($student) => $student
                 ->where('username', 'like', "%{$search}%")
                 ->orWhere('name', 'like', "%{$search}%")))

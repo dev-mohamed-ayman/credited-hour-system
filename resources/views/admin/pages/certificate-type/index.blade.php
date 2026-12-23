@@ -46,12 +46,12 @@
                                 @endif
                             </td>
                             <td>
-                                @if($type->sections->count() > 0)
+                                @if($type->departments->count() > 0)
                                     <div class="d-flex flex-wrap gap-1">
-                                        @foreach($type->sections as $section)
+                                        @foreach($type->departments as $department)
                                             <span class="badge bg-label-secondary border" data-bs-toggle="tooltip"
-                                                data-bs-placement="top" title="التخصص: {{ $section->specialization->name }}">
-                                                {{ $section->name }}
+                                                data-bs-placement="top" title="التخصص: {{ $department->specialization->name }}">
+                                                {{ $department->name }}
                                             </span>
                                         @endforeach
                                     </div>

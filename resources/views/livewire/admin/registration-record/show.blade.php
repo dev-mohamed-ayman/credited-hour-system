@@ -36,7 +36,7 @@
                             <div class="fw-bold fs-6">
                                 {{ $registration->student->level?->name ?? '—' }}
                                 <span class="mx-1">|</span>
-                                {{ $registration->student->section?->specialization?->name ?? '—' }}
+                                {{ $registration->student->department?->specialization?->name ?? '—' }}
                             </div>
                         </div>
                         <div class="col-12 col-sm-6 col-lg-3">

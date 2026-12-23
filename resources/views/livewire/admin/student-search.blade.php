@@ -15,7 +15,7 @@
                     <p><strong>اسم الطالب:</strong> {{ $student->name }}</p>
                     <p><strong>الفرقة الدراسية:</strong> {{ $student->level->name ?? 'N/A' }}</p>
                     <p><strong>كود الطالب:</strong> {{ $student->username }}</p>
-                    <p><strong>التخصص:</strong> {{ $student->section->name ?? 'N/A' }}</p>
+                    <p><strong>التخصص:</strong> {{ $student->department->name ?? 'N/A' }}</p>
                     <p><strong>كلمة المرور:</strong> {{ $student->password_text }}</p>
                     <p><strong>الحالة الدراسية:</strong> {{ $student->status }}</p>
                     <p><strong>المرشد الأكاديمي:</strong> {{ $student->academicAdvisor->name ?? 'N/A' }}</p>

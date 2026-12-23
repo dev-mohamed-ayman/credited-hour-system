@@ -35,7 +35,7 @@ function additionalCardFee($world): AdditionalFee
     ]);
     $fee->specializations()->attach($world['specialization']->id);
     $fee->levels()->attach($world['level']->id);
-    $fee->sections()->attach($world['section']->id);
+    $fee->departments()->attach($world['department']->id);
 
     return $fee;
 }

@@ -65,7 +65,7 @@
                                     <div class="col-md-3">
                                         <small class="text-muted d-block">التخصص / الشعبة</small>
                                         <span class="fw-bold text-heading fs-5">
-                                            {{ $student->section?->specialization?->name }} / {{ $student->section?->name }}
+                                            {{ $student->department?->specialization?->name }} / {{ $student->department?->name }}
                                         </span>
                                     </div>
                                 </div>

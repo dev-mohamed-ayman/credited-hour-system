@@ -52,7 +52,7 @@
                     <td>{{ $member->seat_number }}</td>
                     <td>{{ $member->student?->username }}</td>
                     <td>{{ $member->student?->name }}</td>
-                    <td>{{ $member->student?->section?->name ?? '—' }}</td>
+                    <td>{{ $member->student?->department?->name ?? '—' }}</td>
                     <td class="sign"></td>
                 </tr>
             @endforeach

@@ -5,11 +5,11 @@ use App\Enums\SemesterStatus;
 use App\Models\AcademicAdvisor;
 use App\Models\CertificateType;
 use App\Models\Course;
+use App\Models\Department;
 use App\Models\FailingGradeSetting;
 use App\Models\Grade;
 use App\Models\Level;
 use App\Models\RegistrationFee;
-use App\Models\Section;
 use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\StudentFeeTicket;
@@ -86,7 +86,7 @@ function billingWorld(): array
 
     $specialization = Specialization::create(['name' => 'علوم حاسب', 'code' => 'CS']);
     $certificateType = CertificateType::create(['name' => 'ثانوية عامة', 'total_score' => 410]);
-    $section = Section::create(['name' => 'شعبة أ', 'specialization_id' => $specialization->id]);
+    $department = Department::create(['name' => 'شعبة أ', 'specialization_id' => $specialization->id]);
     $level = Level::create(['name' => 'الفرقة الأولى']);
 
     Grade::create(['name' => 'Pending', 'is_pending_default' => true, 'order' => 0]);
@@ -126,7 +126,7 @@ function billingWorld(): array
         'username' => 'CS250001',
         'password' => bcrypt('password'),
         'plain_password' => 'password',
-        'section_id' => $section->id,
+        'department_id' => $department->id,
         'level_id' => $level->id,
         'year_id' => $year->id,
         'semester' => Semester::FIRST->value,
@@ -142,7 +142,7 @@ function billingWorld(): array
         'max_students' => 50,
     ]);
 
-    return compact('student', 'admin', 'advisor', 'year', 'courses', 'specialization', 'level', 'section');
+    return compact('student', 'admin', 'advisor', 'year', 'courses', 'specialization', 'level', 'department');
 }
 
 /**
@@ -167,7 +167,7 @@ function seedResultScale(): void
 }
 
 /**
- * Another student in billingWorld()'s section, level and year.
+ * Another student in billingWorld()'s department, level and year.
  */
 function seatCardStudent(array $world, string $name, string $username): Student
 {
@@ -178,7 +178,7 @@ function seatCardStudent(array $world, string $name, string $username): Student
         'username' => $username,
         'password' => bcrypt('password'),
         'plain_password' => 'password',
-        'section_id' => $world['section']->id,
+        'department_id' => $world['department']->id,
         'level_id' => $world['level']->id,
         'year_id' => $world['year']->id,
         'semester' => Semester::FIRST->value,
@@ -225,7 +225,7 @@ function transferWorld(): array
     }
 
     $targetSpecialization = Specialization::create(['name' => 'English', 'code' => 'E']);
-    $targetSection = Section::create(['name' => 'شعبة إنجليزي', 'specialization_id' => $targetSpecialization->id]);
+    $targetDepartment = Department::create(['name' => 'شعبة إنجليزي', 'specialization_id' => $targetSpecialization->id]);
 
     RegistrationFee::create([
         'specialization_id' => $targetSpecialization->id,
@@ -237,7 +237,7 @@ function transferWorld(): array
 
     grantWithDerivedPermissions($world['admin'], $permissions);
 
-    return $world + compact('targetSpecialization', 'targetSection', 'permissions');
+    return $world + compact('targetSpecialization', 'targetDepartment', 'permissions');
 }
 
 /**
@@ -271,7 +271,7 @@ function makeRequest(array $world, ?string $reason = 'رغبة الطالب'): \
 {
     return app(\App\Services\StudentTransferService::class)->create(
         student: $world['student'],
-        toSectionId: $world['targetSection']->id,
+        toDepartmentId: $world['targetDepartment']->id,
         toLevelId: $world['level']->id,
         reason: $reason,
         actor: $world['admin'],
@@ -284,7 +284,7 @@ function makeRequest(array $world, ?string $reason = 'رغبة الطالب'): \
  * fully-permissioned admin, and N distributed section numbers (سكاشن)
  * holding one student each.
  *
- * @return array{specialization: \App\Models\Specialization, certificateType: \App\Models\CertificateType, level: \App\Models\Level, year: \App\Models\Year, course: \App\Models\Course, section: \App\Models\Section, sectionCount: int, venue: \App\Models\Venue, admin: \App\Models\User}
+ * @return array{specialization: \App\Models\Specialization, certificateType: \App\Models\CertificateType, level: \App\Models\Level, year: \App\Models\Year, course: \App\Models\Course, department: \App\Models\Department, sectionCount: int, venue: \App\Models\Venue, admin: \App\Models\User}
  */
 function schedulingWorld(int $sectionCount = 12): array
 {
@@ -314,8 +314,8 @@ function schedulingWorld(int $sectionCount = 12): array
         'semester' => 'الأول',
     ]);
 
-    $section = Section::create(['name' => 'شعبة المحاسبة', 'specialization_id' => $specialization->id]);
-    $course->sections()->attach($section);
+    $department = Department::create(['name' => 'شعبة المحاسبة', 'specialization_id' => $specialization->id]);
+    $course->departments()->attach($department);
 
     $venue = \App\Models\Venue::factory()->create(['name' => 'مدرج أ', 'capacity' => 300]);
 
@@ -325,7 +325,7 @@ function schedulingWorld(int $sectionCount = 12): array
         'lecture_schedules.view', 'lecture_schedules.create', 'lecture_schedules.edit', 'lecture_schedules.delete',
     ]);
 
-    $world = compact('specialization', 'certificateType', 'level', 'year', 'course', 'section', 'sectionCount', 'venue', 'admin');
+    $world = compact('specialization', 'certificateType', 'level', 'year', 'course', 'department', 'sectionCount', 'venue', 'admin');
 
     for ($sectionNumber = 1; $sectionNumber <= $sectionCount; $sectionNumber++) {
         seedSectionStudents($sectionNumber, 1, $world);
@@ -348,7 +348,7 @@ function seedSectionStudents(?int $sectionNumber, int $count, array $world): voi
             'username' => fake()->unique()->numerify('2#######'),
             'password' => bcrypt('password'),
             'plain_password' => 'password',
-            'section_id' => $world['section']->id,
+            'department_id' => $world['department']->id,
             'level_id' => $world['level']->id,
             'section_number' => $sectionNumber,
             'year_id' => $world['year']->id,
@@ -370,7 +370,7 @@ function examWorld(int $studentCount = 5): array
 
     $specialization = Specialization::create(['name' => 'محاسبة', 'code' => 'EXM-'.uniqid()]);
     $level = Level::create(['name' => 'الفرقة الأولى']);
-    $section = Section::create(['name' => '1', 'specialization_id' => $specialization->id]);
+    $department = Department::create(['name' => '1', 'specialization_id' => $specialization->id]);
 
     $year = Year::create([
         'year' => '2025-2026',
@@ -397,7 +397,7 @@ function examWorld(int $studentCount = 5): array
         'username' => 'EXM'.str_pad((string) $i, 6, '0', STR_PAD_LEFT),
         'password' => bcrypt('password'),
         'plain_password' => 'password',
-        'section_id' => $section->id,
+        'department_id' => $department->id,
         'level_id' => $level->id,
         'year_id' => $year->id,
         'semester' => Semester::FIRST->value,
@@ -425,7 +425,7 @@ function examWorld(int $studentCount = 5): array
         'username' => 'EXMPENDING',
         'password' => bcrypt('password'),
         'plain_password' => 'password',
-        'section_id' => $section->id,
+        'department_id' => $department->id,
         'level_id' => $level->id,
         'year_id' => $year->id,
         'semester' => Semester::FIRST->value,
@@ -449,7 +449,7 @@ function examWorld(int $studentCount = 5): array
         'exam_schedules.view', 'exam_schedules.create', 'exam_schedules.edit', 'exam_schedules.delete', 'exam_schedules.publish',
     ]);
 
-    return compact('specialization', 'level', 'section', 'year', 'courses', 'students', 'pendingStudent', 'venue', 'admin');
+    return compact('specialization', 'level', 'department', 'year', 'courses', 'students', 'pendingStudent', 'venue', 'admin');
 }
 
 function examService(): \App\Services\ExamScheduleService

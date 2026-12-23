@@ -206,7 +206,7 @@
                                             </div>
                                         </div>
 
-                                        {{-- Sections --}}
+                                        {{-- Departments --}}
                                         <div class="col-md-4">
                                             <div class="card h-100 border shadow-none bg-light-subtle">
                                                 <div
@@ -214,16 +214,16 @@
                                                     <span class="fw-medium text-dark"><i
                                                             class="ti tabler-subtask me-2 text-warning"></i>الشعب</span>
                                                     <button type="button" class="btn btn-xs btn-outline-warning py-0 px-2"
-                                                        wire:click="selectAllSections">
-                                                        {{ count($selectedSections) === count($sections) ? 'إلغاء التحديد' : 'تحديد الكل' }}
+                                                        wire:click="selectAllDepartments">
+                                                        {{ count($selectedDepartments) === count($departments) ? 'إلغاء التحديد' : 'تحديد الكل' }}
                                                     </button>
                                                 </div>
                                                 <div class="card-body p-3" style="max-height: 250px; overflow-y: auto;">
                                                     <div class="d-flex flex-wrap gap-2">
-                                                        @foreach($sections as $sec)
+                                                        @foreach($departments as $sec)
                                                             <div class="target-item">
                                                                 <input type="checkbox" class="btn-check" id="sec_{{ $sec->id }}"
-                                                                    value="{{ $sec->id }}" wire:model="selectedSections">
+                                                                    value="{{ $sec->id }}" wire:model="selectedDepartments">
                                                                 <label
                                                                     class="btn btn-outline-secondary btn-sm rounded-pill px-3"
                                                                     for="sec_{{ $sec->id }}">
@@ -389,7 +389,7 @@
                                                             <small class="text-muted">
                                                                 تخصصات: {{ $fee->specializations->count() }} |
                                                                 فرق: {{ $fee->levels->count() }} |
-                                                                شعب: {{ $fee->sections->count() }}
+                                                                شعب: {{ $fee->departments->count() }}
                                                             </small>
                                                         </td>
                                                         <td>

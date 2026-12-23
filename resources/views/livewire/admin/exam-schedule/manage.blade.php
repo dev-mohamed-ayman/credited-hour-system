@@ -127,7 +127,7 @@
                                 <td dir="ltr" class="text-end">{{ $member->student?->username }}</td>
                                 <td>{{ $member->student?->name }}</td>
                                 <td>{{ $member->student?->level?->name ?? '—' }}</td>
-                                <td>{{ $member->student?->section?->name ?? '—' }}</td>
+                                <td>{{ $member->student?->department?->name ?? '—' }}</td>
                                 <td>
                                     @if($registered === [])
                                         <span class="badge bg-label-warning">لا يوجد تسجيل معتمد</span>

@@ -36,7 +36,7 @@ class StudentSectionDistributionService
     {
         return Student::query()
             ->where('level_id', $levelId)
-            ->whereHas('section', fn (Builder $query) => $query->where('specialization_id', $specializationId))
+            ->whereHas('department', fn (Builder $query) => $query->where('specialization_id', $specializationId))
             ->where(fn (Builder $query) => $query
                 ->whereNull('status')
                 ->orWhereNotIn('status', array_map(fn (StudentStatus $status) => $status->value, self::INACTIVE_STATUSES)));
@@ -140,13 +140,13 @@ class StudentSectionDistributionService
     public function assign(Student $student): ?int
     {
         return DB::transaction(function () use ($student) {
-            $student = Student::query()->with('section')->lockForUpdate()->find($student->id);
+            $student = Student::query()->with('department')->lockForUpdate()->find($student->id);
 
-            if (! $student || $student->section_number !== null || ! $student->level_id || ! $student->section) {
+            if (! $student || $student->section_number !== null || ! $student->level_id || ! $student->department) {
                 return null;
             }
 
-            $specializationId = (int) $student->section->specialization_id;
+            $specializationId = (int) $student->department->specialization_id;
             $levelId = (int) $student->level_id;
 
             if (! $this->groupQuery($specializationId, $levelId)->whereKey($student->id)->exists()) {

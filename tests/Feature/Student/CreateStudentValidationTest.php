@@ -41,7 +41,7 @@ function quickStudentForm(array $overrides = []): \Livewire\Features\SupportTest
         ->set('name', 'أحمد محمد علي')
         ->set('national_id', '30501011234577')
         ->set('specialization_id', $world['specialization']->id)
-        ->set('section_id', $world['section']->id)
+        ->set('department_id', $world['department']->id)
         ->set('level_id', $world['level']->id)
         ->set('certificate_type_id', test()->certificateType->id)
         ->set('score', 300);

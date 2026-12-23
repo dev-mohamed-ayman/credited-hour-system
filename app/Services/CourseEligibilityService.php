@@ -49,7 +49,7 @@ class CourseEligibilityService
         ?Registration $currentRegistration = null,
         bool $isHistorical = false
     ): array {
-        $student->loadMissing(['level', 'section']);
+        $student->loadMissing(['level', 'department']);
 
         $historicalSequence = $isHistorical
             ? ($year->id * 100) + CourseSemesterMapper::sequence($registrationSemester)
@@ -68,10 +68,10 @@ class CourseEligibilityService
         $allowedLevelIds = $visibilityConfigured ? $this->getAllowedLevelIds($student) : [];
 
         $candidateCourses = Course::query()
-            ->with(['prerequisites', 'level', 'sections'])
+            ->with(['prerequisites', 'level', 'departments'])
             ->where('is_active', true)
             ->when(
-                $student->section?->specialization_id,
+                $student->department?->specialization_id,
                 fn ($query, $specializationId) => $query->where('specialization_id', $specializationId)
             )
             ->where(function ($query) use ($student, $allowCrossLevel, $attemptedCourseIds, $visibilityConfigured, $allowedLevelIds) {
@@ -81,13 +81,13 @@ class CourseEligibilityService
 
                 $query->orWhere(function ($levelQuery) use ($student, $allowCrossLevel, $visibilityConfigured, $allowedLevelIds) {
                     if ($allowCrossLevel) {
-                        if ($student->section_id) {
+                        if ($student->department_id) {
                             if ($visibilityConfigured) {
                                 $levelQuery->whereIn('level_id', $allowedLevelIds);
                             }
                             $levelQuery->whereHas(
-                                'sections',
-                                fn ($sectionQuery) => $sectionQuery->where('sections.id', $student->section_id)
+                                'departments',
+                                fn ($departmentQuery) => $departmentQuery->where('departments.id', $student->department_id)
                             );
                         }
                     } elseif ($student->level_id) {
@@ -226,7 +226,7 @@ class CourseEligibilityService
             return false;
         }
 
-        if ($student->section?->specialization_id && $course->specialization_id !== $student->section->specialization_id) {
+        if ($student->department?->specialization_id && $course->specialization_id !== $student->department->specialization_id) {
             return false;
         }
 
@@ -275,13 +275,13 @@ class CourseEligibilityService
         }
 
         if ($allowCrossLevel) {
-            if (! $student->section_id) {
+            if (! $student->department_id) {
                 return false;
             }
 
-            $course->loadMissing('sections');
+            $course->loadMissing('departments');
 
-            return $course->sections->contains('id', $student->section_id);
+            return $course->departments->contains('id', $student->department_id);
         }
 
         return true;

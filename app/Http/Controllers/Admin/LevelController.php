@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreLevelRequest;
 use App\Http\Requests\Admin\UpdateLevelRequest;
+use App\Models\Department;
 use App\Models\Level;
-use App\Models\Section;
 
 class LevelController extends Controller
 {
@@ -14,7 +14,7 @@ class LevelController extends Controller
     {
         abort_unless(auth()->user()->can('levels.view'), 403);
 
-        $levels = Level::with('sections.specialization')->latest()->get();
+        $levels = Level::with('departments.specialization')->latest()->get();
 
         return view('admin.pages.level.index', compact('levels'));
     }
@@ -23,9 +23,9 @@ class LevelController extends Controller
     {
         abort_unless(auth()->user()->can('levels.create'), 403);
 
-        $sections = Section::with('specialization')->get();
+        $departments = Department::with('specialization')->get();
 
-        return view('admin.pages.level.create', compact('sections'));
+        return view('admin.pages.level.create', compact('departments'));
     }
 
     public function store(StoreLevelRequest $request)
@@ -33,7 +33,7 @@ class LevelController extends Controller
         abort_unless(auth()->user()->can('levels.create'), 403);
 
         $level = Level::create($request->validated());
-        $level->sections()->sync($request->input('section_ids', []));
+        $level->departments()->sync($request->input('department_ids', []));
 
         return redirect()->route('levels.index')->with('success', 'تم إضافة الفرقة الدراسية بنجاح');
     }
@@ -42,9 +42,9 @@ class LevelController extends Controller
     {
         abort_unless(auth()->user()->can('levels.edit'), 403);
 
-        $sections = Section::with('specialization')->get();
+        $departments = Department::with('specialization')->get();
 
-        return view('admin.pages.level.edit', compact('level', 'sections'));
+        return view('admin.pages.level.edit', compact('level', 'departments'));
     }
 
     public function update(UpdateLevelRequest $request, Level $level)
@@ -52,7 +52,7 @@ class LevelController extends Controller
         abort_unless(auth()->user()->can('levels.edit'), 403);
 
         $level->update($request->validated());
-        $level->sections()->sync($request->input('section_ids', []));
+        $level->departments()->sync($request->input('department_ids', []));
 
         return redirect()->route('levels.index')->with('success', 'تم تحديث الفرقة الدراسية بنجاح');
     }

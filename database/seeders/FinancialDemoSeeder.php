@@ -14,13 +14,13 @@ use App\Models\AdditionalFee;
 use App\Models\CertificateType;
 use App\Models\Course;
 use App\Models\DailyPaymentDateTime;
+use App\Models\Department;
 use App\Models\FeeTemplate;
 use App\Models\Grade;
 use App\Models\Level;
 use App\Models\Registration;
 use App\Models\RegistrationCourse;
 use App\Models\RegistrationFee;
-use App\Models\Section;
 use App\Models\Setting;
 use App\Models\Specialization;
 use App\Models\Student;
@@ -123,7 +123,7 @@ class FinancialDemoSeeder extends Seeder
             ['name' => 'محاسبة', 'course_code' => 'ACC']
         );
 
-        Section::firstOrCreate(
+        Department::firstOrCreate(
             ['name' => 'شعبة محاسبة 1', 'specialization_id' => $accounting->id]
         );
 
@@ -216,7 +216,7 @@ class FinancialDemoSeeder extends Seeder
 
         foreach ($specs as [$username, $name, $gender, $specializationName, $studyStatus, $status, $seatNumber]) {
             $specialization = Specialization::where('name', $specializationName)->firstOrFail();
-            $section = Section::where('specialization_id', $specialization->id)->orderBy('id')->firstOrFail();
+            $department = Department::where('specialization_id', $specialization->id)->orderBy('id')->firstOrFail();
 
             $this->students[$username] = Student::firstOrCreate(
                 ['username' => $username],
@@ -228,7 +228,7 @@ class FinancialDemoSeeder extends Seeder
                     'status' => StudentStatus::from($status),
                     'study_status' => StudyStatus::from($studyStatus),
                     'application_category' => ApplicationCategory::DIRECT,
-                    'section_id' => $section->id,
+                    'department_id' => $department->id,
                     'level_id' => $levels->first()->id,
                     'year_id' => $year->id,
                     'semester' => Semester::FIRST->value,
@@ -253,7 +253,7 @@ class FinancialDemoSeeder extends Seeder
                 'seat_show_name' => true,
                 'seat_show_code' => true,
                 'seat_show_specialization' => true,
-                'seat_show_section' => true,
+                'seat_show_department' => true,
                 'seat_show_level' => true,
                 'seat_show_seat_number' => true,
             ]);
@@ -358,7 +358,7 @@ class FinancialDemoSeeder extends Seeder
 
         $feeId = match ($feeType) {
             'registration' => (int) RegistrationFee::query()
-                ->where('specialization_id', $student->section->specialization_id)
+                ->where('specialization_id', $student->department->specialization_id)
                 ->where('level_id', $student->level_id)
                 ->value('id'),
             'additional' => (int) AdditionalFee::where('name', $feeName)->value('id'),
@@ -378,9 +378,9 @@ class FinancialDemoSeeder extends Seeder
                 'status' => 'pending',
                 'year_id' => $year->id,
                 'semester' => $semester->value,
-                'specialization_id' => $student->section?->specialization_id,
+                'specialization_id' => $student->department?->specialization_id,
                 'level_id' => $student->level_id,
-                'section_id' => $student->section_id,
+                'department_id' => $student->department_id,
                 'gender' => $student->gender,
             ]
         );

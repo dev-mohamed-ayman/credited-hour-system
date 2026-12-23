@@ -4,8 +4,8 @@ namespace App\Livewire\Admin\StudentTransfer;
 
 use App\Enums\TransferRequestStatus;
 use App\Exceptions\TransferRequestException;
+use App\Models\Department;
 use App\Models\Level;
-use App\Models\Section;
 use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\StudentTransferRequest;
@@ -32,7 +32,7 @@ class Index extends Component
 
     public ?int $toSpecializationId = null;
 
-    public ?int $toSectionId = null;
+    public ?int $toDepartmentId = null;
 
     public ?int $toLevelId = null;
 
@@ -60,7 +60,7 @@ class Index extends Component
 
     public function updatedToSpecializationId(): void
     {
-        $this->toSectionId = null;
+        $this->toDepartmentId = null;
     }
 
     public function clearFilters(): void
@@ -78,7 +78,7 @@ class Index extends Component
 
         $student = Student::query()
             ->where('username', $this->studentCode)
-            ->with(['level', 'section.specialization'])
+            ->with(['level', 'department.specialization'])
             ->first();
 
         if (! $student) {
@@ -90,7 +90,7 @@ class Index extends Component
 
         $this->student = $student;
         $this->toSpecializationId = null;
-        $this->toSectionId = null;
+        $this->toDepartmentId = null;
         $this->toLevelId = $student->level_id;
     }
 
@@ -106,19 +106,19 @@ class Index extends Component
 
         $this->validate([
             'toSpecializationId' => 'required|exists:specializations,id',
-            'toSectionId' => 'required|exists:sections,id',
+            'toDepartmentId' => 'required|exists:departments,id',
             'toLevelId' => 'required|exists:levels,id',
             'reason' => 'nullable|string|max:1000',
         ], [
             'toSpecializationId.required' => 'يجب اختيار التخصص الجديد',
-            'toSectionId.required' => 'يجب اختيار الشعبة الجديدة',
+            'toDepartmentId.required' => 'يجب اختيار الشعبة الجديدة',
             'toLevelId.required' => 'يجب اختيار الفرقة',
         ]);
 
         try {
             $request = $transferService->create(
                 student: $this->student,
-                toSectionId: (int) $this->toSectionId,
+                toDepartmentId: (int) $this->toDepartmentId,
                 toLevelId: (int) $this->toLevelId,
                 reason: $this->reason ?: null,
                 actor: auth()->user(),
@@ -129,7 +129,7 @@ class Index extends Component
             return;
         }
 
-        $this->reset(['student', 'studentCode', 'toSpecializationId', 'toSectionId', 'toLevelId', 'reason']);
+        $this->reset(['student', 'studentCode', 'toSpecializationId', 'toDepartmentId', 'toLevelId', 'reason']);
 
         $this->redirectRoute('student-transfers.show', $request->id, navigate: false);
     }
@@ -137,7 +137,7 @@ class Index extends Component
     public function render(): View
     {
         $requests = StudentTransferRequest::query()
-            ->with(['student', 'fromSpecialization', 'fromSection', 'toSpecialization', 'toSection', 'toLevel'])
+            ->with(['student', 'fromSpecialization', 'fromDepartment', 'toSpecialization', 'toDepartment', 'toLevel'])
             ->when($this->searchStudent !== '', fn ($query) => $query->whereHas(
                 'student',
                 fn ($studentQuery) => $studentQuery
@@ -156,8 +156,8 @@ class Index extends Component
             'requests' => $requests,
             'specializations' => Specialization::query()->orderBy('name')->get(),
             'levels' => Level::query()->orderBy('id')->get(),
-            'targetSections' => $this->toSpecializationId
-                ? Section::query()->where('specialization_id', $this->toSpecializationId)->orderBy('name')->get()
+            'targetDepartments' => $this->toSpecializationId
+                ? Department::query()->where('specialization_id', $this->toSpecializationId)->orderBy('name')->get()
                 : collect(),
             'statuses' => TransferRequestStatus::cases(),
         ])->extends('admin.layouts.app')->section('content');

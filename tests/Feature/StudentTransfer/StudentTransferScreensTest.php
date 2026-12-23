@@ -60,7 +60,7 @@ test('an operator looks up a student and raises a pending request', function () 
         ->call('searchStudent')
         ->assertSet('student.id', $world['student']->id)
         ->set('toSpecializationId', $world['targetSpecialization']->id)
-        ->set('toSectionId', $world['targetSection']->id)
+        ->set('toDepartmentId', $world['targetDepartment']->id)
         ->set('toLevelId', $world['level']->id)
         ->set('reason', 'رغبة الطالب')
         ->call('createRequest');
@@ -69,7 +69,7 @@ test('an operator looks up a student and raises a pending request', function () 
 
     expect($request)->not->toBeNull()
         ->and($request->status)->toBe(TransferRequestStatus::PENDING)
-        ->and($request->to_section_id)->toBe($world['targetSection']->id)
+        ->and($request->to_department_id)->toBe($world['targetDepartment']->id)
         ->and($request->created_by_user_id)->toBe($operator->id);
 });
 
@@ -81,7 +81,7 @@ test('raising a request without create permission is forbidden', function () {
         ->set('studentCode', $world['student']->username)
         ->call('searchStudent')
         ->set('toSpecializationId', $world['targetSpecialization']->id)
-        ->set('toSectionId', $world['targetSection']->id)
+        ->set('toDepartmentId', $world['targetDepartment']->id)
         ->set('toLevelId', $world['level']->id)
         ->call('createRequest')
         ->assertForbidden();
@@ -98,7 +98,7 @@ test('a second pending request is refused with a message rather than an error', 
         ->set('studentCode', $world['student']->username)
         ->call('searchStudent')
         ->set('toSpecializationId', $world['targetSpecialization']->id)
-        ->set('toSectionId', $world['targetSection']->id)
+        ->set('toDepartmentId', $world['targetDepartment']->id)
         ->set('toLevelId', $world['level']->id)
         ->call('createRequest')
         ->assertDispatched('alert');
@@ -139,7 +139,7 @@ test('an approver executes the transfer from the details screen', function () {
     expect($request->refresh()->status)->toBe(TransferRequestStatus::APPROVED)
         ->and($registration->refresh()->status)->toBe(RegistrationStatus::CANCELLED)
         ->and(app(WalletService::class)->getBalance($world['student']))->toBe(5000.0)
-        ->and($world['student']->refresh()->section_id)->toBe($world['targetSection']->id);
+        ->and($world['student']->refresh()->department_id)->toBe($world['targetDepartment']->id);
 });
 
 test('a viewer without approve permission cannot execute the transfer', function () {
@@ -154,7 +154,7 @@ test('a viewer without approve permission cannot execute the transfer', function
 
     expect($request->refresh()->status)->toBe(TransferRequestStatus::PENDING)
         ->and($registration->refresh()->status)->toBe(RegistrationStatus::APPROVED)
-        ->and($world['student']->refresh()->section_id)->toBe($world['section']->id);
+        ->and($world['student']->refresh()->department_id)->toBe($world['department']->id);
 });
 
 test('rejecting from the details screen requires a reason', function () {

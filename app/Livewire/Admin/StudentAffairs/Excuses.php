@@ -121,7 +121,7 @@ class Excuses extends Component
         abort_unless(auth()->user()->can('student_excuses.view'), 403);
 
         $student = $this->studentId
-            ? Student::with(['level', 'section.specialization'])->find($this->studentId)
+            ? Student::with(['level', 'department.specialization'])->find($this->studentId)
             : null;
 
         $year = $this->yearId ? Year::find($this->yearId) : null;

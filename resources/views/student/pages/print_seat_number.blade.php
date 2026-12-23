@@ -176,12 +176,12 @@
                 <div>كود الطالب: <span class="value">{{$student->username}}</span></div>
                 @endif
 
-                @if(optional($settings)->seat_show_specialization && $student->section && $student->section->specialization)
-                <div>التخصص: <span class="value">{{$student->section->specialization->name}}</span></div>
+                @if(optional($settings)->seat_show_specialization && $student->department && $student->department->specialization)
+                <div>التخصص: <span class="value">{{$student->department->specialization->name}}</span></div>
                 @endif
 
-                @if(optional($settings)->seat_show_section && $student->section)
-                <div>الشعبة: <span class="value">{{$student->section->name}}</span></div>
+                @if(optional($settings)->seat_show_department && $student->department)
+                <div>الشعبة: <span class="value">{{$student->department->name}}</span></div>
                 @endif
 
                 @if(optional($settings)->seat_show_level && $student->level)

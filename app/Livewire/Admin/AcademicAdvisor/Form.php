@@ -3,8 +3,8 @@
 namespace App\Livewire\Admin\AcademicAdvisor;
 
 use App\Models\AcademicAdvisor;
+use App\Models\Department;
 use App\Models\Level;
-use App\Models\Section;
 use App\Models\Specialization;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Validate;
@@ -29,7 +29,7 @@ class Form extends Component
 
     public $selectedSpecializations = [];
 
-    public $selectedSections = [];
+    public $selectedDepartments = [];
 
     public $selectedLevels = [];
 
@@ -42,11 +42,11 @@ class Form extends Component
             $this->max_students = $advisor->max_students;
 
             $this->selectedSpecializations = $advisor->assignments->pluck('specialization_id')->unique()->map(fn ($id) => $id ?? 'all')->toArray();
-            $this->selectedSections = $advisor->assignments->pluck('section_id')->unique()->map(fn ($id) => $id ?? 'all')->toArray();
+            $this->selectedDepartments = $advisor->assignments->pluck('department_id')->unique()->map(fn ($id) => $id ?? 'all')->toArray();
             $this->selectedLevels = $advisor->assignments->pluck('level_id')->unique()->map(fn ($id) => $id ?? 'all')->toArray();
         } else {
             $this->selectedSpecializations = [];
-            $this->selectedSections = [];
+            $this->selectedDepartments = [];
             $this->selectedLevels = [];
         }
     }
@@ -58,24 +58,24 @@ class Form extends Component
     }
 
     #[Computed]
-    public function availableSections()
+    public function availableDepartments()
     {
         if (in_array('all', $this->selectedSpecializations)) {
-            return Section::all();
+            return Department::all();
         }
 
-        return Section::whereIn('specialization_id', $this->selectedSpecializations)->get();
+        return Department::whereIn('specialization_id', $this->selectedSpecializations)->get();
     }
 
     #[Computed]
     public function availableLevels()
     {
-        if (in_array('all', $this->selectedSections)) {
+        if (in_array('all', $this->selectedDepartments)) {
             return Level::all();
         }
 
-        return Level::whereHas('sections', function ($query) {
-            $query->whereIn('sections.id', $this->selectedSections);
+        return Level::whereHas('departments', function ($query) {
+            $query->whereIn('departments.id', $this->selectedDepartments);
         })->get();
     }
 
@@ -86,16 +86,16 @@ class Form extends Component
         } elseif (in_array('all', $this->selectedSpecializations)) {
             $this->selectedSpecializations = array_values(array_filter($this->selectedSpecializations, fn ($v) => $v !== 'all'));
         }
-        $this->selectedSections = [];
+        $this->selectedDepartments = [];
         $this->selectedLevels = [];
     }
 
-    public function updatedSelectedSections()
+    public function updatedSelectedDepartments()
     {
-        if (end($this->selectedSections) === 'all') {
-            $this->selectedSections = ['all'];
-        } elseif (in_array('all', $this->selectedSections)) {
-            $this->selectedSections = array_values(array_filter($this->selectedSections, fn ($v) => $v !== 'all'));
+        if (end($this->selectedDepartments) === 'all') {
+            $this->selectedDepartments = ['all'];
+        } elseif (in_array('all', $this->selectedDepartments)) {
+            $this->selectedDepartments = array_values(array_filter($this->selectedDepartments, fn ($v) => $v !== 'all'));
         }
         $this->selectedLevels = [];
     }
@@ -117,7 +117,7 @@ class Form extends Component
             'password' => $this->advisor ? 'nullable|string|min:6' : 'required|string|min:6',
             'max_students' => 'required|integer|min:0',
             'selectedSpecializations' => 'required|array|min:1',
-            'selectedSections' => 'required|array|min:1',
+            'selectedDepartments' => 'required|array|min:1',
             'selectedLevels' => 'required|array|min:1',
         ], [
             'username.not_regex' => 'اسم المستخدم لا يجب أن يحتوي على @ (علامة @ مخصصة لدخول الإدارة بالبريد الإلكتروني)',
@@ -140,15 +140,15 @@ class Form extends Component
         $advisor->assignments()->delete();
 
         $specializations = in_array('all', $this->selectedSpecializations) ? [null] : $this->selectedSpecializations;
-        $sections = in_array('all', $this->selectedSections) ? [null] : $this->selectedSections;
+        $departments = in_array('all', $this->selectedDepartments) ? [null] : $this->selectedDepartments;
         $levels = in_array('all', $this->selectedLevels) ? [null] : $this->selectedLevels;
 
         foreach ($specializations as $deptId) {
-            foreach ($sections as $sectId) {
+            foreach ($departments as $sectId) {
                 foreach ($levels as $lvlId) {
                     $advisor->assignments()->create([
                         'specialization_id' => $deptId,
-                        'section_id' => $sectId,
+                        'department_id' => $sectId,
                         'level_id' => $lvlId,
                     ]);
                 }

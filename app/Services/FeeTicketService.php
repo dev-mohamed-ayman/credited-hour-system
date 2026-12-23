@@ -31,9 +31,9 @@ class FeeTicketService
         return AdditionalFee::where(function ($q) use ($student) {
             $q->where('gender', 'both')->orWhere('gender', $student->gender);
         })
-            ->whereHas('specializations', fn ($q) => $q->where('specializations.id', $student->section->specialization_id))
+            ->whereHas('specializations', fn ($q) => $q->where('specializations.id', $student->department->specialization_id))
             ->whereHas('levels', fn ($q) => $q->where('levels.id', $student->level_id))
-            ->whereHas('sections', fn ($q) => $q->where('sections.id', $student->section_id))
+            ->whereHas('departments', fn ($q) => $q->where('departments.id', $student->department_id))
             ->when($currentYear, function ($q) use ($currentYear) {
                 $q->where('year_id', $currentYear->id);
             })
@@ -60,7 +60,7 @@ class FeeTicketService
         $currentYear = Year::current();
         $currentSemester = Year::currentSemester();
 
-        return RegistrationFee::where('specialization_id', $student->section->specialization_id)
+        return RegistrationFee::where('specialization_id', $student->department->specialization_id)
             ->where('level_id', $student->level_id)
             ->whereNotIn('id', StudentFeeTicket::query()
                 ->select('fee_id')
@@ -96,7 +96,7 @@ class FeeTicketService
             'semester' => $line['semester'],
             'specialization_id' => $line['specialization_id'],
             'level_id' => $line['level_id'],
-            'section_id' => $line['section_id'],
+            'department_id' => $line['department_id'],
             'gender' => $line['gender'],
             'fee_details' => $line['fee_details'],
         ]);
@@ -128,7 +128,7 @@ class FeeTicketService
         }
 
         return DB::transaction(function () use ($discount, $actor) {
-            $student = $discount->student()->with('section')->firstOrFail();
+            $student = $discount->student()->with('department')->firstOrFail();
             $settled = collect();
 
             foreach ($this->fullyCoveredPendingTickets($discount, $student) as $ticket) {
@@ -226,7 +226,7 @@ class FeeTicketService
      * Snapshot of everything a ticket stores about its fee line.
      *
      * @param  array{name: string, amount: float|int|string}|null  $otherFee
-     * @return array{fee_id: int, fee_name: string, amount: mixed, year_id: ?int, semester: mixed, specialization_id: ?int, level_id: ?int, section_id: ?int, gender: ?string, fee_details: array<string, mixed>}
+     * @return array{fee_id: int, fee_name: string, amount: mixed, year_id: ?int, semester: mixed, specialization_id: ?int, level_id: ?int, department_id: ?int, gender: ?string, fee_details: array<string, mixed>}
      */
     private function buildLine(Student $student, string $type, string $id, ?array $otherFee): array
     {
@@ -234,14 +234,14 @@ class FeeTicketService
             'fee_id' => (int) $id,
             'year_id' => Year::current()?->id,
             'semester' => Year::currentSemester(),
-            'specialization_id' => $student->section->specialization_id,
+            'specialization_id' => $student->department->specialization_id,
             'level_id' => $student->level_id,
-            'section_id' => $student->section_id,
+            'department_id' => $student->department_id,
             'gender' => null,
         ];
 
         if ($type === 'additional') {
-            $fee = AdditionalFee::with('items', 'specializations', 'levels', 'sections', 'year')->findOrFail($id);
+            $fee = AdditionalFee::with('items', 'specializations', 'levels', 'departments', 'year')->findOrFail($id);
 
             return [
                 ...$line,
@@ -263,7 +263,7 @@ class FeeTicketService
                     ])->toArray(),
                     'specializations' => $fee->specializations->map(fn ($d) => ['id' => $d->id, 'name' => $d->name])->toArray(),
                     'levels' => $fee->levels->map(fn ($l) => ['id' => $l->id, 'name' => $l->name])->toArray(),
-                    'sections' => $fee->sections->map(fn ($s) => ['id' => $s->id, 'name' => $s->name])->toArray(),
+                    'departments' => $fee->departments->map(fn ($s) => ['id' => $s->id, 'name' => $s->name])->toArray(),
                 ],
             ];
         }

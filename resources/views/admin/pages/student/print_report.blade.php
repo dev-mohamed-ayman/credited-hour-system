@@ -104,7 +104,7 @@
                                 <div class="form-group row">
                                     <label class="col-4 control-label">التخصص</label>
                                     <div class="col-8">
-                                        <h5>{{ $student->section?->name }}</h5>
+                                        <h5>{{ $student->department?->name }}</h5>
                                     </div>
                                 </div>
                             </div>
@@ -157,7 +157,7 @@
                                 <div class="form-group row">
                                     <label class="col-4 control-label">التخصص</label>
                                     <div class="col-8">
-                                        <h5>{{ $student->section?->name }}</h5>
+                                        <h5>{{ $student->department?->name }}</h5>
                                     </div>
                                 </div>
                             </div>

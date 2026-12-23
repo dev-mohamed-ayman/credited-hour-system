@@ -119,7 +119,7 @@ class DailyPayments extends Component
         return StudentFeeTicket::query()
             ->where('status', 'paid')
             ->whereBetween('paid_at', [$start, $end])
-            ->with(['student.level', 'student.section'])
+            ->with(['student.level', 'student.department'])
             ->orderBy('paid_at')
             ->get();
     }
@@ -209,7 +209,7 @@ class DailyPayments extends Component
                     $ticket->student?->name ?? '—',
                     $ticket->student?->username ?? '—',
                     $ticket->student?->level?->name ?? '—',
-                    $ticket->student?->section?->name ?? '—',
+                    $ticket->student?->department?->name ?? '—',
                     $ticket->fee_name ?: (WalletsReport::FEE_TYPES[$ticket->fee_type] ?? $ticket->fee_type),
                     WalletsReport::FEE_TYPES[$ticket->fee_type] ?? $ticket->fee_type,
                     number_format($ticket->grossAmount(), 2, '.', ''),

@@ -31,9 +31,9 @@
                             </td>
                             <td class="text-center">{{ $level->start_hours ?? '—' }}</td>
                             <td>
-                                @forelse($level->sections as $section)
-                                    <span class="badge bg-label-info me-1">{{ $section->name }}
-                                        ({{ $section->specialization->name }})</span>
+                                @forelse($level->departments as $department)
+                                    <span class="badge bg-label-info me-1">{{ $department->name }}
+                                        ({{ $department->specialization->name }})</span>
                                 @empty
                                     <span class="text-muted small">لا توجد شعب</span>
                                 @endforelse

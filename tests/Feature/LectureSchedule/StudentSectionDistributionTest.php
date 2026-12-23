@@ -2,9 +2,9 @@
 
 use App\Enums\Student\StudentStatus;
 use App\Livewire\Admin\RegistrationFee\Index;
+use App\Models\Department;
 use App\Models\Level;
 use App\Models\RegistrationFee;
-use App\Models\Section;
 use App\Models\Student;
 use App\Services\StudentSectionDistributionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -82,8 +82,8 @@ test('changing level or specialization clears the section number', function () {
     $world = schedulingWorld(1);
     $student = Student::first();
 
-    $sameSpecialization = Section::create(['name' => 'شعبة أخرى', 'specialization_id' => $world['specialization']->id]);
-    $student->update(['section_id' => $sameSpecialization->id]);
+    $sameSpecialization = Department::create(['name' => 'شعبة أخرى', 'specialization_id' => $world['specialization']->id]);
+    $student->update(['department_id' => $sameSpecialization->id]);
     expect($student->fresh()->section_number)->toBe(1);
 
     $student->update(['level_id' => Level::create(['name' => 'الفرقة الثانية'])->id]);

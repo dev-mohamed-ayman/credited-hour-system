@@ -49,7 +49,7 @@ class GradeSheetService
                 ->whereIn('semester', array_map(fn (Semester $term) => $term->value, $semesters))
                 ->whereNotIn('status', [RegistrationStatus::REJECTED->value, RegistrationStatus::CANCELLED->value]))
             ->when($studentCode, fn (Builder $query) => $query->where('username', trim((string) $studentCode)))
-            ->when($specializationId, fn (Builder $query) => $query->whereHas('section', fn (Builder $section) => $section->where('specialization_id', $specializationId)))
+            ->when($specializationId, fn (Builder $query) => $query->whereHas('department', fn (Builder $department) => $department->where('specialization_id', $specializationId)))
             ->with(['level', 'termRecords.closure', 'termRecords.levelBefore'])
             ->orderBy('username')
             ->get()
@@ -70,7 +70,7 @@ class GradeSheetService
 
         EloquentCollection::make($students->pluck('student'))->load([
             ...GpaCalculator::relations(),
-            'section.specialization',
+            'department.specialization',
             'termNotes',
         ]);
 

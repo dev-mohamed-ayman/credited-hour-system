@@ -105,11 +105,11 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label for="searchSection" class="form-label fw-bold">الشعبة</label>
-                    <select wire:model.live="searchSection" id="searchSection" class="form-select">
+                    <label for="searchDepartment" class="form-label fw-bold">الشعبة</label>
+                    <select wire:model.live="searchDepartment" id="searchDepartment" class="form-select">
                         <option value="">الكل</option>
-                        @foreach($sections as $section)
-                            <option value="{{ $section->id }}">{{ $section->name }}</option>
+                        @foreach($departments as $department)
+                            <option value="{{ $department->id }}">{{ $department->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -253,8 +253,8 @@
                                 <small class="text-muted">{{ $student->username }} — {{ $student->national_id }}</small>
                             </td>
                             <td>
-                                <div>{{ $student->section?->specialization?->name ?? '—' }}</div>
-                                <small class="text-muted">{{ $student->level?->name ?? '—' }} / شعبة {{ $student->section?->name ?? '—' }}</small>
+                                <div>{{ $student->department?->specialization?->name ?? '—' }}</div>
+                                <small class="text-muted">{{ $student->level?->name ?? '—' }} / شعبة {{ $student->department?->name ?? '—' }}</small>
                             </td>
                             <td class="text-center">
                                 <span class="badge bg-label-secondary">{{ number_format((int) $student->tickets_count) }}</span>

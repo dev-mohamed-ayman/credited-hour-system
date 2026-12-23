@@ -75,7 +75,7 @@ function earn(Student $student, Year $year, Semester $semester, int $hours, stri
 
     $course = Course::create([
         'code' => 'C'.uniqid(), 'name' => 'مادة', 'hours' => $hours, 'is_selected' => false, 'is_active' => true,
-        'specialization_id' => $student->section->specialization_id, 'level_id' => $student->level_id, 'semester' => 'الأول',
+        'specialization_id' => $student->department->specialization_id, 'level_id' => $student->level_id, 'semester' => 'الأول',
     ]);
 
     return RegistrationCourse::create([

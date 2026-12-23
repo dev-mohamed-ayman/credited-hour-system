@@ -41,7 +41,7 @@ function sectionmate(array $world, int $index, ?int $sectionNumber): Student
         'username' => 'CS26'.str_pad((string) $index, 4, '0', STR_PAD_LEFT),
         'password' => bcrypt('password'),
         'plain_password' => 'password',
-        'section_id' => $world['section']->id,
+        'department_id' => $world['department']->id,
         'level_id' => $world['level']->id,
         'year_id' => $world['year']->id,
         'section_number' => $sectionNumber,

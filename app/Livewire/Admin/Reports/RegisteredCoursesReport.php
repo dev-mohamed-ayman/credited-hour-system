@@ -150,7 +150,7 @@ class RegisteredCoursesReport extends TableReport
     private function registrations(): Collection
     {
         return $this->registrationsCache ??= Registration::query()
-            ->with(['student.section', 'courses.course'])
+            ->with(['student.department', 'courses.course'])
             ->where('year_id', $this->yearId)
             ->where('semester', $this->selectedSemester()?->value)
             ->whereIn('status', $this->mode === self::MODE_ALL

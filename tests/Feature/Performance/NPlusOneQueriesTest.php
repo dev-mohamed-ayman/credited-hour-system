@@ -22,7 +22,7 @@ beforeEach(function () {
 
     [$first, $second] = [$this->world['courses'][0], $this->world['courses'][1]];
 
-    $others = Student::factory()->count(3)->create(['section_id' => $this->world['student']->section_id, 'level_id' => $this->world['student']->level_id]);
+    $others = Student::factory()->count(3)->create(['department_id' => $this->world['student']->department_id, 'level_id' => $this->world['student']->level_id]);
     platformRegister($others[0], $this->world['year'], [$first, $second]);
     platformRegister($others[1], $this->world['year'], [$second]);
     platformRegister($others[2], $this->world['year'], [$first], RegistrationStatus::PENDING);

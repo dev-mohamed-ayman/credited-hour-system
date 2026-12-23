@@ -4,12 +4,12 @@ use App\Enums\Semester;
 use App\Enums\SemesterStatus;
 use App\Models\CertificateType;
 use App\Models\Course;
+use App\Models\Department;
 use App\Models\FailingGradeSetting;
 use App\Models\Grade;
 use App\Models\Level;
 use App\Models\Registration;
 use App\Models\RegistrationCourse;
-use App\Models\Section;
 use App\Models\Setting;
 use App\Models\Specialization;
 use App\Models\Student;
@@ -24,7 +24,7 @@ function createRegistrationTestFixtures(): array
 {
     $specialization = Specialization::create(['name' => 'علوم حاسب', 'code' => 'CS']);
     $certificateType = CertificateType::create(['name' => 'ثانوية عامة', 'total_score' => 410]);
-    $section = Section::create(['name' => 'شعبة أ', 'specialization_id' => $specialization->id]);
+    $department = Department::create(['name' => 'شعبة أ', 'specialization_id' => $specialization->id]);
     $level1 = Level::create(['name' => 'الفرقة الأولى']);
     $level2 = Level::create(['name' => 'الفرقة الثانية']);
 
@@ -71,8 +71,8 @@ function createRegistrationTestFixtures(): array
     ]);
 
     $sport2->prerequisites()->attach($sport1->id);
-    $sport1->sections()->attach($section->id);
-    $sport2->sections()->attach($section->id);
+    $sport1->departments()->attach($department->id);
+    $sport2->departments()->attach($department->id);
 
     $student = Student::create([
         'name' => 'طالب تجريبي',
@@ -81,7 +81,7 @@ function createRegistrationTestFixtures(): array
         'username' => 'CS250001',
         'password' => bcrypt('password'),
         'plain_password' => 'password',
-        'section_id' => $section->id,
+        'department_id' => $department->id,
         'level_id' => $level2->id,
         'year_id' => $year2->id,
         'semester' => Semester::FIRST->value,
@@ -89,7 +89,7 @@ function createRegistrationTestFixtures(): array
 
     return compact(
         'specialization',
-        'section',
+        'department',
         'level1',
         'level2',
         'pendingGrade',
@@ -208,7 +208,7 @@ test('cross level registration disabled shows only student level due courses', f
         'level_id' => $level1->id,
         'semester' => 'الأول',
     ]);
-    $level1Course->sections()->attach($section->id);
+    $level1Course->departments()->attach($department->id);
 
     $service = app(CourseEligibilityService::class);
     $buckets = $service->getBuckets($student, $year2, Semester::FIRST);
@@ -216,7 +216,7 @@ test('cross level registration disabled shows only student level due courses', f
     expect($buckets['due']->pluck('id')->contains($level1Course->id))->toBeFalse();
 });
 
-test('cross level registration enabled shows other level courses for same section', function () {
+test('cross level registration enabled shows other level courses for same department', function () {
     $fixtures = createRegistrationTestFixtures();
     extract($fixtures);
 
@@ -232,10 +232,10 @@ test('cross level registration enabled shows other level courses for same sectio
         'level_id' => $level1->id,
         'semester' => 'الأول',
     ]);
-    $level1Course->sections()->attach($section->id);
+    $level1Course->departments()->attach($department->id);
 
-    $otherSection = Section::create(['name' => 'شعبة ب', 'specialization_id' => $specialization->id]);
-    $otherSectionCourse = Course::create([
+    $otherDepartment = Department::create(['name' => 'شعبة ب', 'specialization_id' => $specialization->id]);
+    $otherDepartmentCourse = Course::create([
         'code' => 'L1003',
         'name' => 'مادة شعبة أخرى',
         'hours' => 3,
@@ -245,11 +245,11 @@ test('cross level registration enabled shows other level courses for same sectio
         'level_id' => $level1->id,
         'semester' => 'الأول',
     ]);
-    $otherSectionCourse->sections()->attach($otherSection->id);
+    $otherDepartmentCourse->departments()->attach($otherDepartment->id);
 
     $service = app(CourseEligibilityService::class);
     $buckets = $service->getBuckets($student, $year2, Semester::FIRST);
 
     expect($buckets['due']->pluck('id')->contains($level1Course->id))->toBeTrue();
-    expect($buckets['due']->pluck('id')->contains($otherSectionCourse->id))->toBeFalse();
+    expect($buckets['due']->pluck('id')->contains($otherDepartmentCourse->id))->toBeFalse();
 });

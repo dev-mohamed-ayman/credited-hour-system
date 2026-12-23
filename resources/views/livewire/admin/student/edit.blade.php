@@ -52,14 +52,14 @@
 
             <div class="form-group col-md-4 mb-3" wire:ignore>
                 <label class="form-label">الشعبة <span class="text-danger">*</span></label>
-                <select wire:model.live="section_id" id="section_id"
-                    class="form-select select2 @error('section_id') is-invalid @enderror">
+                <select wire:model.live="department_id" id="department_id"
+                    class="form-select select2 @error('department_id') is-invalid @enderror">
                     <option value="">اختر الشعبة</option>
-                    @foreach($this->sections as $section)
-                        <option value="{{$section->id}}">{{$section->name}}</option>
+                    @foreach($this->departments as $department)
+                        <option value="{{$department->id}}">{{$department->name}}</option>
                     @endforeach
                 </select>
-                @error('section_id')
+                @error('department_id')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
@@ -465,11 +465,11 @@
         });
 
         $wire.on('specialization-updated', () => {
-            $('#section_id').val(null).trigger('change');
+            $('#department_id').val(null).trigger('change');
             $('#level_id').val(null).trigger('change');
         });
 
-        $wire.on('section-updated', () => {
+        $wire.on('department-updated', () => {
             $('#level_id').val(null).trigger('change');
         });
 
@@ -487,18 +487,18 @@
             initSelect2OnElement('city_id');
         });
 
-        $wire.on('sections-loaded', (event) => {
-            const sectionSelect = $('#section_id');
-            sectionSelect.empty();
-            sectionSelect.append('<option value="">اختر الشعبة</option>');
+        $wire.on('departments-loaded', (event) => {
+            const departmentSelect = $('#department_id');
+            departmentSelect.empty();
+            departmentSelect.append('<option value="">اختر الشعبة</option>');
 
-            if (event.sections && event.sections.length > 0) {
-                event.sections.forEach(section => {
-                    sectionSelect.append(`<option value="${section.id}">${section.name}</option>`);
+            if (event.departments && event.departments.length > 0) {
+                event.departments.forEach(department => {
+                    departmentSelect.append(`<option value="${department.id}">${department.name}</option>`);
                 });
             }
 
-            initSelect2OnElement('section_id');
+            initSelect2OnElement('department_id');
         });
 
         $wire.on('levels-loaded', (event) => {

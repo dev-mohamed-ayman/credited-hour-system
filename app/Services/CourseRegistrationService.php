@@ -74,7 +74,7 @@ class CourseRegistrationService
             ];
         }
 
-        $student->loadMissing(['level', 'section']);
+        $student->loadMissing(['level', 'department']);
         $courses = Course::query()->with('prerequisites')->whereIn('id', $courseIds)->get();
 
         if ($courses->count() !== count(array_unique($courseIds))) {
@@ -448,11 +448,11 @@ class CourseRegistrationService
      */
     public function getMaxHours(Student $student, Semester $semester): ?int
     {
-        $student->loadMissing('section');
+        $student->loadMissing('department');
 
-        $limit = $student->level_id && $student->section?->specialization_id
+        $limit = $student->level_id && $student->department?->specialization_id
             ? RegistrationHourLimit::query()
-                ->where('specialization_id', $student->section->specialization_id)
+                ->where('specialization_id', $student->department->specialization_id)
                 ->where('level_id', $student->level_id)
                 ->where('semester', $semester->value)
                 ->value('max_hours')

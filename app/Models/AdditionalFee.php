@@ -48,8 +48,8 @@ class AdditionalFee extends Model
         return $this->belongsToMany(Level::class, 'additional_fee_level');
     }
 
-    public function sections()
+    public function departments()
     {
-        return $this->belongsToMany(Section::class, 'additional_fee_section');
+        return $this->belongsToMany(Department::class, 'additional_fee_department');
     }
 }

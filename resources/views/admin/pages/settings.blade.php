@@ -48,8 +48,8 @@
                     </div>
                     <div class="col-md-3 mt-3">
                         <div class="form-group custom-control custom-switch">
-                            <input type="checkbox" class="custom-control-input" id="card_show_section" name="card_show_section" {{ optional($settings)->card_show_section ? 'checked' : '' }}>
-                            <label class="custom-control-label" for="card_show_section">إظهار الشعبة</label>
+                            <input type="checkbox" class="custom-control-input" id="card_show_department" name="card_show_department" {{ optional($settings)->card_show_department ? 'checked' : '' }}>
+                            <label class="custom-control-label" for="card_show_department">إظهار الشعبة</label>
                         </div>
                     </div>
                     <div class="col-md-3 mt-3">
@@ -103,8 +103,8 @@
                     </div>
                     <div class="col-md-3 mt-3">
                         <div class="form-group custom-control custom-switch">
-                            <input type="checkbox" class="custom-control-input" id="seat_show_section" name="seat_show_section" {{ optional($settings)->seat_show_section ? 'checked' : '' }}>
-                            <label class="custom-control-label" for="seat_show_section">إظهار الشعبة</label>
+                            <input type="checkbox" class="custom-control-input" id="seat_show_department" name="seat_show_department" {{ optional($settings)->seat_show_department ? 'checked' : '' }}>
+                            <label class="custom-control-label" for="seat_show_department">إظهار الشعبة</label>
                         </div>
                     </div>
                     <div class="col-md-3 mt-3">

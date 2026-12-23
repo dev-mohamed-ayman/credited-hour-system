@@ -32,7 +32,7 @@ beforeEach(function () {
         'username' => 'CS250002',
         'password' => bcrypt('password'),
         'plain_password' => 'password',
-        'section_id' => $this->first->section_id,
+        'department_id' => $this->first->department_id,
         'level_id' => $this->first->level_id,
     ]);
     $this->admin = User::factory()->create();

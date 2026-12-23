@@ -15,8 +15,8 @@ class UpdateLevelRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'section_ids' => 'nullable|array',
-            'section_ids.*' => 'exists:sections,id',
+            'department_ids' => 'nullable|array',
+            'department_ids.*' => 'exists:departments,id',
             'students_can_change_photo' => ['boolean'],
             'military_required_for_males' => [
                 'nullable',
@@ -52,8 +52,8 @@ class UpdateLevelRequest extends FormRequest
     {
         return [
             'name.required' => 'اسم الفرقة الدراسية مطلوب',
-            'section_ids.array' => 'يجب أن تكون الشعب مصفوفة',
-            'section_ids.*.exists' => 'إحدى الشعب المختارة غير موجودة',
+            'department_ids.array' => 'يجب أن تكون الشعب مصفوفة',
+            'department_ids.*.exists' => 'إحدى الشعب المختارة غير موجودة',
         ];
     }
 }

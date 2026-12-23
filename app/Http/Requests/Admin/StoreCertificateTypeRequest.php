@@ -26,8 +26,8 @@ class StoreCertificateTypeRequest extends FormRequest
             'total_score' => 'required|numeric|min:0',
             'requirement_ids' => 'nullable|array',
             'requirement_ids.*' => 'exists:specialization_requirements,id',
-            'section_ids' => 'nullable|array',
-            'section_ids.*' => 'exists:sections,id',
+            'department_ids' => 'nullable|array',
+            'department_ids.*' => 'exists:departments,id',
         ];
     }
 
@@ -37,7 +37,7 @@ class StoreCertificateTypeRequest extends FormRequest
             'name' => 'اسم الشهادة',
             'total_score' => 'المجموع الكلي',
             'requirement_ids' => 'متطلبات التخصصات',
-            'section_ids' => 'الشعب',
+            'department_ids' => 'الشعب',
         ];
     }
 }

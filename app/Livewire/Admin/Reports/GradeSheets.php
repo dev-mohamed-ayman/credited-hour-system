@@ -83,7 +83,7 @@ class GradeSheets extends Component
 
         return Student::query()
             ->where('students.level_id', $this->levelId)
-            ->when($this->specializationId, fn (Builder $q) => $q->whereHas('section', fn (Builder $s) => $s->where('specialization_id', $this->specializationId)))
+            ->when($this->specializationId, fn (Builder $q) => $q->whereHas('department', fn (Builder $s) => $s->where('specialization_id', $this->specializationId)))
             ->when($this->search !== '', fn (Builder $q) => $q->where(fn (Builder $s) => $s
                 ->where('students.username', 'like', '%'.$this->search.'%')
                 ->orWhere('students.name', 'like', '%'.$this->search.'%')
@@ -93,7 +93,7 @@ class GradeSheets extends Component
                 ->whereIn('semester', $semesters)
                 ->whereNotIn('status', [RegistrationStatus::REJECTED->value, RegistrationStatus::CANCELLED->value]))
             ->with([
-                'level', 'section.specialization',
+                'level', 'department.specialization',
                 'transferEquivalencies' => fn ($query) => $query->with(['course', 'grade']),
                 'registrations' => fn ($query) => $query
                     ->whereNotIn('status', [RegistrationStatus::REJECTED->value, RegistrationStatus::CANCELLED->value])

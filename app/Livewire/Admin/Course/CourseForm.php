@@ -3,8 +3,8 @@
 namespace App\Livewire\Admin\Course;
 
 use App\Models\Course;
+use App\Models\Department;
 use App\Models\Level;
-use App\Models\Section;
 use App\Models\Specialization;
 use App\Services\CoursePrerequisiteValidator;
 use Illuminate\Support\Collection;
@@ -28,7 +28,7 @@ class CourseForm extends Component
 
     public $semester = '';
 
-    public $section_ids = [];
+    public $department_ids = [];
 
     public $prerequisite_ids = [];
 
@@ -38,7 +38,7 @@ class CourseForm extends Component
 
     public Collection $specializations;
 
-    public Collection $sections;
+    public Collection $departments;
 
     public Collection $levels;
 
@@ -53,8 +53,8 @@ class CourseForm extends Component
             'specialization_id' => 'required|exists:specializations,id',
             'level_id' => 'required|exists:levels,id',
             'semester' => 'required|string|in:الأول,الثاني,الصيفي',
-            'section_ids' => 'required|array|min:1',
-            'section_ids.*' => 'exists:sections,id',
+            'department_ids' => 'required|array|min:1',
+            'department_ids.*' => 'exists:departments,id',
             'prerequisite_ids' => 'array',
             'prerequisite_ids.*' => 'exists:courses,id',
             'is_active' => 'boolean',
@@ -70,15 +70,15 @@ class CourseForm extends Component
         'specialization_id.exists' => 'التخصص المختار غير موجود',
         'level_id.required' => 'يجب اختيار الفرقة الدراسية',
         'semester.required' => 'يجب اختيار الفصل الدراسي',
-        'section_ids.required' => 'يجب اختيار شعبة واحدة على الأقل',
-        'section_ids.min' => 'يجب اختيار شعبة واحدة على الأقل',
+        'department_ids.required' => 'يجب اختيار شعبة واحدة على الأقل',
+        'department_ids.min' => 'يجب اختيار شعبة واحدة على الأقل',
     ];
 
     public function mount(?Course $course = null)
     {
         $this->specializations = Specialization::all();
         $this->levels = Level::orderBy('id')->get();
-        $this->sections = collect();
+        $this->departments = collect();
         $this->availablePrerequisites = collect();
 
         if ($course && $course->exists) {
@@ -90,7 +90,7 @@ class CourseForm extends Component
             $this->semester = $course->semester;
             $this->is_active = $course->is_active;
             $this->is_selected = $course->is_selected;
-            $this->section_ids = $course->sections->pluck('id')->toArray();
+            $this->department_ids = $course->departments->pluck('id')->toArray();
             $this->prerequisite_ids = $course->prerequisites->pluck('id')->toArray();
 
             $this->updatedSpecializationId($this->specialization_id);
@@ -108,14 +108,14 @@ class CourseForm extends Component
     public function updatedSpecializationId($value)
     {
         if ($value) {
-            $this->sections = Section::where('specialization_id', $value)->get();
+            $this->departments = Department::where('specialization_id', $value)->get();
             $specialization = Specialization::find($value);
             $this->code_prefix = $specialization->course_code ?? '';
         } else {
-            $this->sections = collect();
+            $this->departments = collect();
             $this->code_prefix = '';
         }
-        $this->section_ids = [];
+        $this->department_ids = [];
         $this->loadAvailablePrerequisites();
     }
 
@@ -173,13 +173,13 @@ class CourseForm extends Component
 
         if ($this->course) {
             $this->course->update($validatedData);
-            $this->course->sections()->sync($this->section_ids);
+            $this->course->departments()->sync($this->department_ids);
             $this->course->prerequisites()->sync($this->prerequisite_ids);
 
             session()->flash('success', 'تم تحديث المادة بنجاح');
         } else {
             $course = Course::create($validatedData);
-            $course->sections()->sync($this->section_ids);
+            $course->departments()->sync($this->department_ids);
             $course->prerequisites()->sync($this->prerequisite_ids);
 
             session()->flash('success', 'تم إضافة المادة بنجاح بكود: '.$code);

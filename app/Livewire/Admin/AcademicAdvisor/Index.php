@@ -101,7 +101,7 @@ class Index extends Component
 
     public function transferStudents(): void
     {
-        $advisor = AcademicAdvisor::with('students.section')->findOrFail($this->transferAdvisorId);
+        $advisor = AcademicAdvisor::with('students.department')->findOrFail($this->transferAdvisorId);
         $students = $advisor->students;
 
         if ($students->isEmpty()) {
@@ -141,7 +141,7 @@ class Index extends Component
                     $untransferredCount = 0;
 
                     foreach ($students as $student) {
-                        $specializationId = $student->section->specialization_id ?? null;
+                        $specializationId = $student->department->specialization_id ?? null;
 
                         $targetAdvisor = AcademicAdvisor::query()
                             ->where('is_active', true)
@@ -151,8 +151,8 @@ class Index extends Component
                                     $q->where('specialization_id', $specializationId)
                                         ->orWhereNull('specialization_id');
                                 })->where(function ($q) use ($student) {
-                                    $q->where('section_id', $student->section_id)
-                                        ->orWhereNull('section_id');
+                                    $q->where('department_id', $student->department_id)
+                                        ->orWhereNull('department_id');
                                 })->where(function ($q) use ($student) {
                                     $q->where('level_id', $student->level_id)
                                         ->orWhereNull('level_id');
@@ -194,7 +194,7 @@ class Index extends Component
     public function render()
     {
         $advisors = AcademicAdvisor::query()
-            ->with(['assignments.specialization', 'assignments.section', 'assignments.level'])
+            ->with(['assignments.specialization', 'assignments.department', 'assignments.level'])
             ->when($this->search, function ($query) {
                 $query->where('name', 'like', '%'.$this->search.'%')
                     ->orWhere('username', 'like', '%'.$this->search.'%');

@@ -3,8 +3,8 @@
 namespace App\Livewire\Admin\Platform;
 
 use App\Models\Announcement;
+use App\Models\Department;
 use App\Models\Level;
-use App\Models\Section;
 use App\Models\Specialization;
 use App\Models\Student;
 use App\Services\StudentNotifier;
@@ -31,7 +31,7 @@ class StudentNotifications extends Component
 
     public ?string $specializationId = null;
 
-    public ?string $sectionId = null;
+    public ?string $departmentId = null;
 
     public string $codes = '';
 
@@ -48,7 +48,7 @@ class StudentNotifications extends Component
 
     public function updatedSpecializationId(): void
     {
-        $this->sectionId = null;
+        $this->departmentId = null;
     }
 
     /**
@@ -60,7 +60,7 @@ class StudentNotifications extends Component
             'audience' => ['required', 'in:filters,codes'],
             'levelId' => ['nullable', 'exists:levels,id'],
             'specializationId' => ['nullable', 'exists:specializations,id'],
-            'sectionId' => ['nullable', 'exists:sections,id'],
+            'departmentId' => ['nullable', 'exists:departments,id'],
             'codes' => ['required_if:audience,codes', 'nullable', 'string', 'max:20000'],
             'title' => ['required', 'string', 'max:120'],
             'body' => ['required', 'string', 'max:1000'],
@@ -130,7 +130,7 @@ class StudentNotifications extends Component
             audience: array_filter([
                 'level_id' => $this->levelId,
                 'specialization_id' => $this->specializationId,
-                'section_id' => $this->sectionId,
+                'department_id' => $this->departmentId,
                 'codes' => $this->audience === 'codes' ? $this->parsedCodes() : null,
             ]),
         );
@@ -152,8 +152,8 @@ class StudentNotifications extends Component
         return Student::query()
             ->active()
             ->when($this->levelId, fn ($query) => $query->where('level_id', $this->levelId))
-            ->when($this->sectionId, fn ($query) => $query->where('section_id', $this->sectionId))
-            ->when($this->specializationId && ! $this->sectionId, fn ($query) => $query->whereIn('section_id', Section::query()->where('specialization_id', $this->specializationId)->select('id')));
+            ->when($this->departmentId, fn ($query) => $query->where('department_id', $this->departmentId))
+            ->when($this->specializationId && ! $this->departmentId, fn ($query) => $query->whereIn('department_id', Department::query()->where('specialization_id', $this->specializationId)->select('id')));
     }
 
     /**
@@ -173,7 +173,7 @@ class StudentNotifications extends Component
         $parts = array_filter([
             $this->levelId ? Level::find($this->levelId)?->name : null,
             $this->specializationId ? Specialization::find($this->specializationId)?->name : null,
-            $this->sectionId ? Section::find($this->sectionId)?->name : null,
+            $this->departmentId ? Department::find($this->departmentId)?->name : null,
         ]);
 
         return $parts === [] ? 'كل الطلاب المقيدين' : implode(' · ', $parts);
@@ -186,7 +186,7 @@ class StudentNotifications extends Component
         return view('livewire.admin.platform.student-notifications', [
             'levels' => Level::query()->orderBy('id')->pluck('name', 'id'),
             'specializations' => Specialization::query()->orderBy('name')->pluck('name', 'id'),
-            'sections' => Section::query()->when($this->specializationId, fn ($query) => $query->where('specialization_id', $this->specializationId))->orderBy('name')->pluck('name', 'id'),
+            'departments' => Department::query()->when($this->specializationId, fn ($query) => $query->where('specialization_id', $this->specializationId))->orderBy('name')->pluck('name', 'id'),
             'previewCount' => $previewCount,
             'history' => Announcement::query()->with(['sender', 'course:id,code,name'])->latest()->paginate(15),
         ])->extends('admin.layouts.app')->section('content');

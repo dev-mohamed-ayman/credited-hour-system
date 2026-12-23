@@ -57,25 +57,25 @@
                 <div class="form-group">
                     <label class="form-label d-block">اختيار الشعب المرتبطة</label>
                     <div class="row g-3">
-                        @foreach($sections as $section)
+                        @foreach($departments as $department)
                             <div class="col-md-4">
                                 <div class="form-check custom-option custom-option-basic">
-                                    <label class="form-check-label custom-option-content" for="section_{{ $section->id }}">
-                                        <input class="form-check-input" type="checkbox" name="section_ids[]"
-                                               value="{{ $section->id }}" id="section_{{ $section->id }}"
-                                               {{ is_array(old('section_ids')) && in_array($section->id, old('section_ids')) ? 'checked' : '' }}>
+                                    <label class="form-check-label custom-option-content" for="department_{{ $department->id }}">
+                                        <input class="form-check-input" type="checkbox" name="department_ids[]"
+                                               value="{{ $department->id }}" id="department_{{ $department->id }}"
+                                               {{ is_array(old('department_ids')) && in_array($department->id, old('department_ids')) ? 'checked' : '' }}>
                                         <span class="custom-option-header">
-                                            <span class="h6 mb-0">{{ $section->name }}</span>
+                                            <span class="h6 mb-0">{{ $department->name }}</span>
                                         </span>
                                         <span class="custom-option-body">
-                                            <small class="text-muted">{{ $section->specialization->name }}</small>
+                                            <small class="text-muted">{{ $department->specialization->name }}</small>
                                         </span>
                                     </label>
                                 </div>
                             </div>
                         @endforeach
                     </div>
-                    @error('section_ids')
+                    @error('department_ids')
                     <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror
                 </div>

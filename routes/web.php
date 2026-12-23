@@ -5,9 +5,9 @@ use App\Http\Controllers\Admin\CertificateTypeController;
 use App\Http\Controllers\Admin\CityController;
 use App\Http\Controllers\Admin\CountryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\LevelController;
 use App\Http\Controllers\Admin\NationalityController;
-use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SpecializationController;
 use App\Http\Controllers\Admin\StudentController;
@@ -62,8 +62,8 @@ Route::prefix('admin')->group(function () {
         // Nationality Routes
         Route::resource('nationalities', NationalityController::class)->except(['show'])->middleware('permission:nationalities.view');
 
-        // Section Routes
-        Route::resource('sections', SectionController::class)->except(['show'])->middleware('permission:sections.view');
+        // Department Routes
+        Route::resource('departments', DepartmentController::class)->except(['show'])->middleware('permission:departments.view');
 
         // Venue Routes
         Route::resource('venues', \App\Http\Controllers\Admin\VenueController::class)->except(['show'])->middleware('permission:venues.view');

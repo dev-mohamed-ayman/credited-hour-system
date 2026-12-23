@@ -32,7 +32,7 @@ class StudentFeeTicket extends Model
         'semester',
         'specialization_id',
         'level_id',
-        'section_id',
+        'department_id',
         'gender',
         'fee_details',
     ];
@@ -123,9 +123,9 @@ class StudentFeeTicket extends Model
         return $this->belongsTo(Level::class);
     }
 
-    public function section()
+    public function department()
     {
-        return $this->belongsTo(Section::class);
+        return $this->belongsTo(Department::class);
     }
 
     public function student()

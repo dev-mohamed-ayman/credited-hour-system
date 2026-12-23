@@ -378,7 +378,7 @@ class ExamScheduleService
     public function examinees(ExamSession $session): Collection
     {
         return $this->examineeMembersQuery($session->committee, (int) $session->course_id)
-            ->with(['student:id,name,username,section_id', 'student.section:id,name'])
+            ->with(['student:id,name,username,department_id', 'student.department:id,name'])
             ->orderBy('seat_number')
             ->get();
     }

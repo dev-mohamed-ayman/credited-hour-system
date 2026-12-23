@@ -36,10 +36,10 @@
                                     </select>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label" for="sectionId">الشعبة</label>
-                                    <select id="sectionId" class="form-select" wire:model.live="sectionId">
+                                    <label class="form-label" for="departmentId">الشعبة</label>
+                                    <select id="departmentId" class="form-select" wire:model.live="departmentId">
                                         <option value="">الكل</option>
-                                        @foreach($sections as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
+                                        @foreach($departments as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
                                     </select>
                                 </div>
                             </div>

@@ -25,8 +25,8 @@ class StatusStatement extends Component
         $student = auth('student')->user();
         $student->load([
             'level',
-            'section',
-            'section.specialization',
+            'department',
+            'department.specialization',
             'year',
             'registrations' => function ($q) {
                 $q->orderByDesc('year_id')

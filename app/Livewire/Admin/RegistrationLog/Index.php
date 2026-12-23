@@ -101,7 +101,7 @@ class Index extends Component
     private function orderedEnrollmentsQuery(): Builder
     {
         return $this->enrollmentsQuery()
-            ->with(['registration.student.level', 'registration.student.section.specialization', 'grade'])
+            ->with(['registration.student.level', 'registration.student.department.specialization', 'grade'])
             ->join('registrations', 'registrations.id', '=', 'registration_courses.registration_id')
             ->join('students', 'students.id', '=', 'registrations.student_id')
             ->orderBy('students.username')

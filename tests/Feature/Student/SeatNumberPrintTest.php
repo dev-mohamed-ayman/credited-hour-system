@@ -17,7 +17,7 @@ beforeEach(function () {
         'seat_show_name' => true,
         'seat_show_code' => true,
         'seat_show_specialization' => true,
-        'seat_show_section' => true,
+        'seat_show_department' => true,
         'seat_show_level' => true,
         'seat_show_seat_number' => true,
     ]);

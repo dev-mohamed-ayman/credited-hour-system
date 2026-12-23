@@ -353,7 +353,7 @@ html::-webkit-scrollbar,
           <div class="student-section-title text-center mb-4" style="padding-top: 20px;">
             <label style="font-weight: bold; font-size: 20px">قد حصل على درجة البكالوريوس</label><br>
             @if(optional($settings)->cert_show_specialization)
-            <label style="font-weight: bold; font-size: 20px">شعبة نظم معلومات الأعمال باللغة {{($student->specialization=='عربي')? 'العربية':'الانجليزية'}}</label>
+            <label style="font-weight: bold; font-size: 20px">شعبة نظم معلومات الأعمال باللغة {{ $student->department?->specialization?->name === 'عربي' ? 'العربية' : 'الانجليزية' }}</label>
             @endif
           </div>
 

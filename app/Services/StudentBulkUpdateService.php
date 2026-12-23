@@ -34,7 +34,7 @@ class StudentBulkUpdateService
     public const CODE_HEADER = 'كود الطالب';
 
     /**
-     * Editable columns. Section and level are left out on purpose: changing them moves the
+     * Editable columns. Department and level are left out on purpose: changing them moves the
      * student between advisors and specializations, which has its own screens and fee handling.
      *
      * @var array<string, array{label: string, type: string, rules: list<string>, source?: class-string}>

@@ -99,13 +99,13 @@
                             @if(in_array('from', $transferColumns, true))
                             <td>
                                 <div>{{ $request->fromSpecialization?->name ?? '—' }}</div>
-                                <small class="text-muted">{{ $request->fromSection?->name }}</small>
+                                <small class="text-muted">{{ $request->fromDepartment?->name }}</small>
                             </td>
                             @endif
                             @if(in_array('to', $transferColumns, true))
                             <td>
                                 <div>{{ $request->toSpecialization?->name ?? '—' }}</div>
-                                <small class="text-muted">{{ $request->toSection?->name }} — {{ $request->toLevel?->name }}</small>
+                                <small class="text-muted">{{ $request->toDepartment?->name }} — {{ $request->toLevel?->name }}</small>
                             </td>
                             @endif
                             @if(in_array('refund', $transferColumns, true))
@@ -178,8 +178,8 @@
                                 <div>
                                     <strong>{{ $student->name }}</strong> ({{ $student->username }})
                                     <div class="small">
-                                        التخصص الحالي: {{ $student->section?->specialization?->name ?? '—' }}
-                                        — الشعبة: {{ $student->section?->name ?? '—' }}
+                                        التخصص الحالي: {{ $student->department?->specialization?->name ?? '—' }}
+                                        — الشعبة: {{ $student->department?->name ?? '—' }}
                                         — {{ $student->level?->name ?? '—' }}
                                     </div>
                                 </div>
@@ -197,14 +197,14 @@
                                     @error('toSpecializationId') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-md-4">
-                                    <label for="toSectionId" class="form-label fw-bold">الشعبة الجديدة</label>
-                                    <select wire:model="toSectionId" id="toSectionId" class="form-select @error('toSectionId') is-invalid @enderror" @disabled($targetSections->isEmpty())>
+                                    <label for="toDepartmentId" class="form-label fw-bold">الشعبة الجديدة</label>
+                                    <select wire:model="toDepartmentId" id="toDepartmentId" class="form-select @error('toDepartmentId') is-invalid @enderror" @disabled($targetDepartments->isEmpty())>
                                         <option value="">اختر الشعبة</option>
-                                        @foreach($targetSections as $section)
-                                            <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                        @foreach($targetDepartments as $department)
+                                            <option value="{{ $department->id }}">{{ $department->name }}</option>
                                         @endforeach
                                     </select>
-                                    @error('toSectionId') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    @error('toDepartmentId') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-md-4">
                                     <label for="toLevelId" class="form-label fw-bold">الفرقة</label>

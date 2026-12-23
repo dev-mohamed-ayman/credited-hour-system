@@ -41,14 +41,14 @@
                             </div>
 
                             <div class="col-md-3">
-                                <label class="form-label" for="section_id">الشعبة</label>
-                                <select id="section_id" class="form-select @error('section_id') is-invalid @enderror" wire:model="section_id">
+                                <label class="form-label" for="department_id">الشعبة</label>
+                                <select id="department_id" class="form-select @error('department_id') is-invalid @enderror" wire:model="department_id">
                                     <option value="">-- اختر الشعبة --</option>
-                                    @foreach($sections as $section)
-                                        <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                    @foreach($departments as $department)
+                                        <option value="{{ $department->id }}">{{ $department->name }}</option>
                                     @endforeach
                                 </select>
-                                @error('section_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                @error('department_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
 
                             <div class="col-md-3">

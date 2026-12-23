@@ -89,7 +89,7 @@ class Index extends Component
 
     public function render()
     {
-        $courses = Course::with(['specialization', 'level', 'sections'])
+        $courses = Course::with(['specialization', 'level', 'departments'])
             ->when($this->search, function ($query) {
                 $query->where(function ($q) {
                     $q->where('name', 'like', '%'.$this->search.'%')

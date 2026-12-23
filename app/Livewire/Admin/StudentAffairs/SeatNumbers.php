@@ -3,9 +3,9 @@
 namespace App\Livewire\Admin\StudentAffairs;
 
 use App\Exceptions\ExamScheduleException;
+use App\Models\Department;
 use App\Models\ExamCommitteeStudent;
 use App\Models\Level;
-use App\Models\Section;
 use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\Year;
@@ -16,7 +16,7 @@ class SeatNumbers extends Component
 {
     public $specialization_id = '';
 
-    public $section_id = '';
+    public $department_id = '';
 
     public $level_id = '';
 
@@ -26,13 +26,13 @@ class SeatNumbers extends Component
 
     public $specializations = [];
 
-    public $sections = [];
+    public $departments = [];
 
     public $levels = [];
 
     protected $rules = [
         'specialization_id' => 'required',
-        'section_id' => 'required',
+        'department_id' => 'required',
         'level_id' => 'required',
         'study_status' => 'nullable',
         'start_seat_number' => 'required|numeric|min:1',
@@ -46,8 +46,8 @@ class SeatNumbers extends Component
 
     public function updatedSpecializationId($value)
     {
-        $this->sections = Section::where('specialization_id', $value)->get();
-        $this->section_id = '';
+        $this->departments = Department::where('specialization_id', $value)->get();
+        $this->department_id = '';
     }
 
     public function getCurrentYearProperty(): ?Year
@@ -79,7 +79,7 @@ class SeatNumbers extends Component
             return;
         }
 
-        $query = Student::where('section_id', $this->section_id)
+        $query = Student::where('department_id', $this->department_id)
             ->where('level_id', $this->level_id);
 
         if (! empty($this->study_status)) {
