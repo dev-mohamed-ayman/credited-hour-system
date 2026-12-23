@@ -1,6 +1,22 @@
 @extends('admin.layouts.app')
 @section('title', 'السنوات الدراسية')
 @section('content')
+    @if($currentYear)
+        <div class="alert alert-primary d-flex align-items-center mb-4" role="alert">
+            <i class="ti tabler-calendar-check me-2 fs-4"></i>
+            <div>
+                السنة الدراسية الحالية: <strong>{{ $currentYear->year }}</strong>
+                — الترم الشغال: <strong>{{ $currentYear->getCurrentSemester()->label() }}</strong>
+                ({{ $currentYear->getSemesterStatus($currentYear->getCurrentSemester())->label() }})
+            </div>
+        </div>
+    @else
+        <div class="alert alert-warning d-flex align-items-center mb-4" role="alert">
+            <i class="ti tabler-alert-triangle me-2 fs-4"></i>
+            <div>لا توجد سنة دراسية مفعّلة حالياً، فعّل ترم من إعدادات السنوات.</div>
+        </div>
+    @endif
+
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">قائمة السنوات الدراسية</h5>
@@ -27,10 +43,13 @@
                 </thead>
                 <tbody class="table-border-bottom-0">
                     @forelse($years as $year)
-                        <tr>
+                        <tr @class(['table-primary' => $currentYear?->is($year)])>
                             <td class="text-center">{{ $loop->iteration }}</td>
                             <td>
                                 <span class="fw-bold text-primary">{{ $year->year }}</span>
+                                @if($currentYear?->is($year))
+                                    <span class="badge bg-label-success ms-1">الحالية</span>
+                                @endif
                             </td>
                             <td>
                                 @if($year->getCurrentSemester())

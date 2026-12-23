@@ -21,6 +21,7 @@ class TermClosure extends Model
         'year_id',
         'semester',
         'closed_by',
+        'created_year_id',
     ];
 
     protected function casts(): array
@@ -38,6 +39,14 @@ class TermClosure extends Model
     public function closedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'closed_by');
+    }
+
+    /**
+     * The next academic year this summer closure opened automatically, if any.
+     */
+    public function createdYear(): BelongsTo
+    {
+        return $this->belongsTo(Year::class, 'created_year_id');
     }
 
     public function records(): HasMany

@@ -8,6 +8,8 @@ use App\Enums\SemesterStatus;
 use App\Traits\HasDeletionGuards;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class Year extends Model
 {
@@ -99,6 +101,51 @@ class Year extends Model
         $year = static::current();
 
         return $year?->getCurrentSemester();
+    }
+
+    /**
+     * Another year that still has a term that is not disabled. Only one
+     * academic year may run at a time, so it blocks opening a term here.
+     */
+    public function otherActiveYear(): ?self
+    {
+        return static::query()
+            ->whereKeyNot($this->getKey())
+            ->where(function ($query) {
+                $query->where('first_semester_status', '!=', SemesterStatus::DISABLED->value)
+                    ->orWhere('second_semester_status', '!=', SemesterStatus::DISABLED->value)
+                    ->orWhere('summer_semester_status', '!=', SemesterStatus::DISABLED->value);
+            })
+            ->latest('id')
+            ->first();
+    }
+
+    /**
+     * The name of the academic year after this one, keeping its separator
+     * (2025/2026 → 2026/2027), or null when the name is not two years.
+     */
+    public function nextYearName(): ?string
+    {
+        if (! preg_match('/^(\d{4})([\/-])(\d{4})$/', trim($this->year), $matches)) {
+            return null;
+        }
+
+        return ((int) $matches[1] + 1).$matches[2].((int) $matches[3] + 1);
+    }
+
+    /**
+     * Whether any record anywhere points at this year (every table with a
+     * year_id column), so it is no longer an empty year that may be removed.
+     */
+    public function isInUse(): bool
+    {
+        foreach (Schema::getTableListing(Schema::getCurrentSchemaName(), false) as $table) {
+            if (Schema::hasColumn($table, 'year_id') && DB::table($table)->where('year_id', $this->getKey())->exists()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function students(): HasMany

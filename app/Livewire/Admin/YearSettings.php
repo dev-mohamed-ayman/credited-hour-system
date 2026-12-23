@@ -79,7 +79,19 @@ class YearSettings extends Component
     {
         abort_unless(auth()->user()->can('years.edit'), 403);
 
-        $this->selectedYear->setSemesterStatus(Semester::from($semester), SemesterStatus::from($status));
+        $semester = Semester::from($semester);
+        $status = SemesterStatus::from($status);
+
+        if ($status !== SemesterStatus::DISABLED && $activeYear = $this->selectedYear->otherActiveYear()) {
+            $this->dispatch('toast', [
+                'type' => 'error',
+                'message' => "لا يمكن تفعيل {$semester->label()} في {$this->selectedYear->year} لأن {$activeYear->getCurrentSemester()->label()} في {$activeYear->year} مازال مفعّلاً، عطّله أولاً.",
+            ]);
+
+            return;
+        }
+
+        $this->selectedYear->setSemesterStatus($semester, $status);
 
         $this->loadYearData();
 

@@ -441,6 +441,42 @@ it('simulates without changing anything', function () {
         ->and($this->student->fresh()->level_id)->toBe($this->levels[0]->id);
 });
 
+describe('next academic year', function () {
+    it('creates the next year with every term disabled once the summer is closed', function () {
+        $closure = $this->service->close($this->year, Semester::SUMMER);
+
+        $nextYear = Year::where('year', '2026-2027')->firstOrFail();
+
+        expect($closure->created_year_id)->toBe($nextYear->id)
+            ->and($nextYear->getCurrentSemester())->toBeNull()
+            ->and($this->year->fresh()->getCurrentSemester())->toBe(Semester::FIRST);
+    });
+
+    it('does not create a year when closing the first or second term', function () {
+        $this->service->close($this->year, Semester::FIRST);
+        $this->service->close($this->year, Semester::SECOND);
+
+        expect(Year::where('year', '2026-2027')->exists())->toBeFalse();
+    });
+
+    it('leaves an existing next year alone', function () {
+        Year::create(['year' => '2026-2027']);
+
+        $closure = $this->service->close($this->year, Semester::SUMMER);
+
+        expect($closure->created_year_id)->toBeNull()
+            ->and(Year::where('year', '2026-2027')->count())->toBe(1);
+    });
+
+    it('names the next year after the closed one', function (string $name, ?string $next) {
+        expect((new Year(['year' => $name]))->nextYearName())->toBe($next);
+    })->with([
+        'slash' => ['2025/2026', '2026/2027'],
+        'dash' => ['2025-2026', '2026-2027'],
+        'unreadable' => ['سنة تجريبية', null],
+    ]);
+});
+
 describe('revert', function () {
     it('restores every student and lets the term be closed again', function () {
         academicWarnings($this->student, 1);
@@ -471,6 +507,45 @@ describe('revert', function () {
         $this->service->revert($closure);
 
         expect(StudentWarning::count())->toBe(0);
+    });
+
+    it('removes the academic year the summer closure created', function () {
+        $closure = $this->service->close($this->year, Semester::SUMMER);
+        $createdYear = $closure->createdYear;
+
+        $this->service->revert($closure);
+
+        expect(Year::whereKey($createdYear->id)->exists())->toBeFalse();
+    });
+
+    it('refuses to revert once the created year was activated', function () {
+        $closure = $this->service->close($this->year, Semester::SUMMER);
+        $closure->createdYear->setSemesterStatus(Semester::FIRST, SemesterStatus::OPEN_REGISTRATION);
+
+        $this->service->revert($closure);
+    })->throws(TermClosureException::class, 'لا يمكن التراجع لأن السنة الدراسية 2026-2027');
+
+    it('refuses to revert once the created year holds records', function () {
+        $closure = $this->service->close($this->year, Semester::SUMMER);
+        Registration::create([
+            'student_id' => $this->student->id,
+            'year_id' => $closure->created_year_id,
+            'semester' => Semester::FIRST->value,
+            'status' => RegistrationStatus::APPROVED,
+        ]);
+
+        expect(fn () => $this->service->revert($closure))->toThrow(TermClosureException::class)
+            ->and(TermClosure::whereKey($closure->id)->exists())->toBeTrue()
+            ->and(Year::whereKey($closure->created_year_id)->exists())->toBeTrue();
+    });
+
+    it('keeps a next year that was added by hand', function () {
+        $manualYear = Year::create(['year' => '2026-2027']);
+
+        $closure = $this->service->close($this->year, Semester::SUMMER);
+        $this->service->revert($closure);
+
+        expect(Year::whereKey($manualYear->id)->exists())->toBeTrue();
     });
 
     it('only reverts the latest closure', function () {

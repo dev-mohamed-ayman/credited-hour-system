@@ -179,7 +179,14 @@ class EndOfTerm extends Component
         }
 
         $this->showClosure($closure->id);
-        $this->dispatch('toast', ['type' => 'success', 'message' => 'تم تنفيذ إجراءات نهاية الترم لعدد '.count($this->rows).' طالب.']);
+
+        $message = 'تم تنفيذ إجراءات نهاية الترم لعدد '.count($this->rows).' طالب.';
+
+        if ($closure->createdYear !== null) {
+            $message .= " وتم إنشاء السنة الدراسية {$closure->createdYear->year} (كل ترماتها معطّلة).";
+        }
+
+        $this->dispatch('toast', ['type' => 'success', 'message' => $message]);
     }
 
     public function revert(int $closureId, TermClosureService $service): void

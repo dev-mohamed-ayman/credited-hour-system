@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\RegistrationStatus;
 use App\Enums\Semester;
+use App\Enums\SemesterStatus;
 use App\Enums\Student\ExcuseType;
 use App\Enums\Student\StudentStatus;
 use App\Enums\Student\StudentWarningType;
@@ -177,8 +178,33 @@ class TermClosureService
                 $this->apply($closure, $decision);
             }
 
+            if ($semester === Semester::SUMMER) {
+                $closure->update(['created_year_id' => $this->createNextYear($year)?->id]);
+            }
+
             return $closure;
         });
+    }
+
+    /**
+     * Opens the academic year after $year once its summer is closed, with every
+     * term disabled. Nothing is created when that year already exists (added by
+     * hand) or the year's name cannot be read as two years.
+     */
+    private function createNextYear(Year $year): ?Year
+    {
+        $nextYearName = $year->nextYearName();
+
+        if ($nextYearName === null || Year::query()->where('year', $nextYearName)->exists()) {
+            return null;
+        }
+
+        return Year::create([
+            'year' => $nextYearName,
+            'first_semester_status' => SemesterStatus::DISABLED,
+            'second_semester_status' => SemesterStatus::DISABLED,
+            'summer_semester_status' => SemesterStatus::DISABLED,
+        ]);
     }
 
     /**
@@ -193,7 +219,13 @@ class TermClosureService
             throw new TermClosureException('لا يمكن التراجع إلا عن آخر ترم تم تنفيذ إجراءاته.');
         }
 
-        DB::transaction(function () use ($closure) {
+        $createdYear = $closure->createdYear;
+
+        if ($createdYear !== null && ($createdYear->getCurrentSemester() !== null || $createdYear->isInUse())) {
+            throw new TermClosureException("لا يمكن التراجع لأن السنة الدراسية {$createdYear->year} التي أُنشئت مع إجراءات الصيفي تم تفعيلها أو عليها بيانات.");
+        }
+
+        DB::transaction(function () use ($closure, $createdYear) {
             $records = $closure->records()->with(['student' => fn ($query) => $query->withTrashed()])->get();
 
             foreach ($records as $record) {
@@ -210,6 +242,7 @@ class TermClosureService
 
             $closure->warnings()->delete();
             $closure->delete();
+            $createdYear?->delete();
         });
     }
 

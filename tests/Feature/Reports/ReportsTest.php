@@ -157,6 +157,16 @@ it('lists only the permitted reports in the hub and hides it from others', funct
         ->assertDontSee('إحصائيات الترم');
 });
 
+it('shows the hub reports as one tab per permitted group with a search box', function () {
+    $this->actingAs(rptUser(['reports.enlistment', 'finance.view']))
+        ->get(route('reports.index'))
+        ->assertSuccessful()
+        ->assertSee('role="tab"', false)
+        ->assertSee('ابحث عن تقرير')
+        ->assertSeeInOrder(['شئون الطلاب', 'المالية'])
+        ->assertDontSee('الكنترول والنتائج');
+});
+
 it('lists male egyptian students in the enlistment register with their military data', function () {
     StudentEnlistment::factory()->temporaryExemption()->create([
         'student_id' => $this->ali->id,

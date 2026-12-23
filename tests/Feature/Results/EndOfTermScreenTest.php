@@ -88,6 +88,13 @@ it('runs the closure once and shows its records', function () {
     expect($this->student->fresh()->level_id)->toBe($this->secondLevel->id);
 });
 
+it('tells the user the next academic year was created after the summer', function () {
+    summerScreen(endOfTermUser(['term_closures.view', 'term_closures.execute']))
+        ->call('execute')
+        ->assertDispatched('toast', fn (string $name, array $params) => $params[0]['type'] === 'success'
+            && str_contains($params[0]['message'], 'وتم إنشاء السنة الدراسية 2026-2027'));
+});
+
 it('does not let a viewer execute or revert', function () {
     summerScreen(endOfTermUser(['term_closures.view']))->call('execute')->assertForbidden();
 

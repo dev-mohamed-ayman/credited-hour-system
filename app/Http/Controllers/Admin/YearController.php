@@ -16,8 +16,9 @@ class YearController extends Controller
         abort_unless(auth()->user()->can('years.view'), 403);
 
         $years = Year::latest()->get();
+        $currentYear = Year::current();
 
-        return view('admin.pages.year.index', compact('years'));
+        return view('admin.pages.year.index', compact('years', 'currentYear'));
     }
 
     public function create(): View

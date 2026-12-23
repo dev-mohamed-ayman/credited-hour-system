@@ -20,8 +20,7 @@ test('the sidebar groups follow the order staff know from the legacy system', fu
             'الكنترول',
             'الشئون الأكاديمية',
             'المنصة التعليمية',
-            'البيانات الأساسية',
-            'إعدادات النظام',
+            'الإعدادات',
         ]);
 });
 
