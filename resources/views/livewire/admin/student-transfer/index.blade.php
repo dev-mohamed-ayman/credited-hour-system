@@ -30,11 +30,11 @@
                     </div>
                 </div>
                 <div class="col-md-3">
-                    <label for="searchDepartment" class="form-label fw-bold">التخصص</label>
-                    <select wire:model.live="searchDepartment" id="searchDepartment" class="form-select">
+                    <label for="searchSpecialization" class="form-label fw-bold">التخصص</label>
+                    <select wire:model.live="searchSpecialization" id="searchSpecialization" class="form-select">
                         <option value="">الكل</option>
-                        @foreach($departments as $department)
-                            <option value="{{ $department->id }}">{{ $department->name }}</option>
+                        @foreach($specializations as $specialization)
+                            <option value="{{ $specialization->id }}">{{ $specialization->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -98,13 +98,13 @@
                             @endif
                             @if(in_array('from', $transferColumns, true))
                             <td>
-                                <div>{{ $request->fromDepartment?->name ?? '—' }}</div>
+                                <div>{{ $request->fromSpecialization?->name ?? '—' }}</div>
                                 <small class="text-muted">{{ $request->fromSection?->name }}</small>
                             </td>
                             @endif
                             @if(in_array('to', $transferColumns, true))
                             <td>
-                                <div>{{ $request->toDepartment?->name ?? '—' }}</div>
+                                <div>{{ $request->toSpecialization?->name ?? '—' }}</div>
                                 <small class="text-muted">{{ $request->toSection?->name }} — {{ $request->toLevel?->name }}</small>
                             </td>
                             @endif
@@ -178,7 +178,7 @@
                                 <div>
                                     <strong>{{ $student->name }}</strong> ({{ $student->username }})
                                     <div class="small">
-                                        التخصص الحالي: {{ $student->section?->department?->name ?? '—' }}
+                                        التخصص الحالي: {{ $student->section?->specialization?->name ?? '—' }}
                                         — الشعبة: {{ $student->section?->name ?? '—' }}
                                         — {{ $student->level?->name ?? '—' }}
                                     </div>
@@ -187,14 +187,14 @@
 
                             <div class="row g-3">
                                 <div class="col-md-4">
-                                    <label for="toDepartmentId" class="form-label fw-bold">التخصص الجديد</label>
-                                    <select wire:model.live="toDepartmentId" id="toDepartmentId" class="form-select @error('toDepartmentId') is-invalid @enderror">
+                                    <label for="toSpecializationId" class="form-label fw-bold">التخصص الجديد</label>
+                                    <select wire:model.live="toSpecializationId" id="toSpecializationId" class="form-select @error('toSpecializationId') is-invalid @enderror">
                                         <option value="">اختر التخصص</option>
-                                        @foreach($departments as $department)
-                                            <option value="{{ $department->id }}">{{ $department->name }}</option>
+                                        @foreach($specializations as $specialization)
+                                            <option value="{{ $specialization->id }}">{{ $specialization->name }}</option>
                                         @endforeach
                                     </select>
-                                    @error('toDepartmentId') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    @error('toSpecializationId') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-md-4">
                                     <label for="toSectionId" class="form-label fw-bold">الشعبة الجديدة</label>

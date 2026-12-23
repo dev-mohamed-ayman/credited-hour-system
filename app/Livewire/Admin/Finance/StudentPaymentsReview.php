@@ -3,9 +3,9 @@
 namespace App\Livewire\Admin\Finance;
 
 use App\Enums\Semester;
-use App\Models\Department;
 use App\Models\Level;
 use App\Models\Section;
+use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\StudentFeeTicket;
 use App\Models\Year;
@@ -28,7 +28,7 @@ class StudentPaymentsReview extends Component
 
     public ?Semester $searchSemester = null;
 
-    public ?int $searchDepartment = null;
+    public ?int $searchSpecialization = null;
 
     public ?int $searchLevel = null;
 
@@ -57,7 +57,7 @@ class StudentPaymentsReview extends Component
     public function updating(string $property): void
     {
         if (in_array($property, [
-            'searchStudent', 'searchYear', 'searchSemester', 'searchDepartment', 'searchLevel',
+            'searchStudent', 'searchYear', 'searchSemester', 'searchSpecialization', 'searchLevel',
             'searchSection', 'searchStudyStatus', 'searchStudentStatus', 'studyRemaining',
             'otherRemaining', 'perPage',
         ], true)) {
@@ -68,7 +68,7 @@ class StudentPaymentsReview extends Component
     public function clearFilters(): void
     {
         $this->reset([
-            'searchStudent', 'searchDepartment', 'searchLevel', 'searchSection',
+            'searchStudent', 'searchSpecialization', 'searchLevel', 'searchSection',
             'searchStudyStatus', 'searchStudentStatus', 'studyRemaining', 'otherRemaining',
         ]);
         $this->resetErrorBag();
@@ -90,7 +90,7 @@ class StudentPaymentsReview extends Component
         abort_unless(auth()->user()->can('finance.view'), 403);
 
         $rows = $this->reviewQuery()
-            ->with(['level', 'section.department', 'wallet'])
+            ->with(['level', 'section.specialization', 'wallet'])
             ->orderBy(...$this->orderByPair())
             ->limit(10000)
             ->get();
@@ -102,7 +102,7 @@ class StudentPaymentsReview extends Component
             fwrite($handle, "\xEF\xBB\xBF");
 
             fputcsv($handle, [
-                'اسم الطالب', 'كود الطالب', 'التصنيف', 'الحالة الدراسية', 'القسم', 'الفرقة', 'الشعبة',
+                'اسم الطالب', 'كود الطالب', 'التصنيف', 'الحالة الدراسية', 'التخصص', 'الفرقة', 'الشعبة',
                 'الساعات المسجلة',
                 'إجمالي المصاريف الدراسية', 'الخصومات الدراسية', 'المدفوع دراسياً', 'باقي المصاريف الدراسية',
                 'إجمالي المصاريف الأخرى', 'الخصومات الأخرى', 'المدفوع الأخرى', 'باقي المصاريف الأخرى',
@@ -115,7 +115,7 @@ class StudentPaymentsReview extends Component
                     $student->username,
                     $student->study_status?->label() ?? '—',
                     $student->status?->label() ?? '—',
-                    $student->section?->department?->name ?? '—',
+                    $student->section?->specialization?->name ?? '—',
                     $student->level?->name ?? '—',
                     $student->section?->name ?? '—',
                     (int) $student->registered_hours,
@@ -191,7 +191,7 @@ class StudentPaymentsReview extends Component
                         ->orWhere('students.national_id', 'like', $term);
                 });
             })
-            ->when($this->searchDepartment, fn (Builder $q) => $q->whereRelation('section', 'department_id', $this->searchDepartment))
+            ->when($this->searchSpecialization, fn (Builder $q) => $q->whereRelation('section', 'specialization_id', $this->searchSpecialization))
             ->when($this->searchLevel, fn (Builder $q) => $q->where('students.level_id', $this->searchLevel))
             ->when($this->searchSection, fn (Builder $q) => $q->where('students.section_id', $this->searchSection))
             ->when($this->searchStudyStatus !== '', fn (Builder $q) => $q->where('students.study_status', $this->searchStudyStatus))
@@ -252,7 +252,7 @@ class StudentPaymentsReview extends Component
 
         $students = $query
             ->clone()
-            ->with(['level', 'section.department', 'wallet'])
+            ->with(['level', 'section.specialization', 'wallet'])
             ->orderBy(...$this->orderByPair())
             ->paginate($this->perPage);
 
@@ -276,7 +276,7 @@ class StudentPaymentsReview extends Component
             'students' => $students,
             'totals' => $totals,
             'years' => Year::query()->latest()->get(),
-            'departments' => Department::query()->orderBy('name')->get(),
+            'specializations' => Specialization::query()->orderBy('name')->get(),
             'levels' => Level::query()->orderBy('name')->get(),
             'sections' => Section::query()->orderBy('name')->get(),
         ])

@@ -442,7 +442,7 @@ class CourseRegistrationService
     }
 
     /**
-     * The most hours the student may register in the term: the department and level limit,
+     * The most hours the student may register in the term: the specialization and level limit,
      * capped by the warned-student limit while the student has an active academic warning.
      * Null when no limit applies.
      */
@@ -450,9 +450,9 @@ class CourseRegistrationService
     {
         $student->loadMissing('section');
 
-        $limit = $student->level_id && $student->section?->department_id
+        $limit = $student->level_id && $student->section?->specialization_id
             ? RegistrationHourLimit::query()
-                ->where('department_id', $student->section->department_id)
+                ->where('specialization_id', $student->section->specialization_id)
                 ->where('level_id', $student->level_id)
                 ->where('semester', $semester->value)
                 ->value('max_hours')

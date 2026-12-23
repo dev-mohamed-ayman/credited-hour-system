@@ -35,12 +35,12 @@
                 </div>
                 <div class="col-md-4">
                     <small class="text-muted d-block mb-1">من</small>
-                    <h6 class="mb-0">{{ $transferRequest->fromDepartment?->name ?? '—' }}</h6>
+                    <h6 class="mb-0">{{ $transferRequest->fromSpecialization?->name ?? '—' }}</h6>
                     <small class="text-muted">{{ $transferRequest->fromSection?->name }} — {{ $transferRequest->fromLevel?->name }}</small>
                 </div>
                 <div class="col-md-4">
                     <small class="text-muted d-block mb-1">إلى</small>
-                    <h6 class="mb-0 text-primary">{{ $transferRequest->toDepartment?->name ?? '—' }}</h6>
+                    <h6 class="mb-0 text-primary">{{ $transferRequest->toSpecialization?->name ?? '—' }}</h6>
                     <small class="text-muted">{{ $transferRequest->toSection?->name }} — {{ $transferRequest->toLevel?->name }}</small>
                 </div>
             </div>
@@ -146,12 +146,12 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td>{{ $transferRequest->fromDepartment?->name ?? 'التخصص الحالي' }}</td>
+                        <td>{{ $transferRequest->fromSpecialization?->name ?? 'التخصص الحالي' }}</td>
                         <td class="text-center">{{ $details['from_fee_setting'] ? number_format((float) $details['from_fee_setting']['hour_payment'], 2).' ج.م' : '— غير مُعرّفة' }}</td>
                         <td class="text-center">{{ $details['from_fee_setting'] ? number_format((float) $details['from_fee_setting']['ministerial_payment'], 2).' ج.م' : '—' }}</td>
                     </tr>
                     <tr class="table-active">
-                        <td class="fw-bold">{{ $transferRequest->toDepartment?->name ?? 'التخصص الجديد' }}</td>
+                        <td class="fw-bold">{{ $transferRequest->toSpecialization?->name ?? 'التخصص الجديد' }}</td>
                         <td class="text-center fw-bold">{{ $details['to_fee_setting'] ? number_format((float) $details['to_fee_setting']['hour_payment'], 2).' ج.م' : '— غير مُعرّفة' }}</td>
                         <td class="text-center fw-bold">{{ $details['to_fee_setting'] ? number_format((float) $details['to_fee_setting']['ministerial_payment'], 2).' ج.م' : '—' }}</td>
                     </tr>

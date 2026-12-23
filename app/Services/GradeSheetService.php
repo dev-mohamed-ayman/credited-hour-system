@@ -28,9 +28,9 @@ class GradeSheetService
      * @param  Semester|null  $semester  one term only (e.g. the summer sheet), or the whole year
      * @return Collection<int, array{student: Student, level: Level|null, terms: array<int, array<string, mixed>>, cumulative: array{gpa: float, total_hours: int, earned_hours: int, points: float}, classification: string, military_education: string}>
      */
-    public function pages(Year $year, ?Semester $semester, ?int $departmentId, ?int $levelId, ?string $studentCode = null): Collection
+    public function pages(Year $year, ?Semester $semester, ?int $specializationId, ?int $levelId, ?string $studentCode = null): Collection
     {
-        return $this->pagesFor($this->students($year, $semester, $departmentId, $levelId, $studentCode), $year, $semester);
+        return $this->pagesFor($this->students($year, $semester, $specializationId, $levelId, $studentCode), $year, $semester);
     }
 
     /**
@@ -39,7 +39,7 @@ class GradeSheetService
      *
      * @return Collection<int, array{student: Student, level: Level|null}>
      */
-    public function students(Year $year, ?Semester $semester, ?int $departmentId, ?int $levelId, ?string $studentCode = null): Collection
+    public function students(Year $year, ?Semester $semester, ?int $specializationId, ?int $levelId, ?string $studentCode = null): Collection
     {
         $semesters = $semester ? [$semester] : Semester::cases();
 
@@ -49,7 +49,7 @@ class GradeSheetService
                 ->whereIn('semester', array_map(fn (Semester $term) => $term->value, $semesters))
                 ->whereNotIn('status', [RegistrationStatus::REJECTED->value, RegistrationStatus::CANCELLED->value]))
             ->when($studentCode, fn (Builder $query) => $query->where('username', trim((string) $studentCode)))
-            ->when($departmentId, fn (Builder $query) => $query->whereHas('section', fn (Builder $section) => $section->where('department_id', $departmentId)))
+            ->when($specializationId, fn (Builder $query) => $query->whereHas('section', fn (Builder $section) => $section->where('specialization_id', $specializationId)))
             ->with(['level', 'termRecords.closure', 'termRecords.levelBefore'])
             ->orderBy('username')
             ->get()
@@ -70,7 +70,7 @@ class GradeSheetService
 
         EloquentCollection::make($students->pluck('student'))->load([
             ...GpaCalculator::relations(),
-            'section.department',
+            'section.specialization',
             'termNotes',
         ]);
 

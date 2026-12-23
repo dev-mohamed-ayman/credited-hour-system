@@ -163,7 +163,7 @@
                 <div class="col-12">
                     <div class="pf-card">
                         <div class="pf-card__body d-flex flex-wrap gap-2">
-                            <span class="pf-chip pf-chip--muted"><i class="ti tabler-building"></i> {{ $course->department?->name ?? '—' }}</span>
+                            <span class="pf-chip pf-chip--muted"><i class="ti tabler-building"></i> {{ $course->specialization?->name ?? '—' }}</span>
                             @if($course->level)<span class="pf-chip pf-chip--muted"><i class="ti tabler-stairs"></i> {{ $course->level->name }}</span>@endif
                             <span class="pf-chip pf-chip--muted"><i class="ti tabler-clock-hour-3"></i> {{ $course->hours }} ساعات معتمدة</span>
                         </div>

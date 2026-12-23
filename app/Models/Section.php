@@ -12,13 +12,13 @@ class Section extends Model
 {
     use HasDeletionGuards;
 
-    protected $fillable = ['department_id', 'name'];
+    protected $fillable = ['specialization_id', 'name'];
 
     protected $blockingRelations = ['students', 'certificateTypes', 'levels'];
 
-    public function department(): BelongsTo
+    public function specialization(): BelongsTo
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsTo(Specialization::class);
     }
 
     public function levels(): BelongsToMany

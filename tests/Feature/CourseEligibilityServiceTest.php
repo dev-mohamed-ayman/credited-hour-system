@@ -4,7 +4,6 @@ use App\Enums\Semester;
 use App\Enums\SemesterStatus;
 use App\Models\CertificateType;
 use App\Models\Course;
-use App\Models\Department;
 use App\Models\FailingGradeSetting;
 use App\Models\Grade;
 use App\Models\Level;
@@ -12,6 +11,7 @@ use App\Models\Registration;
 use App\Models\RegistrationCourse;
 use App\Models\Section;
 use App\Models\Setting;
+use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\Year;
 use App\Services\CourseEligibilityService;
@@ -22,9 +22,9 @@ uses(RefreshDatabase::class);
 
 function createRegistrationTestFixtures(): array
 {
-    $department = Department::create(['name' => 'علوم حاسب', 'code' => 'CS']);
+    $specialization = Specialization::create(['name' => 'علوم حاسب', 'code' => 'CS']);
     $certificateType = CertificateType::create(['name' => 'ثانوية عامة', 'total_score' => 410]);
-    $section = Section::create(['name' => 'شعبة أ', 'department_id' => $department->id]);
+    $section = Section::create(['name' => 'شعبة أ', 'specialization_id' => $specialization->id]);
     $level1 = Level::create(['name' => 'الفرقة الأولى']);
     $level2 = Level::create(['name' => 'الفرقة الثانية']);
 
@@ -54,7 +54,7 @@ function createRegistrationTestFixtures(): array
         'hours' => 2,
         'is_selected' => false,
         'is_active' => true,
-        'department_id' => $department->id,
+        'specialization_id' => $specialization->id,
         'level_id' => $level1->id,
         'semester' => 'الأول',
     ]);
@@ -65,7 +65,7 @@ function createRegistrationTestFixtures(): array
         'hours' => 2,
         'is_selected' => false,
         'is_active' => true,
-        'department_id' => $department->id,
+        'specialization_id' => $specialization->id,
         'level_id' => $level2->id,
         'semester' => 'الأول',
     ]);
@@ -88,7 +88,7 @@ function createRegistrationTestFixtures(): array
     ]);
 
     return compact(
-        'department',
+        'specialization',
         'section',
         'level1',
         'level2',
@@ -104,14 +104,14 @@ function createRegistrationTestFixtures(): array
 }
 
 test('prevents circular prerequisite dependencies', function () {
-    $department = Department::create(['name' => 'تخصص', 'code' => 'X']);
+    $specialization = Specialization::create(['name' => 'تخصص', 'code' => 'X']);
     $level = Level::create(['name' => 'فرقة 1']);
 
     $courseA = Course::create([
         'code' => 'A001',
         'name' => 'مادة أ',
         'hours' => 3,
-        'department_id' => $department->id,
+        'specialization_id' => $specialization->id,
         'level_id' => $level->id,
         'semester' => 'الأول',
     ]);
@@ -120,7 +120,7 @@ test('prevents circular prerequisite dependencies', function () {
         'code' => 'B001',
         'name' => 'مادة ب',
         'hours' => 3,
-        'department_id' => $department->id,
+        'specialization_id' => $specialization->id,
         'level_id' => $level->id,
         'semester' => 'الأول',
     ]);
@@ -204,7 +204,7 @@ test('cross level registration disabled shows only student level due courses', f
         'hours' => 3,
         'is_selected' => false,
         'is_active' => true,
-        'department_id' => $department->id,
+        'specialization_id' => $specialization->id,
         'level_id' => $level1->id,
         'semester' => 'الأول',
     ]);
@@ -228,20 +228,20 @@ test('cross level registration enabled shows other level courses for same sectio
         'hours' => 3,
         'is_selected' => false,
         'is_active' => true,
-        'department_id' => $department->id,
+        'specialization_id' => $specialization->id,
         'level_id' => $level1->id,
         'semester' => 'الأول',
     ]);
     $level1Course->sections()->attach($section->id);
 
-    $otherSection = Section::create(['name' => 'شعبة ب', 'department_id' => $department->id]);
+    $otherSection = Section::create(['name' => 'شعبة ب', 'specialization_id' => $specialization->id]);
     $otherSectionCourse = Course::create([
         'code' => 'L1003',
         'name' => 'مادة شعبة أخرى',
         'hours' => 3,
         'is_selected' => false,
         'is_active' => true,
-        'department_id' => $department->id,
+        'specialization_id' => $specialization->id,
         'level_id' => $level1->id,
         'semester' => 'الأول',
     ]);

@@ -10,8 +10,8 @@ use App\Exceptions\DiscountEditException;
 use App\Exceptions\DiscountInvalidException;
 use App\Exceptions\DiscountRevokeException;
 use App\Models\AdditionalFee;
-use App\Models\Department;
 use App\Models\Level;
+use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\StudentDiscount;
 use App\Models\StudentDiscountUsage;
@@ -59,7 +59,7 @@ class Index extends Component
     public ?int $historyDiscountId = null;
 
     /** @var array<string, mixed> */
-    public array $reportFilters = ['from' => '', 'to' => '', 'department_id' => '', 'level_id' => '', 'student_code' => ''];
+    public array $reportFilters = ['from' => '', 'to' => '', 'specialization_id' => '', 'level_id' => '', 'student_code' => ''];
 
     /** @var \Livewire\Features\SupportFileUploads\TemporaryFileUpload|string|null */
     public $importFile = null;
@@ -377,16 +377,16 @@ class Index extends Component
     }
 
     /**
-     * Applied-discount ledger rows filtered by period/department/level/student (FR-022).
+     * Applied-discount ledger rows filtered by period/specialization/level/student (FR-022).
      * Figures come from stored usage + ticket rows — never recomputed.
      */
     private function reportQuery(): \Illuminate\Database\Eloquent\Builder
     {
         return StudentDiscountUsage::query()
-            ->with(['discount.student:id,name,username', 'discount.creator:id,name', 'ticket:id,ticket_number,department_id,level_id,discount_amount,original_amount'])
+            ->with(['discount.student:id,name,username', 'discount.creator:id,name', 'ticket:id,ticket_number,specialization_id,level_id,discount_amount,original_amount'])
             ->when($this->reportFilters['from'] ?? null, fn (Builder $q, string $v) => $q->whereDate('created_at', '>=', $v))
             ->when($this->reportFilters['to'] ?? null, fn (Builder $q, string $v) => $q->whereDate('created_at', '<=', $v))
-            ->when($this->reportFilters['department_id'] ?? null, fn (Builder $q, string $v) => $q->whereHas('ticket', fn (Builder $t) => $t->where('department_id', $v)))
+            ->when($this->reportFilters['specialization_id'] ?? null, fn (Builder $q, string $v) => $q->whereHas('ticket', fn (Builder $t) => $t->where('specialization_id', $v)))
             ->when($this->reportFilters['level_id'] ?? null, fn (Builder $q, string $v) => $q->whereHas('ticket', fn (Builder $t) => $t->where('level_id', $v)))
             ->when($this->reportFilters['student_code'] ?? null, function (Builder $q, string $v) {
                 $q->whereHas('discount.student', function (Builder $s) use ($v) {
@@ -526,7 +526,7 @@ class Index extends Component
             'reportRows' => $this->showReport ? $this->reportQuery()->paginate(20, ['*'], 'reportPage') : collect(),
             'reportTotal' => $this->showReport ? (float) $this->reportQuery()->sum('applied_amount') : 0.0,
             'historyRows' => $this->historyRows(),
-            'departments' => Department::orderBy('name')->get(['id', 'name']),
+            'specializations' => Specialization::orderBy('name')->get(['id', 'name']),
             'levels' => Level::orderBy('name')->get(['id', 'name']),
             'scopes' => DiscountScope::cases(),
             'statuses' => DiscountStatus::cases(),

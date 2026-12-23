@@ -36,7 +36,7 @@
                                     <div class="d-flex flex-wrap gap-1">
                                         @foreach($type->requirements as $requirement)
                                             <span class="badge bg-label-info border" data-bs-toggle="tooltip"
-                                                data-bs-placement="top" title="الدرجة الصغرى: {{ $requirement->min_score }} - القسم: {{ $requirement->department->name }}">
+                                                data-bs-placement="top" title="الدرجة الصغرى: {{ $requirement->min_score }} - التخصص: {{ $requirement->specialization->name }}">
                                                 {{ $requirement->subject_name }}
                                             </span>
                                         @endforeach
@@ -50,7 +50,7 @@
                                     <div class="d-flex flex-wrap gap-1">
                                         @foreach($type->sections as $section)
                                             <span class="badge bg-label-secondary border" data-bs-toggle="tooltip"
-                                                data-bs-placement="top" title="القسم: {{ $section->department->name }}">
+                                                data-bs-placement="top" title="التخصص: {{ $section->specialization->name }}">
                                                 {{ $section->name }}
                                             </span>
                                         @endforeach

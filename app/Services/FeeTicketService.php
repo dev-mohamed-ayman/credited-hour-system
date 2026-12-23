@@ -31,7 +31,7 @@ class FeeTicketService
         return AdditionalFee::where(function ($q) use ($student) {
             $q->where('gender', 'both')->orWhere('gender', $student->gender);
         })
-            ->whereHas('departments', fn ($q) => $q->where('departments.id', $student->section->department_id))
+            ->whereHas('specializations', fn ($q) => $q->where('specializations.id', $student->section->specialization_id))
             ->whereHas('levels', fn ($q) => $q->where('levels.id', $student->level_id))
             ->whereHas('sections', fn ($q) => $q->where('sections.id', $student->section_id))
             ->when($currentYear, function ($q) use ($currentYear) {
@@ -51,7 +51,7 @@ class FeeTicketService
     }
 
     /**
-     * Registration fees of the student's department/level not invoiced for the current term.
+     * Registration fees of the student's specialization/level not invoiced for the current term.
      *
      * @return Collection<int, RegistrationFee>
      */
@@ -60,7 +60,7 @@ class FeeTicketService
         $currentYear = Year::current();
         $currentSemester = Year::currentSemester();
 
-        return RegistrationFee::where('department_id', $student->section->department_id)
+        return RegistrationFee::where('specialization_id', $student->section->specialization_id)
             ->where('level_id', $student->level_id)
             ->whereNotIn('id', StudentFeeTicket::query()
                 ->select('fee_id')
@@ -94,7 +94,7 @@ class FeeTicketService
             'notes' => $notes,
             'year_id' => $line['year_id'],
             'semester' => $line['semester'],
-            'department_id' => $line['department_id'],
+            'specialization_id' => $line['specialization_id'],
             'level_id' => $line['level_id'],
             'section_id' => $line['section_id'],
             'gender' => $line['gender'],
@@ -226,7 +226,7 @@ class FeeTicketService
      * Snapshot of everything a ticket stores about its fee line.
      *
      * @param  array{name: string, amount: float|int|string}|null  $otherFee
-     * @return array{fee_id: int, fee_name: string, amount: mixed, year_id: ?int, semester: mixed, department_id: ?int, level_id: ?int, section_id: ?int, gender: ?string, fee_details: array<string, mixed>}
+     * @return array{fee_id: int, fee_name: string, amount: mixed, year_id: ?int, semester: mixed, specialization_id: ?int, level_id: ?int, section_id: ?int, gender: ?string, fee_details: array<string, mixed>}
      */
     private function buildLine(Student $student, string $type, string $id, ?array $otherFee): array
     {
@@ -234,14 +234,14 @@ class FeeTicketService
             'fee_id' => (int) $id,
             'year_id' => Year::current()?->id,
             'semester' => Year::currentSemester(),
-            'department_id' => $student->section->department_id,
+            'specialization_id' => $student->section->specialization_id,
             'level_id' => $student->level_id,
             'section_id' => $student->section_id,
             'gender' => null,
         ];
 
         if ($type === 'additional') {
-            $fee = AdditionalFee::with('items', 'departments', 'levels', 'sections', 'year')->findOrFail($id);
+            $fee = AdditionalFee::with('items', 'specializations', 'levels', 'sections', 'year')->findOrFail($id);
 
             return [
                 ...$line,
@@ -261,7 +261,7 @@ class FeeTicketService
                         'name' => $item->name,
                         'amount' => $item->amount,
                     ])->toArray(),
-                    'departments' => $fee->departments->map(fn ($d) => ['id' => $d->id, 'name' => $d->name])->toArray(),
+                    'specializations' => $fee->specializations->map(fn ($d) => ['id' => $d->id, 'name' => $d->name])->toArray(),
                     'levels' => $fee->levels->map(fn ($l) => ['id' => $l->id, 'name' => $l->name])->toArray(),
                     'sections' => $fee->sections->map(fn ($s) => ['id' => $s->id, 'name' => $s->name])->toArray(),
                 ],
@@ -281,17 +281,17 @@ class FeeTicketService
             ];
         }
 
-        $fee = RegistrationFee::with('department', 'level')->findOrFail($id);
+        $fee = RegistrationFee::with('specialization', 'level')->findOrFail($id);
 
         return [
             ...$line,
             'amount' => $fee->total_student_payment,
-            'fee_name' => 'مصاريف تسجيل - '.$fee->department->name.' - '.$fee->level->name,
-            'department_id' => $fee->department_id,
+            'fee_name' => 'مصاريف تسجيل - '.$fee->specialization->name.' - '.$fee->level->name,
+            'specialization_id' => $fee->specialization_id,
             'level_id' => $fee->level_id,
             'fee_details' => [
-                'department_id' => $fee->department_id,
-                'department_name' => $fee->department->name,
+                'specialization_id' => $fee->specialization_id,
+                'specialization_name' => $fee->specialization->name,
                 'level_id' => $fee->level_id,
                 'level_name' => $fee->level->name,
                 'hour_payment' => $fee->hour_payment,

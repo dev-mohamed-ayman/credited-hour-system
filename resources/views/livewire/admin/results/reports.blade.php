@@ -33,11 +33,11 @@
             @endif
             @if($report !== 'pending')
                 <div class="col-md-3">
-                    <label class="form-label" for="departmentId">التخصص</label>
-                    <select id="departmentId" wire:model.live="departmentId" class="form-select">
+                    <label class="form-label" for="specializationId">التخصص</label>
+                    <select id="specializationId" wire:model.live="specializationId" class="form-select">
                         <option value="">كل التخصصات</option>
-                        @foreach($departments as $department)
-                            <option value="{{ $department->id }}">{{ $department->name }}</option>
+                        @foreach($specializations as $specialization)
+                            <option value="{{ $specialization->id }}">{{ $specialization->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -88,7 +88,7 @@
                                 <td class="fw-bold">{{ $row['rank'] }}</td>
                                 <td>{{ $row['student']->username }}</td>
                                 <td>{{ $row['student']->name }}</td>
-                                <td>{{ $row['student']->section?->department?->name }}</td>
+                                <td>{{ $row['student']->section?->specialization?->name }}</td>
                                 <td>{{ $row['student']->level?->name }}</td>
                                 <td class="text-center fw-bold">{{ number_format($row['gpa'], 2) }}</td>
                                 <td class="text-center">{{ $row['earned_hours'] }}</td>

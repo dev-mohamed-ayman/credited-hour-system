@@ -112,7 +112,7 @@ it('numbers the current term committee seats alphabetically from the start numbe
 
     Livewire::actingAs($this->admin)
         ->test(SeatNumbers::class)
-        ->set('department_id', $this->world['department']->id)
+        ->set('specialization_id', $this->world['specialization']->id)
         ->set('section_id', $this->world['section']->id)
         ->set('level_id', $this->world['level']->id)
         ->set('start_seat_number', 100001)

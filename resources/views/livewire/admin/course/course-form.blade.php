@@ -41,17 +41,17 @@
                 @enderror
             </div>
 
-            <!-- Department & Semester -->
+            <!-- Specialization & Semester -->
             <div class="form-group col-md-6 mb-4">
-                <label for="department_id" class="form-label fw-bold">التخصص</label>
-                <select wire:model.live="department_id" id="department_id" 
-                        class="form-select @error('department_id') is-invalid @enderror">
+                <label for="specialization_id" class="form-label fw-bold">التخصص</label>
+                <select wire:model.live="specialization_id" id="specialization_id" 
+                        class="form-select @error('specialization_id') is-invalid @enderror">
                     <option value="">اختر التخصص</option>
-                    @foreach($departments as $department)
-                        <option value="{{ $department->id }}">{{ $department->name }} ({{ $department->code }})</option>
+                    @foreach($specializations as $specialization)
+                        <option value="{{ $specialization->id }}">{{ $specialization->name }} ({{ $specialization->code }})</option>
                     @endforeach
                 </select>
-                @error('department_id')
+                @error('specialization_id')
                 <div class="text-danger small mt-1">{{ $message }}</div>
                 @enderror
             </div>
@@ -87,7 +87,7 @@
             <!-- Prerequisites -->
             <div class="form-group col-12 mb-4">
                 <label class="form-label fw-bold">المتطلبات السابقة</label>
-                @if($department_id)
+                @if($specialization_id)
                     <div wire:ignore>
                         <select wire:model="prerequisite_ids" id="prerequisite_ids" 
                                 class="form-select select2 @error('prerequisite_ids') is-invalid @enderror" 
@@ -114,12 +114,12 @@
             <div class="form-group col-12 mb-4">
                 <label class="form-label fw-bold d-block mb-2">
                     اختيار الشعب المرتبطة 
-                    @if($department_id) 
-                        <span class="badge bg-label-primary ms-2">شعب تخصص {{ $departments->find($department_id)->name }}</span>
+                    @if($specialization_id) 
+                        <span class="badge bg-label-primary ms-2">شعب تخصص {{ $specializations->find($specialization_id)->name }}</span>
                     @endif
                 </label>
                 
-                @if($department_id)
+                @if($specialization_id)
                     <div class="row g-3">
                         @forelse($sections as $section)
                             <div class="col-md-4 col-sm-6">
@@ -206,7 +206,7 @@
             initSelect2();
         });
 
-        $wire.on('department-updated', () => {
+        $wire.on('specialization-updated', () => {
             setTimeout(() => {
                 initSelect2();
             }, 100);

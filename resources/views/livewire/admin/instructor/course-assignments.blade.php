@@ -31,10 +31,10 @@
                 </div>
                 <div class="col-6 col-md-3">
                     <label class="form-label">التخصص</label>
-                    <select wire:model.live="department_id" class="form-select">
+                    <select wire:model.live="specialization_id" class="form-select">
                         <option value="">الكل</option>
-                        @foreach($departments as $department)
-                            <option value="{{ $department->id }}">{{ $department->name }}</option>
+                        @foreach($specializations as $specialization)
+                            <option value="{{ $specialization->id }}">{{ $specialization->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -82,7 +82,7 @@
                             <span class="badge bg-label-primary me-1">{{ $course->code }}</span>
                             <span class="fw-medium">{{ $course->name }}</span>
                         </td>
-                        <td class="d-none d-md-table-cell small text-muted">{{ $course->department?->name }}{{ $course->level ? ' · '.$course->level->name : '' }}</td>
+                        <td class="d-none d-md-table-cell small text-muted">{{ $course->specialization?->name }}{{ $course->level ? ' · '.$course->level->name : '' }}</td>
                         <td>
                             <div class="d-flex flex-wrap gap-1">
                                 @forelse($assignments->get($course->id, collect()) as $assignment)

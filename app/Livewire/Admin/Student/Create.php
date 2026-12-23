@@ -9,10 +9,10 @@ use App\Models\AcademicAdvisor;
 use App\Models\CertificateType;
 use App\Models\City;
 use App\Models\Country;
-use App\Models\Department;
 use App\Models\Level;
 use App\Models\Nationality;
 use App\Models\Section;
+use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\StudentScore;
 use App\Models\Year;
@@ -93,7 +93,7 @@ class Create extends Component
 
     public $status_notes;
 
-    public $department_id;
+    public $specialization_id;
 
     public $section_id;
 
@@ -170,15 +170,15 @@ class Create extends Component
     }
 
     #[Computed]
-    public function departments()
+    public function specializations()
     {
-        return Department::latest()->get();
+        return Specialization::latest()->get();
     }
 
     #[Computed]
     public function sections()
     {
-        return $this->department_id ? Section::where('department_id', $this->department_id)->get() : collect();
+        return $this->specialization_id ? Section::where('specialization_id', $this->specialization_id)->get() : collect();
     }
 
     #[Computed]
@@ -204,14 +204,14 @@ class Create extends Component
     }
 
     #[Computed]
-    public function departmentRequirements()
+    public function specializationRequirements()
     {
-        if (! $this->selectedCertificateType || ! $this->department_id) {
+        if (! $this->selectedCertificateType || ! $this->specialization_id) {
             return collect();
         }
 
         return $this->selectedCertificateType->requirements()
-            ->where('department_id', $this->department_id)
+            ->where('specialization_id', $this->specialization_id)
             ->get();
     }
 
@@ -275,7 +275,7 @@ class Create extends Component
                 $this->identity_type === 'passport' ? new PassportNumber : new EgyptianNationalId,
                 Rule::unique('students', 'national_id'),
             ],
-            'department_id' => ['required', 'exists:departments,id'],
+            'specialization_id' => ['required', 'exists:specializations,id'],
             'section_id' => ['required', 'exists:sections,id'],
             'level_id' => ['required', 'exists:levels,id'],
             'certificate_type_id' => ['required', 'exists:certificate_types,id'],
@@ -309,7 +309,7 @@ class Create extends Component
             'is_foreign' => ['boolean'],
         ];
 
-        foreach ($this->departmentRequirements as $requirement) {
+        foreach ($this->specializationRequirements as $requirement) {
             $rules["requirements.{$requirement->id}"] = [
                 'required',
                 'numeric',
@@ -347,19 +347,19 @@ class Create extends Component
         ]));
     }
 
-    public function updatedDepartmentId($value)
+    public function updatedSpecializationId($value)
     {
         $this->section_id = null;
         $this->level_id = null;
-        $this->dispatch('department-updated');
+        $this->dispatch('specialization-updated');
 
         if ($value) {
-            $department = Department::find($value);
-            if ($department) {
-                $this->username = Student::generateStudentCode($department->code);
+            $specialization = Specialization::find($value);
+            if ($specialization) {
+                $this->username = Student::generateStudentCode($specialization->code);
             }
 
-            $sections = Section::where('department_id', $value)->get(['id', 'name'])->toArray();
+            $sections = Section::where('specialization_id', $value)->get(['id', 'name'])->toArray();
             $this->dispatch('sections-loaded', sections: $sections);
         } else {
             $this->username = '';
@@ -398,27 +398,27 @@ class Create extends Component
         $validated['plain_password'] = $validated['password'];
         $validated['password'] = bcrypt($validated['password']);
 
-        // Remove department_id as it's not in the students table
-        unset($validated['department_id']);
+        // Remove specialization_id as it's not in the students table
+        unset($validated['specialization_id']);
 
         $validated['year_id'] = Year::current()?->id;
         $validated['semester'] = Year::currentSemester()?->value;
         unset($validated['requirements']);
 
-        $department = Department::query()->findOrFail($this->department_id);
+        $specialization = Specialization::query()->findOrFail($this->specialization_id);
 
         try {
-            $student = Cache::lock('student-code:'.strtoupper((string) $department->code), 15)
-                ->block(10, fn () => $this->createStudent($validated, $department));
+            $student = Cache::lock('student-code:'.strtoupper((string) $specialization->code), 15)
+                ->block(10, fn () => $this->createStudent($validated, $specialization));
         } catch (LockTimeoutException) {
-            $this->addError('department_id', 'يتم الآن إضافة طالب آخر في نفس التخصص. حاول مرة أخرى بعد لحظات.');
+            $this->addError('specialization_id', 'يتم الآن إضافة طالب آخر في نفس التخصص. حاول مرة أخرى بعد لحظات.');
 
             return;
         }
 
         if ($student === null) {
-            session()->flash('error', 'لا يوجد مرشد أكاديمي متاح لهذا القسم والشعبة والمستوى. يرجى التواصل مع الإدارة.');
-            $this->addError('department_id', 'لا يوجد مرشد أكاديمي متاح لهذا القسم والشعبة والمستوى. يرجى التواصل مع الإدارة.');
+            session()->flash('error', 'لا يوجد مرشد أكاديمي متاح لهذا التخصص والشعبة والمستوى. يرجى التواصل مع الإدارة.');
+            $this->addError('specialization_id', 'لا يوجد مرشد أكاديمي متاح لهذا التخصص والشعبة والمستوى. يرجى التواصل مع الإدارة.');
 
             return;
         }
@@ -430,19 +430,19 @@ class Create extends Component
 
     /**
      * Creates the student with a fresh code, so two staff adding students to the same
-     * department at once never get the same code. Runs while holding the department's
+     * specialization at once never get the same code. Runs while holding the specialization's
      * code lock; the advisor row is locked so its capacity is never exceeded.
      * Returns null when no advisor has room.
      *
      * @param  array<string, mixed>  $validated
      */
-    private function createStudent(array $validated, Department $department): ?Student
+    private function createStudent(array $validated, Specialization $specialization): ?Student
     {
-        return DB::transaction(function () use ($validated, $department) {
+        return DB::transaction(function () use ($validated, $specialization) {
             $advisor = AcademicAdvisor::query()
                 ->where('is_active', true)
                 ->whereHas('assignments', fn ($query) => $query
-                    ->where(fn ($q) => $q->where('department_id', $department->id)->orWhereNull('department_id'))
+                    ->where(fn ($q) => $q->where('specialization_id', $specialization->id)->orWhereNull('specialization_id'))
                     ->where(fn ($q) => $q->where('section_id', $validated['section_id'])->orWhereNull('section_id'))
                     ->where(fn ($q) => $q->where('level_id', $validated['level_id'])->orWhereNull('level_id')))
                 ->whereColumn('current_students', '<', 'max_students')
@@ -456,7 +456,7 @@ class Create extends Component
 
             $student = Student::create([
                 ...$validated,
-                'username' => Student::generateStudentCode($department->code),
+                'username' => Student::generateStudentCode($specialization->code),
                 'academic_advisor_id' => $advisor->id,
             ]);
 
@@ -465,7 +465,7 @@ class Create extends Component
             foreach ($this->requirements as $requirementId => $score) {
                 StudentScore::create([
                     'student_id' => $student->id,
-                    'department_requirement_id' => $requirementId,
+                    'specialization_requirement_id' => $requirementId,
                     'score' => $score,
                 ]);
             }
@@ -480,7 +480,7 @@ class Create extends Component
             'name' => 'اسم الطالب',
             'national_id' => $this->identity_type === 'passport' ? 'رقم جواز السفر' : 'الرقم القومي',
             'identity_type' => 'نوع الهوية',
-            'department_id' => 'التخصص',
+            'specialization_id' => 'التخصص',
             'section_id' => 'الشعبة',
             'level_id' => 'الفرقة الدراسية',
             'certificate_type_id' => 'الشهادة',
@@ -507,8 +507,8 @@ class Create extends Component
             'study_status' => 'الحالة الدراسية',
         ];
 
-        if ($this->department_id && $this->certificate_type_id) {
-            foreach ($this->departmentRequirements as $requirement) {
+        if ($this->specialization_id && $this->certificate_type_id) {
+            foreach ($this->specializationRequirements as $requirement) {
                 $attributes["requirements.{$requirement->id}"] = $requirement->subject_name;
             }
         }

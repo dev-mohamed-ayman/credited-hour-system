@@ -26,7 +26,7 @@ return [
         'label' => 'الإعدادات',
         'actions' => ['view' => 'عرض', 'edit' => 'تعديل'],
     ],
-    'departments' => [
+    'specializations' => [
         'label' => 'التخصصات',
         'actions' => ['view' => 'عرض', 'create' => 'إنشاء', 'edit' => 'تعديل', 'delete' => 'حذف'],
     ],
@@ -173,7 +173,7 @@ return [
             'guardian_phone_1' => 'تليفون ولي الامر',
             'guardian_phone_2' => 'تليفون ولي الامر الثاني',
             'study_status' => 'تصنيف الطالب',
-            'department' => 'التخصص',
+            'specialization' => 'التخصص',
             'is_foreign' => 'طالب وافد',
             'status_notes' => 'بيانات اخري',
             'military_education_passed' => 'التربية العسكرية',

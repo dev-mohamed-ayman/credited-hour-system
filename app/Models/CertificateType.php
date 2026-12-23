@@ -33,7 +33,7 @@ class CertificateType extends Model
 
     public function requirements(): BelongsToMany
     {
-        return $this->belongsToMany(DepartmentRequirement::class, 'certificate_type_requirement', 'certificate_type_id', 'department_requirement_id');
+        return $this->belongsToMany(SpecializationRequirement::class, 'certificate_type_requirement', 'certificate_type_id', 'specialization_requirement_id');
     }
 
     public function sections(): BelongsToMany

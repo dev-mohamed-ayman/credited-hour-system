@@ -46,13 +46,13 @@ class ResultReportService
      *
      * @return Collection<int, array{rank: int, student: Student, gpa: float, earned_hours: int, total_hours: int, classification: string}>
      */
-    public function ranking(?int $departmentId, ?int $levelId, int $limit = 0): Collection
+    public function ranking(?int $specializationId, ?int $levelId, int $limit = 0): Collection
     {
         $ranked = Student::query()
             ->active()
-            ->when($departmentId, fn (Builder $query) => $query->whereHas('section', fn (Builder $section) => $section->where('department_id', $departmentId)))
+            ->when($specializationId, fn (Builder $query) => $query->whereHas('section', fn (Builder $section) => $section->where('specialization_id', $specializationId)))
             ->when($levelId, fn (Builder $query) => $query->where('level_id', $levelId))
-            ->with([...GpaCalculator::relations(), 'level', 'section.department'])
+            ->with([...GpaCalculator::relations(), 'level', 'section.specialization'])
             ->get()
             ->map(function (Student $student) {
                 $standing = $this->gpaCalculator->cumulative($student);
@@ -78,12 +78,12 @@ class ResultReportService
      *
      * @return array{grades: Collection<int, Grade>, courses: Collection<int, array{course: Course, total: int, counts: array<int, int>}>}
      */
-    public function gradeDistribution(Year $year, Semester $semester, ?int $departmentId = null): array
+    public function gradeDistribution(Year $year, Semester $semester, ?int $specializationId = null): array
     {
         $grades = Grade::query()->where('is_pending_default', false)->orderBy('order')->get();
 
         $courses = $this->termEnrollments($year, $semester)
-            ->when($departmentId, fn (Builder $query) => $query->whereHas('course', fn (Builder $course) => $course->where('department_id', $departmentId)))
+            ->when($specializationId, fn (Builder $query) => $query->whereHas('course', fn (Builder $course) => $course->where('specialization_id', $specializationId)))
             ->with('course')
             ->get()
             ->groupBy('course_id')

@@ -136,9 +136,9 @@
                         @error('courseIds')<div class="alert alert-danger py-2">{{ $message }}</div>@enderror
                         <div class="row g-2 mb-2">
                             <div class="col-6">
-                                <select class="form-select form-select-sm" wire:model.live="department_id">
+                                <select class="form-select form-select-sm" wire:model.live="specialization_id">
                                     <option value="">كل التخصصات</option>
-                                    @foreach($departments as $department)<option value="{{ $department->id }}">{{ $department->name }}</option>@endforeach
+                                    @foreach($specializations as $specialization)<option value="{{ $specialization->id }}">{{ $specialization->name }}</option>@endforeach
                                 </select>
                             </div>
                             <div class="col-6">

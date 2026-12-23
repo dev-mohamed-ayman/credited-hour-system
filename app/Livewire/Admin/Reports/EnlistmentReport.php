@@ -69,7 +69,7 @@ class EnlistmentReport extends TableReport
             'n_military_center' => 'كود المركز أو القسم',
             'n_military_serial' => 'رقم المسلسل',
             'level' => 'الفرقة',
-            'department' => 'التخصص',
+            'specialization' => 'التخصص',
             'status' => 'موقف الطالب من التجنيد',
         ];
 
@@ -95,7 +95,7 @@ class EnlistmentReport extends TableReport
     public function rows(): array
     {
         return $this->filterStudents(Student::query())
-            ->with(['enlistment', 'level', 'section.department'])
+            ->with(['enlistment', 'level', 'section.specialization'])
             ->where('students.gender', 'male')
             ->where(fn (Builder $q) => $q->where('students.is_foreign', false)->orWhereNull('students.is_foreign'))
             ->when($this->enlistmentStatus === self::MISSING, fn (Builder $q) => $q->whereDoesntHave('enlistment', fn (Builder $e) => $e->whereNotNull('status')))
@@ -124,7 +124,7 @@ class EnlistmentReport extends TableReport
                     'n_military_center' => $enlistment?->military_number_center,
                     'n_military_serial' => $enlistment?->military_number_serial,
                     'level' => $student->level?->name,
-                    'department' => $student->section?->department?->name,
+                    'specialization' => $student->section?->specialization?->name,
                     'status' => $enlistment?->status?->label(),
                     'recruitment_area' => $enlistment?->recruitment_area,
                     'age_28_date' => $birthDate?->copy()->addYears(28)->toDateString(),

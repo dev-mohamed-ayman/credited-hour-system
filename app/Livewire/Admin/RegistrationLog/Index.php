@@ -5,8 +5,8 @@ namespace App\Livewire\Admin\RegistrationLog;
 use App\Enums\RegistrationStatus;
 use App\Enums\Semester;
 use App\Models\Course;
-use App\Models\Department;
 use App\Models\RegistrationCourse;
+use App\Models\Specialization;
 use App\Models\Year;
 use App\Services\ResultUploadService;
 use Illuminate\Contracts\View\View;
@@ -24,7 +24,7 @@ class Index extends Component
 
     public ?string $semester = null;
 
-    public ?int $departmentId = null;
+    public ?int $specializationId = null;
 
     public ?int $courseId = null;
 
@@ -43,7 +43,7 @@ class Index extends Component
 
     public function updated(string $property): void
     {
-        if ($property === 'departmentId') {
+        if ($property === 'specializationId') {
             $this->courseId = null;
         }
 
@@ -101,7 +101,7 @@ class Index extends Component
     private function orderedEnrollmentsQuery(): Builder
     {
         return $this->enrollmentsQuery()
-            ->with(['registration.student.level', 'registration.student.section.department', 'grade'])
+            ->with(['registration.student.level', 'registration.student.section.specialization', 'grade'])
             ->join('registrations', 'registrations.id', '=', 'registration_courses.registration_id')
             ->join('students', 'students.id', '=', 'registrations.student_id')
             ->orderBy('students.username')
@@ -122,9 +122,9 @@ class Index extends Component
         return view('livewire.admin.registration-log.index', [
             'years' => Year::query()->latest()->get(['id', 'year']),
             'semesters' => Semester::cases(),
-            'departments' => Department::orderBy('name')->get(['id', 'name']),
+            'specializations' => Specialization::orderBy('name')->get(['id', 'name']),
             'courses' => Course::query()
-                ->when($this->departmentId, fn (Builder $query) => $query->where('department_id', $this->departmentId))
+                ->when($this->specializationId, fn (Builder $query) => $query->where('specialization_id', $this->specializationId))
                 ->orderBy('code')
                 ->get(['id', 'code', 'name']),
             'enrollments' => $enrollments,

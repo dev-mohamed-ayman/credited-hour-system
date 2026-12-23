@@ -3,10 +3,10 @@
 namespace App\Livewire\Admin\Student;
 
 use App\Models\CertificateType;
-use App\Models\Department;
 use App\Models\Level;
 use App\Models\Nationality;
 use App\Models\Section;
+use App\Models\Specialization;
 use App\Models\Student;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
@@ -14,7 +14,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 /**
- * @property-read \Illuminate\Database\Eloquent\Collection $departments
+ * @property-read \Illuminate\Database\Eloquent\Collection $specializations
  * @property-read \Illuminate\Database\Eloquent\Collection $sections
  * @property-read \Illuminate\Database\Eloquent\Collection $levels
  * @property-read \Illuminate\Database\Eloquent\Collection $nationalities
@@ -32,7 +32,7 @@ class Index extends Component
     public $perPage = 10;
 
     #[Url(except: '')]
-    public $department_id = '';
+    public $specialization_id = '';
 
     #[Url(except: '')]
     public $section_id = '';
@@ -135,7 +135,7 @@ class Index extends Component
     {
         $this->reset([
             'search',
-            'department_id',
+            'specialization_id',
             'section_id',
             'level_id',
             'gender',
@@ -152,7 +152,7 @@ class Index extends Component
     public function updated($property): void
     {
         if (in_array($property, [
-            'search', 'perPage', 'department_id', 'section_id', 'level_id',
+            'search', 'perPage', 'specialization_id', 'section_id', 'level_id',
             'gender', 'nationality_id', 'certificate_type_id',
             'application_category', 'status', 'study_status', 'academic_advisor_id',
         ])) {
@@ -161,15 +161,15 @@ class Index extends Component
     }
 
     #[Computed]
-    public function departments()
+    public function specializations()
     {
-        return Department::all();
+        return Specialization::all();
     }
 
     #[Computed]
     public function sections()
     {
-        return $this->department_id ? Section::where('department_id', $this->department_id)->get() : Section::all();
+        return $this->specialization_id ? Section::where('specialization_id', $this->specialization_id)->get() : Section::all();
     }
 
     #[Computed]
@@ -200,7 +200,7 @@ class Index extends Component
     {
         if (! auth()->user()->can('students.filter')) {
             $this->reset([
-                'department_id', 'section_id', 'level_id', 'gender', 'nationality_id',
+                'specialization_id', 'section_id', 'level_id', 'gender', 'nationality_id',
                 'certificate_type_id', 'application_category', 'status', 'study_status',
                 'academic_advisor_id', 'showFilters',
             ]);
@@ -216,9 +216,9 @@ class Index extends Component
                         ->orWhere('phone', 'like', '%'.$this->search.'%');
                 });
             })
-            ->when($this->department_id, function ($query) {
+            ->when($this->specialization_id, function ($query) {
                 $query->whereHas('section', function ($q) {
-                    $q->where('department_id', $this->department_id);
+                    $q->where('specialization_id', $this->specialization_id);
                 });
             })
             ->when($this->section_id, function ($query) {
@@ -248,7 +248,7 @@ class Index extends Component
             ->when($this->academic_advisor_id, function ($query) {
                 $query->where('academic_advisor_id', $this->academic_advisor_id);
             })
-            ->with(['level', 'section.department', 'academicAdvisor', 'country', 'city', 'nationality', 'certificateType', 'scores.requirement', 'year'])
+            ->with(['level', 'section.specialization', 'academicAdvisor', 'country', 'city', 'nationality', 'certificateType', 'scores.requirement', 'year'])
             ->orderBy($this->sortField, $this->sortDirection)
             ->paginate($this->perPage);
 

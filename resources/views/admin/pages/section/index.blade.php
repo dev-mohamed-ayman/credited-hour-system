@@ -27,7 +27,7 @@
                                 <span class="fw-bold text-primary">{{ $section->name }}</span>
                             </td>
                             <td>
-                                <span class="badge bg-label-secondary">{{ $section->department->name }}</span>
+                                <span class="badge bg-label-secondary">{{ $section->specialization->name }}</span>
                             </td>
                             <td class="text-center">
                                 <a class="btn btn-sm btn-success" href="{{ route('sections.edit', $section->id) }}">

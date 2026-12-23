@@ -14,7 +14,7 @@
                     <div class="card-body d-grid gap-3">
                         <div class="btn-group w-100" role="group">
                             <input type="radio" class="btn-check" id="audienceFilters" value="filters" wire:model.live="audience">
-                            <label class="btn btn-outline-primary" for="audienceFilters">حسب الفرقة / القسم</label>
+                            <label class="btn btn-outline-primary" for="audienceFilters">حسب الفرقة / التخصص</label>
                             <input type="radio" class="btn-check" id="audienceCodes" value="codes" wire:model.live="audience">
                             <label class="btn btn-outline-primary" for="audienceCodes">أكواد طلاب محددة</label>
                         </div>
@@ -29,10 +29,10 @@
                                     </select>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label" for="departmentId">القسم</label>
-                                    <select id="departmentId" class="form-select" wire:model.live="departmentId">
+                                    <label class="form-label" for="specializationId">التخصص</label>
+                                    <select id="specializationId" class="form-select" wire:model.live="specializationId">
                                         <option value="">الكل</option>
-                                        @foreach($departments as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
+                                        @foreach($specializations as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
                                     </select>
                                 </div>
                                 <div class="col-md-4">

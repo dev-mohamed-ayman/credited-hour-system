@@ -4,7 +4,7 @@ namespace App\Livewire\Admin\Results;
 
 use App\Enums\Semester;
 use App\Models\Course;
-use App\Models\Department;
+use App\Models\Specialization;
 use App\Models\Year;
 use App\Services\ResultUploadService;
 use Illuminate\Contracts\View\View;
@@ -28,7 +28,7 @@ class Upload extends Component
 
     public ?string $semester = null;
 
-    public ?int $departmentId = null;
+    public ?int $specializationId = null;
 
     public ?int $courseId = null;
 
@@ -51,7 +51,7 @@ class Upload extends Component
 
     public function updated(string $property): void
     {
-        if ($property === 'departmentId') {
+        if ($property === 'specializationId') {
             $this->courseId = null;
         }
 
@@ -174,9 +174,9 @@ class Upload extends Component
         return view('livewire.admin.results.upload', [
             'years' => Year::query()->latest()->get(['id', 'year']),
             'semesters' => Semester::cases(),
-            'departments' => Department::orderBy('name')->get(['id', 'name']),
+            'specializations' => Specialization::orderBy('name')->get(['id', 'name']),
             'courses' => Course::query()
-                ->when($this->departmentId, fn (Builder $query) => $query->where('department_id', $this->departmentId))
+                ->when($this->specializationId, fn (Builder $query) => $query->where('specialization_id', $this->specializationId))
                 ->orderBy('code')
                 ->get(['id', 'code', 'name']),
             'selectedCourse' => $this->courseId ? Course::find($this->courseId) : null,

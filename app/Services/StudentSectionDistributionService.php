@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
- * Assigns each student of a department/level a numbered section (سكشن).
- * Numbers start at 1 per department/level and each section holds at most
+ * Assigns each student of a specialization/level a numbered section (سكشن).
+ * Numbers start at 1 per specialization/level and each section holds at most
  * the configured "students per section" from the registration fee settings.
  */
 class StudentSectionDistributionService
@@ -28,39 +28,39 @@ class StudentSectionDistributionService
     ];
 
     /**
-     * Students attending lectures for the given department/level.
+     * Students attending lectures for the given specialization/level.
      *
      * @return Builder<Student>
      */
-    public function groupQuery(int $departmentId, int $levelId): Builder
+    public function groupQuery(int $specializationId, int $levelId): Builder
     {
         return Student::query()
             ->where('level_id', $levelId)
-            ->whereHas('section', fn (Builder $query) => $query->where('department_id', $departmentId))
+            ->whereHas('section', fn (Builder $query) => $query->where('specialization_id', $specializationId))
             ->where(fn (Builder $query) => $query
                 ->whereNull('status')
                 ->orWhereNotIn('status', array_map(fn (StudentStatus $status) => $status->value, self::INACTIVE_STATUSES)));
     }
 
-    public function studentsPerSection(int $departmentId, int $levelId): int
+    public function studentsPerSection(int $specializationId, int $levelId): int
     {
         return (int) (RegistrationFee::query()
-            ->where('department_id', $departmentId)
+            ->where('specialization_id', $specializationId)
             ->where('level_id', $levelId)
             ->value('number_of_students_per_section') ?? 0);
     }
 
-    public function sectionsCount(int $departmentId, int $levelId): int
+    public function sectionsCount(int $specializationId, int $levelId): int
     {
-        return (int) ($this->groupQuery($departmentId, $levelId)->max('section_number') ?? 0);
+        return (int) ($this->groupQuery($specializationId, $levelId)->max('section_number') ?? 0);
     }
 
     /**
      * @return array<int, int> section number => students count
      */
-    public function studentsCountPerSection(int $departmentId, int $levelId): array
+    public function studentsCountPerSection(int $specializationId, int $levelId): array
     {
-        return $this->groupQuery($departmentId, $levelId)
+        return $this->groupQuery($specializationId, $levelId)
             ->whereNotNull('section_number')
             ->selectRaw('section_number, count(*) as students_count')
             ->groupBy('section_number')
@@ -73,17 +73,17 @@ class StudentSectionDistributionService
     /**
      * @return array{total: int, distributed: int, undistributed: int, sections: int, per_section: int}
      */
-    public function summary(int $departmentId, int $levelId): array
+    public function summary(int $specializationId, int $levelId): array
     {
-        $total = $this->groupQuery($departmentId, $levelId)->count();
-        $undistributed = $this->groupQuery($departmentId, $levelId)->whereNull('section_number')->count();
+        $total = $this->groupQuery($specializationId, $levelId)->count();
+        $undistributed = $this->groupQuery($specializationId, $levelId)->whereNull('section_number')->count();
 
         return [
             'total' => $total,
             'distributed' => $total - $undistributed,
             'undistributed' => $undistributed,
-            'sections' => $this->sectionsCount($departmentId, $levelId),
-            'per_section' => $this->studentsPerSection($departmentId, $levelId),
+            'sections' => $this->sectionsCount($specializationId, $levelId),
+            'per_section' => $this->studentsPerSection($specializationId, $levelId),
         ];
     }
 
@@ -92,16 +92,16 @@ class StudentSectionDistributionService
      * sections are filled first (lowest number first), then new sections are
      * opened. Returns how many students were assigned.
      */
-    public function distribute(int $departmentId, int $levelId): int
+    public function distribute(int $specializationId, int $levelId): int
     {
-        $perSection = $this->studentsPerSection($departmentId, $levelId);
+        $perSection = $this->studentsPerSection($specializationId, $levelId);
 
         if ($perSection <= 0) {
             throw new InvalidArgumentException('يجب تحديد عدد الطلاب في السكشن أولًا من إعدادات مصاريف التسجيل.');
         }
 
-        return DB::transaction(function () use ($departmentId, $levelId, $perSection) {
-            $pending = $this->groupQuery($departmentId, $levelId)
+        return DB::transaction(function () use ($specializationId, $levelId, $perSection) {
+            $pending = $this->groupQuery($specializationId, $levelId)
                 ->whereNull('section_number')
                 ->orderBy('name')
                 ->orderBy('id')
@@ -112,7 +112,7 @@ class StudentSectionDistributionService
                 return 0;
             }
 
-            $counts = $this->studentsCountPerSection($departmentId, $levelId);
+            $counts = $this->studentsCountPerSection($specializationId, $levelId);
             $sectionNumber = 1;
             $assignments = [];
 
@@ -133,7 +133,7 @@ class StudentSectionDistributionService
 
     /**
      * Place a single not-yet-distributed student in the first section with a
-     * free seat of their department/level. Students already distributed,
+     * free seat of their specialization/level. Students already distributed,
      * inactive students, and groups without a configured section size are
      * left untouched. Returns the assigned section number, if any.
      */
@@ -146,15 +146,15 @@ class StudentSectionDistributionService
                 return null;
             }
 
-            $departmentId = (int) $student->section->department_id;
+            $specializationId = (int) $student->section->specialization_id;
             $levelId = (int) $student->level_id;
 
-            if (! $this->groupQuery($departmentId, $levelId)->whereKey($student->id)->exists()) {
+            if (! $this->groupQuery($specializationId, $levelId)->whereKey($student->id)->exists()) {
                 return null;
             }
 
             $perSection = (int) (RegistrationFee::query()
-                ->where('department_id', $departmentId)
+                ->where('specialization_id', $specializationId)
                 ->where('level_id', $levelId)
                 ->lockForUpdate()
                 ->value('number_of_students_per_section') ?? 0);
@@ -164,7 +164,7 @@ class StudentSectionDistributionService
             }
 
             $sectionNumber = $this->firstSectionWithFreeSeat(
-                $this->studentsCountPerSection($departmentId, $levelId),
+                $this->studentsCountPerSection($specializationId, $levelId),
                 $perSection,
             );
 

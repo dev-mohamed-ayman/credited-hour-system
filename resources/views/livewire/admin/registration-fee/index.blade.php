@@ -37,11 +37,11 @@
                 <div class="card-header p-0">
                     <div class="nav-align-top">
                         <ul class="nav nav-tabs border-bottom-0" role="tablist">
-                            @foreach($departments as $dept)
+                            @foreach($specializations as $dept)
                                 <li class="nav-item">
                                     <button type="button" 
-                                            class="nav-link py-3 {{ $activeDepartmentId == $dept->id ? 'active' : '' }}" 
-                                            wire:click="setDepartment({{ $dept->id }})">
+                                            class="nav-link py-3 {{ $activeSpecializationId == $dept->id ? 'active' : '' }}" 
+                                            wire:click="setSpecialization({{ $dept->id }})">
                                         <i class="ti tabler-layout-grid me-1"></i>
                                         {{ $dept->name }}
                                     </button>
@@ -78,7 +78,7 @@
                                     </div>
                                     <div>
                                         <h5 class="mb-0">إعدادات المصاريف</h5>
-                                        <small class="text-muted">تعديل بيانات المصاريف لـ {{ $departments->find($activeDepartmentId)?->name }} - {{ $levels->find($activeLevelId)?->name }}</small>
+                                        <small class="text-muted">تعديل بيانات المصاريف لـ {{ $specializations->find($activeSpecializationId)?->name }} - {{ $levels->find($activeLevelId)?->name }}</small>
                                     </div>
                                 </div>
 

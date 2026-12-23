@@ -30,7 +30,7 @@ class StudentFeeTicket extends Model
         'notes',
         'year_id',
         'semester',
-        'department_id',
+        'specialization_id',
         'level_id',
         'section_id',
         'gender',
@@ -113,9 +113,9 @@ class StudentFeeTicket extends Model
         return $this->belongsTo(Year::class);
     }
 
-    public function department()
+    public function specialization()
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsTo(Specialization::class);
     }
 
     public function level()

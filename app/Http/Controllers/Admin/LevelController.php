@@ -14,7 +14,7 @@ class LevelController extends Controller
     {
         abort_unless(auth()->user()->can('levels.view'), 403);
 
-        $levels = Level::with('sections.department')->latest()->get();
+        $levels = Level::with('sections.specialization')->latest()->get();
 
         return view('admin.pages.level.index', compact('levels'));
     }
@@ -23,7 +23,7 @@ class LevelController extends Controller
     {
         abort_unless(auth()->user()->can('levels.create'), 403);
 
-        $sections = Section::with('department')->get();
+        $sections = Section::with('specialization')->get();
 
         return view('admin.pages.level.create', compact('sections'));
     }
@@ -42,7 +42,7 @@ class LevelController extends Controller
     {
         abort_unless(auth()->user()->can('levels.edit'), 403);
 
-        $sections = Section::with('department')->get();
+        $sections = Section::with('specialization')->get();
 
         return view('admin.pages.level.edit', compact('level', 'sections'));
     }

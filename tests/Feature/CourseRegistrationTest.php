@@ -6,11 +6,11 @@ use App\Livewire\Admin\CourseRegistration\Index as CourseRegistrationIndex;
 use App\Models\CertificateType;
 use App\Models\Course;
 use App\Models\CourseRegistrationSetting;
-use App\Models\Department;
 use App\Models\FailingGradeSetting;
 use App\Models\Grade;
 use App\Models\Level;
 use App\Models\Section;
+use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\User;
 use App\Models\Year;
@@ -42,9 +42,9 @@ test('course registration page shows summer message when current term is summer'
 });
 
 test('course registration rejects optional courses beyond limit', function () {
-    $department = Department::create(['name' => 'علوم حاسب', 'code' => 'CS']);
+    $specialization = Specialization::create(['name' => 'علوم حاسب', 'code' => 'CS']);
     $certificateType = CertificateType::create(['name' => 'ثانوية عامة', 'total_score' => 410]);
-    $section = Section::create(['name' => 'شعبة أ', 'department_id' => $department->id]);
+    $section = Section::create(['name' => 'شعبة أ', 'specialization_id' => $specialization->id]);
     $level = Level::create(['name' => 'الفرقة الأولى']);
 
     $pendingGrade = Grade::create(['name' => 'Pending', 'is_pending_default' => true, 'order' => 0]);
@@ -70,7 +70,7 @@ test('course registration rejects optional courses beyond limit', function () {
         'hours' => 2,
         'is_selected' => true,
         'is_active' => true,
-        'department_id' => $department->id,
+        'specialization_id' => $specialization->id,
         'level_id' => $level->id,
         'semester' => 'الأول',
     ]);
@@ -81,7 +81,7 @@ test('course registration rejects optional courses beyond limit', function () {
         'hours' => 2,
         'is_selected' => true,
         'is_active' => true,
-        'department_id' => $department->id,
+        'specialization_id' => $specialization->id,
         'level_id' => $level->id,
         'semester' => 'الأول',
     ]);

@@ -35,11 +35,11 @@
                     @error('semester')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
                 <div class="col-md-3">
-                    <label for="departmentId" class="form-label fw-bold">التخصص</label>
-                    <select wire:model.live="departmentId" id="departmentId" class="form-select">
+                    <label for="specializationId" class="form-label fw-bold">التخصص</label>
+                    <select wire:model.live="specializationId" id="specializationId" class="form-select">
                         <option value="">كل التخصصات</option>
-                        @foreach($departments as $department)
-                            <option value="{{ $department->id }}">{{ $department->name }}</option>
+                        @foreach($specializations as $specialization)
+                            <option value="{{ $specialization->id }}">{{ $specialization->name }}</option>
                         @endforeach
                     </select>
                 </div>

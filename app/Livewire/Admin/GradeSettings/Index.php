@@ -5,13 +5,13 @@ namespace App\Livewire\Admin\GradeSettings;
 use App\Enums\Semester;
 use App\Models\CourseRegistrationSetting;
 use App\Models\CrossLevelVisibility;
-use App\Models\Department;
 use App\Models\FailingGradeSetting;
 use App\Models\Grade;
 use App\Models\ImprovementGradeSetting;
 use App\Models\Level;
 use App\Models\RegistrationHourLimit;
 use App\Models\Setting;
+use App\Models\Specialization;
 use Livewire\Component;
 
 class Index extends Component
@@ -27,7 +27,7 @@ class Index extends Component
 
     public bool $allowCrossLevelRegistration = false;
 
-    public ?int $hourLimitDepartmentId = null;
+    public ?int $hourLimitSpecializationId = null;
 
     /** @var array<int, array<string, int|string|null>> level_id => semester => max hours */
     public array $hourLimits = [];
@@ -42,7 +42,7 @@ class Index extends Component
         $settings = Setting::query()->first();
         $this->allowCrossLevelRegistration = (bool) ($settings?->allow_cross_level_registration ?? false);
         $this->warnedMaxHours = Setting::warnedMaxHours();
-        $this->hourLimitDepartmentId = Department::query()->orderBy('id')->value('id');
+        $this->hourLimitSpecializationId = Specialization::query()->orderBy('id')->value('id');
         $this->loadHourLimits();
         $this->failingGradeIds = FailingGradeSetting::query()->pluck('grade_id')->map(fn ($id) => (int) $id)->all();
         $this->improvementGradeIds = ImprovementGradeSetting::query()->pluck('grade_id')->map(fn ($id) => (int) $id)->all();
@@ -120,7 +120,7 @@ class Index extends Component
         $this->dispatch('toast', ['type' => 'success', 'message' => 'تم حفظ إعدادات التسجيل العامة بنجاح.']);
     }
 
-    public function updatedHourLimitDepartmentId(): void
+    public function updatedHourLimitSpecializationId(): void
     {
         $this->resetValidation();
         $this->loadHourLimits();
@@ -131,11 +131,11 @@ class Index extends Component
         abort_unless(auth()->user()->can('course_registration_settings.edit'), 403);
 
         $this->validate([
-            'hourLimitDepartmentId' => 'required|exists:departments,id',
+            'hourLimitSpecializationId' => 'required|exists:specializations,id',
             'hourLimits.*.*' => 'nullable|integer|min:1|max:60',
             'warnedMaxHours' => 'nullable|integer|min:1|max:60',
         ], [
-            'hourLimitDepartmentId.required' => 'اختر التخصص.',
+            'hourLimitSpecializationId.required' => 'اختر التخصص.',
             'hourLimits.*.*.integer' => 'الحد لازم يكون رقم صحيح.',
             'hourLimits.*.*.min' => 'الحد لازم يكون ساعة واحدة على الأقل.',
             'hourLimits.*.*.max' => 'الحد لا يزيد عن 60 ساعة.',
@@ -146,7 +146,7 @@ class Index extends Component
 
         foreach ($this->hourLimits as $levelId => $terms) {
             foreach ($terms as $semester => $maxHours) {
-                $key = ['department_id' => $this->hourLimitDepartmentId, 'level_id' => (int) $levelId, 'semester' => $semester];
+                $key = ['specialization_id' => $this->hourLimitSpecializationId, 'level_id' => (int) $levelId, 'semester' => $semester];
 
                 if ($maxHours === null || $maxHours === '') {
                     RegistrationHourLimit::query()->where($key)->delete();
@@ -167,8 +167,8 @@ class Index extends Component
 
     protected function loadHourLimits(): void
     {
-        $limits = $this->hourLimitDepartmentId
-            ? RegistrationHourLimit::query()->where('department_id', $this->hourLimitDepartmentId)->get()
+        $limits = $this->hourLimitSpecializationId
+            ? RegistrationHourLimit::query()->where('specialization_id', $this->hourLimitSpecializationId)->get()
             : collect();
 
         $this->hourLimits = [];
@@ -251,7 +251,7 @@ class Index extends Component
         return view('livewire.admin.grade-settings.index', [
             'grades' => $grades,
             'levels' => $levels,
-            'departments' => Department::query()->orderBy('id')->get(),
+            'specializations' => Specialization::query()->orderBy('id')->get(),
             'semesters' => [Semester::FIRST, Semester::SECOND],
         ])->extends('admin.layouts.app')->section('content');
     }

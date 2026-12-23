@@ -31,12 +31,12 @@ class BulkCourseRegistrationService
      *     skipped: array<int, array{code: string, name: string, reason: string}>
      * }
      */
-    public function register(Year $year, Semester $semester, int $levelId, ?int $departmentId = null, ?int $sectionId = null): array
+    public function register(Year $year, Semester $semester, int $levelId, ?int $specializationId = null, ?int $sectionId = null): array
     {
         $registered = [];
         $skipped = [];
 
-        $students = $this->candidateStudents($levelId, $departmentId, $sectionId);
+        $students = $this->candidateStudents($levelId, $specializationId, $sectionId);
         $alreadyRegisteredIds = Registration::query()
             ->whereIn('student_id', $students->pluck('id'))
             ->where('year_id', $year->id)
@@ -63,14 +63,14 @@ class BulkCourseRegistrationService
     /**
      * @return Collection<int, Student>
      */
-    private function candidateStudents(int $levelId, ?int $departmentId, ?int $sectionId): Collection
+    private function candidateStudents(int $levelId, ?int $specializationId, ?int $sectionId): Collection
     {
         return Student::query()
             ->with(['level', 'section'])
             ->where('level_id', $levelId)
             ->whereNotNull('section_id')
             ->where(fn ($query) => $query->whereNull('status')->orWhere('status', StudentStatus::REGISTERED->value))
-            ->when($departmentId, fn ($query) => $query->whereHas('section', fn ($section) => $section->where('department_id', $departmentId)))
+            ->when($specializationId, fn ($query) => $query->whereHas('section', fn ($section) => $section->where('specialization_id', $specializationId)))
             ->when($sectionId, fn ($query) => $query->where('section_id', $sectionId))
             ->orderBy('username')
             ->get();

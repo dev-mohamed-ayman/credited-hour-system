@@ -33,7 +33,7 @@
                             <td>
                                 @forelse($level->sections as $section)
                                     <span class="badge bg-label-info me-1">{{ $section->name }}
-                                        ({{ $section->department->name }})</span>
+                                        ({{ $section->specialization->name }})</span>
                                 @empty
                                     <span class="text-muted small">لا توجد شعب</span>
                                 @endforelse

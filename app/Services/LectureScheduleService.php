@@ -34,14 +34,14 @@ class LectureScheduleService
         }
 
         return $this->distribution
-            ->groupQuery($course->department_id, $course->level_id)
+            ->groupQuery($course->specialization_id, $course->level_id)
             ->whereIn('section_number', $sectionNumbers)
             ->count();
     }
 
     public function sectionsCount(Course $course): int
     {
-        return $this->distribution->sectionsCount($course->department_id, $course->level_id);
+        return $this->distribution->sectionsCount($course->specialization_id, $course->level_id);
     }
 
     /**
@@ -107,8 +107,8 @@ class LectureScheduleService
     }
 
     /**
-     * Section numbers are scoped per department/level, so only sessions of
-     * courses in the same department/level sharing a section number can clash.
+     * Section numbers are scoped per specialization/level, so only sessions of
+     * courses in the same specialization/level sharing a section number can clash.
      *
      * @param  array<int, int>  $sectionNumbers
      */
@@ -125,7 +125,7 @@ class LectureScheduleService
 
         $conflict = $this->overlappingQuery($course, $day, $start, $end, $yearId, $ignoreScheduleId)
             ->whereHas('course', fn ($query) => $query
-                ->where('department_id', $course->department_id)
+                ->where('specialization_id', $course->specialization_id)
                 ->where('level_id', $course->level_id))
             ->with(['course:id,name', 'venue:id,name'])
             ->get()

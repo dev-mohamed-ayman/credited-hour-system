@@ -3,8 +3,8 @@
 namespace App\Livewire\Admin\Results;
 
 use App\Enums\Semester;
-use App\Models\Department;
 use App\Models\Level;
+use App\Models\Specialization;
 use App\Models\Year;
 use App\Services\ResultReportService;
 use Illuminate\Contracts\View\View;
@@ -24,7 +24,7 @@ class Reports extends Component
 
     public ?string $semester = null;
 
-    public ?int $departmentId = null;
+    public ?int $specializationId = null;
 
     public ?int $levelId = null;
 
@@ -45,12 +45,12 @@ class Reports extends Component
         return view('livewire.admin.results.reports', [
             'years' => Year::query()->orderByDesc('year')->get(),
             'semesters' => Semester::cases(),
-            'departments' => Department::query()->orderBy('name')->get(),
+            'specializations' => Specialization::query()->orderBy('name')->get(),
             'levels' => Level::query()->orderBy('id')->get(),
             'pending' => $this->report === 'pending' && $year && $semester ? $reports->pendingCourses($year, $semester) : collect(),
-            'ranking' => $this->report === 'ranking' ? $reports->ranking($this->departmentId, $this->levelId, max(0, $this->limit)) : collect(),
+            'ranking' => $this->report === 'ranking' ? $reports->ranking($this->specializationId, $this->levelId, max(0, $this->limit)) : collect(),
             'distribution' => $this->report === 'distribution' && $year && $semester
-                ? $reports->gradeDistribution($year, $semester, $this->departmentId)
+                ? $reports->gradeDistribution($year, $semester, $this->specializationId)
                 : ['grades' => collect(), 'courses' => collect()],
         ])->extends('admin.layouts.app')->section('content');
     }

@@ -5,11 +5,11 @@ use App\Http\Controllers\Admin\CertificateTypeController;
 use App\Http\Controllers\Admin\CityController;
 use App\Http\Controllers\Admin\CountryController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\LevelController;
 use App\Http\Controllers\Admin\NationalityController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\SpecializationController;
 use App\Http\Controllers\Admin\StudentController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -47,8 +47,8 @@ Route::prefix('admin')->group(function () {
         Route::get('additional-fees', \App\Livewire\Admin\AdditionalFee\Index::class)->name('additional-fees.index')->middleware('permission:additional_fees.view');
         Route::get('fee-templates', \App\Livewire\Admin\FeeTemplate\Index::class)->name('fee-templates.index')->middleware('permission:additional_fees.view');
 
-        // Department Routes
-        Route::resource('departments', DepartmentController::class)->except(['show'])->middleware('permission:departments.view');
+        // Specialization Routes
+        Route::resource('specializations', SpecializationController::class)->except(['show'])->middleware('permission:specializations.view');
 
         // Certificate Type Routes
         Route::resource('certificate-types', CertificateTypeController::class)->except(['show'])->middleware('permission:certificate_types.view');
@@ -146,7 +146,7 @@ Route::prefix('admin')->group(function () {
         Route::get('student-warnings', \App\Livewire\Admin\StudentWarning\Index::class)->name('student-warnings.index')->middleware('permission:student_warnings.view');
         Route::get('student-warnings/create', \App\Livewire\Admin\StudentWarning\Create::class)->name('student-warnings.create')->middleware('permission:student_warnings.create');
 
-        // Student Department Transfer Routes
+        // Student Specialization Transfer Routes
         Route::get('student-transfers', \App\Livewire\Admin\StudentTransfer\Index::class)->name('student-transfers.index')->middleware('permission:student_transfers.view');
         Route::get('student-transfers/{transferRequest}', \App\Livewire\Admin\StudentTransfer\Show::class)->name('student-transfers.show')->middleware('permission:student_transfers.view');
 

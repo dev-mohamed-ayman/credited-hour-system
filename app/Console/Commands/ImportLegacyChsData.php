@@ -43,11 +43,11 @@ class ImportLegacyChsData extends Command
     ];
 
     /**
-     * Old specialization → department definition. The code is the student-code prefix used by the old system.
+     * Old specialization → specialization definition. The code is the student-code prefix used by the old system.
      *
      * @var array<string, array{name: string, code: string, course_type: string}>
      */
-    private const DEPARTMENTS = [
+    private const SPECIALIZATIONS = [
         'عربي' => ['name' => 'عربي', 'code' => 'A', 'course_type' => 'NA'],
         'انجليزي' => ['name' => 'انجليزي', 'code' => 'E', 'course_type' => 'E'],
     ];
@@ -135,8 +135,8 @@ class ImportLegacyChsData extends Command
     /** @var array<string, int> */
     private array $yearIds = [];
 
-    /** @var array<string, array{department_id: int, section_id: int}> */
-    private array $departments = [];
+    /** @var array<string, array{specialization_id: int, section_id: int}> */
+    private array $specializations = [];
 
     /** @var array<int, int> level position → level id */
     private array $levelIds = [];
@@ -150,7 +150,7 @@ class ImportLegacyChsData extends Command
     /** @var array<string, int> */
     private array $studentIds = [];
 
-    /** @var array<string, array{department: string, level: int, section_id: int, department_id: int, gender: ?string}> */
+    /** @var array<string, array{specialization: string, level: int, section_id: int, specialization_id: int, gender: ?string}> */
     private array $studentProfiles = [];
 
     /** @var array<string, array<string, int>> student code → normalized year → level position */
@@ -190,7 +190,7 @@ class ImportLegacyChsData extends Command
         $steps = [
             'مسح البيانات الحالية' => fn () => $this->wipe(),
             'السنوات الدراسية' => fn () => $this->importYears(),
-            'الأقسام والشعب والفرق' => fn () => $this->importStructure(),
+            'التخصصات والشعب والفرق' => fn () => $this->importStructure(),
             'المقررات والمتطلبات' => fn () => $this->importCourses(),
             'إعدادات الرسوم والساعات' => fn () => $this->importFeeSettings(),
             'الموظفون والمرشدون' => fn () => $this->mapStaff(),
@@ -322,8 +322,8 @@ class ImportLegacyChsData extends Command
             DB::table('levels')->where('id', $this->levelIds[$position])->update(['start_hours' => self::LEVEL_START_HOURS[$position]]);
         }
 
-        foreach (self::DEPARTMENTS as $specialization => $definition) {
-            $departmentId = DB::table('departments')->insertGetId([
+        foreach (self::SPECIALIZATIONS as $specialization => $definition) {
+            $specializationId = DB::table('specializations')->insertGetId([
                 'name' => $definition['name'],
                 'code' => $definition['code'],
                 'course_code' => $definition['course_type'],
@@ -331,7 +331,7 @@ class ImportLegacyChsData extends Command
                 'updated_at' => $this->now,
             ]);
             $sectionId = DB::table('sections')->insertGetId([
-                'department_id' => $departmentId,
+                'specialization_id' => $specializationId,
                 'name' => $definition['name'],
                 'created_at' => $this->now,
                 'updated_at' => $this->now,
@@ -341,7 +341,7 @@ class ImportLegacyChsData extends Command
                 DB::table('level_section')->insert(['level_id' => $levelId, 'section_id' => $sectionId, 'created_at' => $this->now, 'updated_at' => $this->now]);
             }
 
-            $this->departments[$specialization] = ['department_id' => $departmentId, 'section_id' => $sectionId];
+            $this->specializations[$specialization] = ['specialization_id' => $specializationId, 'section_id' => $sectionId];
         }
 
         foreach ([1, 2, 3, 4] as $position) {
@@ -366,13 +366,13 @@ class ImportLegacyChsData extends Command
 
     private function importCourses(): void
     {
-        $departmentByType = collect(self::DEPARTMENTS)->mapWithKeys(fn (array $definition, string $specialization) => [$definition['course_type'] => $this->departments[$specialization]]);
+        $specializationByType = collect(self::SPECIALIZATIONS)->mapWithKeys(fn (array $definition, string $specialization) => [$definition['course_type'] => $this->specializations[$specialization]]);
 
         foreach ($this->legacy->table('courses')->get() as $course) {
             $curriculumSemester = (int) $course->semester;
-            $department = $departmentByType[$course->type] ?? null;
+            $specializationIds = $specializationByType[$course->type] ?? null;
 
-            if ($department === null || $curriculumSemester < 1) {
+            if ($specializationIds === null || $curriculumSemester < 1) {
                 $this->skip('مقرر بنوع أو ترم غير معروف');
 
                 continue;
@@ -385,14 +385,14 @@ class ImportLegacyChsData extends Command
                 'hours' => $course->hours,
                 'is_selected' => (bool) $course->elective,
                 'is_active' => true,
-                'department_id' => $department['department_id'],
+                'specialization_id' => $specializationIds['specialization_id'],
                 'level_id' => $this->levelIds[(int) ceil($curriculumSemester / 2)] ?? null,
                 'semester' => $curriculumSemester % 2 === 1 ? 'الأول' : 'الثاني',
                 'created_at' => $this->now,
                 'updated_at' => $this->now,
             ]);
 
-            DB::table('course_section')->insert(['course_id' => $this->courseIds[$fullCode], 'section_id' => $department['section_id'], 'created_at' => $this->now, 'updated_at' => $this->now]);
+            DB::table('course_section')->insert(['course_id' => $this->courseIds[$fullCode], 'section_id' => $specializationIds['section_id'], 'created_at' => $this->now, 'updated_at' => $this->now]);
         }
 
         $pairs = [];
@@ -419,11 +419,11 @@ class ImportLegacyChsData extends Command
 
         foreach ($tables as $specialization => $table) {
             $rows = $this->legacy->table($table)->get()->keyBy('id');
-            $department = $this->departments[$specialization];
+            $specializationIds = $this->specializations[$specialization];
 
             foreach ($columns as $position => $column) {
-                $this->registrationFeeIds[self::DEPARTMENTS[$specialization]['code']."|{$position}"] = DB::table('registration_fees')->insertGetId([
-                    'department_id' => $department['department_id'],
+                $this->registrationFeeIds[self::SPECIALIZATIONS[$specialization]['code']."|{$position}"] = DB::table('registration_fees')->insertGetId([
+                    'specialization_id' => $specializationIds['specialization_id'],
                     'level_id' => $this->levelIds[$position],
                     'hour_payment' => $rows[1]->{$column} ?? 0,
                     'ministerial_payment' => $rows[2]->{$column} ?? 0,
@@ -444,7 +444,7 @@ class ImportLegacyChsData extends Command
                     }
 
                     DB::table('registration_hour_limits')->insert([
-                        'department_id' => $department['department_id'],
+                        'specialization_id' => $specializationIds['specialization_id'],
                         'level_id' => $this->levelIds[$position],
                         'semester' => $semester->value,
                         'max_hours' => $maxHours,
@@ -482,7 +482,7 @@ class ImportLegacyChsData extends Command
 
             DB::table('academic_advisor_assignments')->insert([
                 'academic_advisor_id' => $advisorId,
-                'department_id' => $this->departments[$legacyAdvisor->specialization]['department_id'] ?? null,
+                'specialization_id' => $this->specializations[$legacyAdvisor->specialization]['specialization_id'] ?? null,
                 'section_id' => null,
                 'level_id' => isset(self::STUDY_GROUPS[$legacyAdvisor->study_group]) ? $this->levelIds[self::STUDY_GROUPS[$legacyAdvisor->study_group]] : null,
                 'created_at' => $this->now,
@@ -502,8 +502,8 @@ class ImportLegacyChsData extends Command
         $nationalities = $this->lookupTable('nationalities', $legacyStudents->map(fn (array $pair) => $this->clean($pair[0]->nationality)));
 
         foreach ($certificateTypes as $certificateTypeId) {
-            foreach ($this->departments as $department) {
-                DB::table('certificate_type_section')->insert(['certificate_type_id' => $certificateTypeId, 'section_id' => $department['section_id'], 'created_at' => $this->now, 'updated_at' => $this->now]);
+            foreach ($this->specializations as $specializationIds) {
+                DB::table('certificate_type_section')->insert(['certificate_type_id' => $certificateTypeId, 'section_id' => $specializationIds['section_id'], 'created_at' => $this->now, 'updated_at' => $this->now]);
             }
         }
 
@@ -534,8 +534,8 @@ class ImportLegacyChsData extends Command
         $rows = [];
 
         foreach ($legacyStudents as [$row, $deletedAt]) {
-            $specialization = isset($this->departments[$row->specialization]) ? $row->specialization : 'عربي';
-            $department = $this->departments[$specialization];
+            $specialization = isset($this->specializations[$row->specialization]) ? $row->specialization : 'عربي';
+            $specializationIds = $this->specializations[$specialization];
             $levelPosition = self::STUDY_GROUPS[$row->study_group] ?? 1;
             $gender = match (trim((string) $row->gender)) {
                 'ذكر' => 'male',
@@ -548,9 +548,9 @@ class ImportLegacyChsData extends Command
             $plainPassword = (string) $row->password;
 
             $this->studentProfiles[$row->username] = [
-                'department' => self::DEPARTMENTS[$specialization]['code'],
-                'department_id' => $department['department_id'],
-                'section_id' => $department['section_id'],
+                'specialization' => self::SPECIALIZATIONS[$specialization]['code'],
+                'specialization_id' => $specializationIds['specialization_id'],
+                'section_id' => $specializationIds['section_id'],
                 'level' => $levelPosition,
                 'gender' => $gender,
             ];
@@ -581,7 +581,7 @@ class ImportLegacyChsData extends Command
                 'gender' => $gender,
                 'status' => (self::STUDENT_STATUSES[trim((string) $row->student_classification)] ?? null)?->value,
                 'status_notes' => $this->studentNotes($row),
-                'section_id' => $department['section_id'],
+                'section_id' => $specializationIds['section_id'],
                 'level_id' => $this->levelIds[$levelPosition],
                 'section_number' => $sectionNumbers[$row->username][1] ?? null,
                 'study_status' => (self::STUDY_STATUSES[trim((string) $row->studying_status)] ?? null)?->value,
@@ -967,14 +967,14 @@ class ImportLegacyChsData extends Command
             $levelPosition = $this->studentYearLevels[$studentCode][$year] ?? $profile['level'];
 
             if ($ticket['fee_type'] === 'registration') {
-                $ticket['fee_id'] = $this->registrationFeeIds[$profile['department']."|{$levelPosition}"];
+                $ticket['fee_id'] = $this->registrationFeeIds[$profile['specialization']."|{$levelPosition}"];
             }
 
             $rows[] = array_merge($ticket, [
                 'ticket_number' => $number,
                 'student_id' => $studentId,
                 'year_id' => $this->yearIds[$year] ?? null,
-                'department_id' => $profile['department_id'],
+                'specialization_id' => $profile['specialization_id'],
                 'level_id' => $this->levelIds[$levelPosition],
                 'section_id' => $profile['section_id'],
                 'gender' => $profile['gender'],

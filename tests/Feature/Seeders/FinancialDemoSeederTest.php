@@ -134,7 +134,7 @@ it('lets the students review show the discounted study split', function () {
         ->assertDontSee('سارة محمود');
 });
 
-it('scopes reviews by semester and department', function () {
+it('scopes reviews by semester and specialization', function () {
     Livewire::actingAs(financeAdmin())
         ->test(StudentPaymentsReview::class)
         ->set('searchSemester', 'second')
@@ -143,7 +143,7 @@ it('scopes reviews by semester and department', function () {
 
     Livewire::actingAs(financeAdmin())
         ->test(StudentPaymentsReview::class)
-        ->set('searchDepartment', \App\Models\Department::where('code', 'ACC')->value('id'))
+        ->set('searchSpecialization', \App\Models\Specialization::where('code', 'ACC')->value('id'))
         ->assertSee('هند رامي')
         ->assertDontSee('خالد سمير');
 });

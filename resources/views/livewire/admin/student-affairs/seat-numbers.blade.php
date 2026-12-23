@@ -30,14 +30,14 @@
                     <form wire:submit.prevent="generate">
                         <div class="row g-3">
                             <div class="col-md-3">
-                                <label class="form-label" for="department_id">التخصص</label>
-                                <select id="department_id" class="form-select @error('department_id') is-invalid @enderror" wire:model.live="department_id">
+                                <label class="form-label" for="specialization_id">التخصص</label>
+                                <select id="specialization_id" class="form-select @error('specialization_id') is-invalid @enderror" wire:model.live="specialization_id">
                                     <option value="">-- اختر التخصص --</option>
-                                    @foreach($departments as $department)
-                                        <option value="{{ $department->id }}">{{ $department->name }}</option>
+                                    @foreach($specializations as $specialization)
+                                        <option value="{{ $specialization->id }}">{{ $specialization->name }}</option>
                                     @endforeach
                                 </select>
-                                @error('department_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                @error('specialization_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
 
                             <div class="col-md-3">

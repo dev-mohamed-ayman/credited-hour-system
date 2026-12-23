@@ -18,7 +18,7 @@ class Course extends Model
         'hours',
         'is_selected',
         'is_active',
-        'department_id',
+        'specialization_id',
         'level_id',
         'semester',
         'allow_material_downloads',
@@ -32,9 +32,9 @@ class Course extends Model
 
     protected $blockingRelations = ['sections', 'registrationCourses', 'dependents', 'lectureSchedules', 'examSessions'];
 
-    public function department(): BelongsTo
+    public function specialization(): BelongsTo
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsTo(Specialization::class);
     }
 
     public function instructorAssignments(): HasMany

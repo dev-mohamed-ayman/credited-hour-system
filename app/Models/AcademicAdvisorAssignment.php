@@ -3,14 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AcademicAdvisorAssignment extends Model
 {
     protected $fillable = [
         'academic_advisor_id',
-        'department_id',
+        'specialization_id',
         'section_id',
         'level_id',
     ];
@@ -20,9 +19,9 @@ class AcademicAdvisorAssignment extends Model
         return $this->belongsTo(AcademicAdvisor::class);
     }
 
-    public function department(): BelongsTo
+    public function specialization(): BelongsTo
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsTo(Specialization::class);
     }
 
     public function section(): BelongsTo

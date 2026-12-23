@@ -3,9 +3,9 @@
 namespace App\Livewire\Admin\Finance;
 
 use App\Enums\Semester;
-use App\Models\Department;
 use App\Models\Level;
 use App\Models\Section;
+use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\StudentFeeTicket;
 use App\Models\Year;
@@ -34,7 +34,7 @@ class WalletsReport extends Component
 
     public ?Semester $searchSemester = null;
 
-    public ?int $searchDepartment = null;
+    public ?int $searchSpecialization = null;
 
     public ?int $searchLevel = null;
 
@@ -64,7 +64,7 @@ class WalletsReport extends Component
     public function updating(string $property): void
     {
         if (in_array($property, [
-            'searchStudent', 'searchYear', 'searchSemester', 'searchDepartment',
+            'searchStudent', 'searchYear', 'searchSemester', 'searchSpecialization',
             'searchLevel', 'searchSection', 'searchFeeType', 'paymentStatus',
             'paidFrom', 'paidTo', 'dueFrom', 'dueTo', 'perPage',
         ], true)) {
@@ -75,7 +75,7 @@ class WalletsReport extends Component
     public function clearFilters(): void
     {
         $this->reset([
-            'searchStudent', 'searchYear', 'searchSemester', 'searchDepartment',
+            'searchStudent', 'searchYear', 'searchSemester', 'searchSpecialization',
             'searchLevel', 'searchSection', 'searchFeeType', 'paymentStatus',
             'paidFrom', 'paidTo', 'dueFrom', 'dueTo',
         ]);
@@ -112,7 +112,7 @@ class WalletsReport extends Component
         abort_unless(auth()->user()->can('finance.view'), 403);
 
         $rows = $this->reportQuery()
-            ->with(['level', 'section.department', 'wallet'])
+            ->with(['level', 'section.specialization', 'wallet'])
             ->orderBy(...$this->orderByPair())
             ->get();
 
@@ -123,7 +123,7 @@ class WalletsReport extends Component
             fwrite($handle, "\xEF\xBB\xBF");
 
             fputcsv($handle, [
-                'اسم الطالب', 'كود الطالب', 'الرقم القومي', 'القسم', 'الفرقة', 'الشعبة',
+                'اسم الطالب', 'كود الطالب', 'الرقم القومي', 'التخصص', 'الفرقة', 'الشعبة',
                 'عدد الحافظات', 'المستحق الأصلي', 'إجمالي الخصومات', 'صافي المستحق',
                 'المدفوع', 'المتبقي', 'رصيد المحفظة', 'حالة السداد',
             ]);
@@ -133,7 +133,7 @@ class WalletsReport extends Component
                     $student->name,
                     $student->username,
                     $student->national_id,
-                    $student->section?->department?->name ?? '—',
+                    $student->section?->specialization?->name ?? '—',
                     $student->level?->name ?? '—',
                     $student->section?->name ?? '—',
                     (int) $student->tickets_count,
@@ -204,7 +204,7 @@ class WalletsReport extends Component
                         ->orWhere('students.national_id', 'like', $term);
                 });
             })
-            ->when($this->searchDepartment, fn (Builder $q) => $q->whereRelation('section', 'department_id', $this->searchDepartment))
+            ->when($this->searchSpecialization, fn (Builder $q) => $q->whereRelation('section', 'specialization_id', $this->searchSpecialization))
             ->when($this->searchLevel, fn (Builder $q) => $q->where('students.level_id', $this->searchLevel))
             ->when($this->searchSection, fn (Builder $q) => $q->where('students.section_id', $this->searchSection))
             ->when($this->paymentStatus === 'paid', fn (Builder $q) => $q->where('agg.due_count', 0)->where('agg.paid_count', '>', 0))
@@ -264,7 +264,7 @@ class WalletsReport extends Component
 
         $students = $query
             ->clone()
-            ->with(['level', 'section.department', 'wallet'])
+            ->with(['level', 'section.specialization', 'wallet'])
             ->orderBy(...$this->orderByPair())
             ->paginate($this->perPage);
 
@@ -286,7 +286,7 @@ class WalletsReport extends Component
             'students' => $students,
             'totals' => $totals,
             'years' => Year::query()->latest()->get(),
-            'departments' => Department::query()->orderBy('name')->get(),
+            'specializations' => Specialization::query()->orderBy('name')->get(),
             'levels' => Level::query()->orderBy('name')->get(),
             'sections' => Section::query()->orderBy('name')->get(),
             'ticketsByStudent' => $this->expandedTickets(),

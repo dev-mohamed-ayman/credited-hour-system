@@ -92,7 +92,7 @@ function chairmanTicket(Student $student, Year $year, string $feeType, float $gr
         'payment_method' => $status === 'paid' ? 'cash' : null,
         'year_id' => $year->id,
         'semester' => Semester::FIRST->value,
-        'department_id' => $student->section->department_id,
+        'specialization_id' => $student->section->specialization_id,
         'level_id' => $student->level_id,
         'paid_at' => $status === 'paid' ? ($paidAt ?? now()) : null,
     ]);
@@ -132,7 +132,7 @@ it('shows the chairman menu only for the granted reports', function () {
         ->assertDontSee(route('chairman.semester-stats'));
 });
 
-it('computes the semester matrix per level, department and study status', function () {
+it('computes the semester matrix per level, specialization and study status', function () {
     $values = app(ChairmanStatsService::class)->semesterMatrix(
         $this->world['year']->id,
         Semester::FIRST,
@@ -140,9 +140,9 @@ it('computes the semester matrix per level, department and study status', functi
     );
 
     $levelId = $this->world['level']->id;
-    $departmentId = $this->world['department']->id;
-    $freshman = ChairmanStatsService::cellKey($levelId, $departmentId, 'freshman');
-    $remaining = ChairmanStatsService::cellKey($levelId, $departmentId, 'remaining');
+    $specializationId = $this->world['specialization']->id;
+    $freshman = ChairmanStatsService::cellKey($levelId, $specializationId, 'freshman');
+    $remaining = ChairmanStatsService::cellKey($levelId, $specializationId, 'remaining');
 
     expect($values['total_students'][$freshman])->toEqual(2)
         ->and($values['enrolled_students'][$freshman])->toEqual(1)
@@ -191,9 +191,9 @@ it('summarises every level in one column each on the default tab', function () {
         ->and($table['rows']['registered_hours']['cells'][$key])->toEqual(9);
 });
 
-it('splits a level tab into department and study status columns', function () {
+it('splits a level tab into specialization and study status columns', function () {
     $user = chairmanUser(['chairman_reports.students_stats']);
-    $departmentId = $this->world['department']->id;
+    $specializationId = $this->world['specialization']->id;
 
     $screen = Livewire::actingAs($user)->test(SemesterStats::class)
         ->call('selectLevel', (string) $this->world['level']->id)
@@ -201,14 +201,14 @@ it('splits a level tab into department and study status columns', function () {
 
     $cells = $screen->instance()->table()['rows']['total_students']['cells'];
 
-    expect($cells["D{$departmentId}-freshman"])->toEqual(2)
-        ->and($cells["D{$departmentId}-remaining"])->toEqual(1)
-        ->and($cells["D{$departmentId}-none"])->toEqual(1);
+    expect($cells["D{$specializationId}-freshman"])->toEqual(2)
+        ->and($cells["D{$specializationId}-remaining"])->toEqual(1)
+        ->and($cells["D{$specializationId}-none"])->toEqual(1);
 
     $collapsed = $screen->set('byStudyStatus', false)->instance()->table();
 
     expect($collapsed['columns'])->toHaveCount(1)
-        ->and($collapsed['rows']['total_students']['cells']["D{$departmentId}"])->toEqual(4);
+        ->and($collapsed['rows']['total_students']['cells']["D{$specializationId}"])->toEqual(4);
 
     $screen->call('selectLevel', '999999')->assertSet('levelTab', SemesterStats::ALL_LEVELS);
 });
@@ -229,10 +229,10 @@ it('reports paid collections in the date range by fee category', function () {
     chairmanTicket($this->freshman, $this->world['year'], 'military_education', 300, 'paid', paidAt: now()->subYear());
 
     $report = app(ChairmanStatsService::class)->collectionsReport(now()->startOfMonth(), now());
-    $departmentId = $this->world['department']->id;
+    $specializationId = $this->world['specialization']->id;
     $levelId = $this->world['level']->id;
 
-    expect($report['categories']['registration']['cells'][$departmentId][$levelId])->toEqual(1500)
+    expect($report['categories']['registration']['cells'][$specializationId][$levelId])->toEqual(1500)
         ->and($report['categories']['additional']['total'])->toEqual(400)
         ->and($report['categories']['military_education']['total'])->toEqual(0)
         ->and($report['overall']['total'])->toEqual(1900)

@@ -60,9 +60,9 @@
                 <div class="row g-3">
                     <div class="col-md-3">
                         <label class="form-label small">التخصص</label>
-                        <select wire:model.live="department_id" class="form-select form-select-sm">
+                        <select wire:model.live="specialization_id" class="form-select form-select-sm">
                             <option value="">كل التخصصات</option>
-                            @foreach($this->departments as $dept)
+                            @foreach($this->specializations as $dept)
                                 <option value="{{ $dept->id }}">{{ $dept->name }}</option>
                             @endforeach
                         </select>
@@ -325,8 +325,8 @@
                     @if(in_array('study_status', $visibleColumns))
                         <td>{{ $student->study_status?->label() ?? '-' }}</td>
                     @endif
-                    @if(in_array('department', $visibleColumns))
-                        <td>{{ $student->section?->department?->name ?? '-' }}</td>
+                    @if(in_array('specialization', $visibleColumns))
+                        <td>{{ $student->section?->specialization?->name ?? '-' }}</td>
                     @endif
                     @if(in_array('is_foreign', $visibleColumns))
                         <td>

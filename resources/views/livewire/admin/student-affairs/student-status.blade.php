@@ -129,8 +129,8 @@
                     </div>
                     <div class="col-md-4">
                         <div class="p-3 bg-label-success rounded border-start border-success border-4">
-                            <small class="text-muted d-block">القسم</small>
-                            <span class="fw-bold text-heading">{{ $student->section?->department?->name ?? 'غير محدد' }}</span>
+                            <small class="text-muted d-block">التخصص</small>
+                            <span class="fw-bold text-heading">{{ $student->section?->specialization?->name ?? 'غير محدد' }}</span>
                         </div>
                     </div>
                 </div>

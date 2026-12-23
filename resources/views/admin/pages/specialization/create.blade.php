@@ -2,7 +2,7 @@
 @section('title', 'التخصصات')
 @section('content')
     <div class="card">
-        <form action="{{ route('departments.store') }}" method="POST">
+        <form action="{{ route('specializations.store') }}" method="POST">
             @csrf
             <div class="card-body row">
                 <div class="form-group col-md-6 mb-4">

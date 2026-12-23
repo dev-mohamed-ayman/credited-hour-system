@@ -24,7 +24,7 @@ beforeEach(function () {
 function hourLimit(array $world, int $maxHours, Semester $semester = Semester::FIRST): void
 {
     RegistrationHourLimit::create([
-        'department_id' => $world['department']->id,
+        'specialization_id' => $world['specialization']->id,
         'level_id' => $world['level']->id,
         'semester' => $semester->value,
         'max_hours' => $maxHours,
@@ -45,7 +45,7 @@ it('registers freely when no limit is set', function () {
         ->and(RegistrationCourse::count())->toBe(2);
 });
 
-it('rejects the courses that go past the department and level limit', function () {
+it('rejects the courses that go past the specialization and level limit', function () {
     hourLimit($this->world, 3);
 
     $result = registerAsStudent($this->world, $this->courses->pluck('id')->all());
@@ -76,7 +76,7 @@ it('keeps required courses before optional ones within the limit', function () {
         ->and(RegistrationCourse::query()->value('course_id'))->toBe($this->courses[1]->id);
 });
 
-it('only applies a limit to its own department, level and term', function () {
+it('only applies a limit to its own specialization, level and term', function () {
     hourLimit($this->world, 3, Semester::SECOND);
 
     expect(app(CourseRegistrationService::class)->getMaxHours($this->student, Semester::FIRST))->toBeNull()
@@ -122,10 +122,10 @@ describe('settings', function () {
         $this->admin->givePermissionTo(['course_registration_settings.view', 'course_registration_settings.edit']);
     });
 
-    it('saves and clears the limits of the chosen department', function () {
+    it('saves and clears the limits of the chosen specialization', function () {
         Livewire::actingAs($this->admin)
             ->test(GradeSettings::class)
-            ->set('hourLimitDepartmentId', $this->world['department']->id)
+            ->set('hourLimitSpecializationId', $this->world['specialization']->id)
             ->set("hourLimits.{$this->world['level']->id}.first", 18)
             ->set('warnedMaxHours', 12)
             ->call('saveHourLimits')

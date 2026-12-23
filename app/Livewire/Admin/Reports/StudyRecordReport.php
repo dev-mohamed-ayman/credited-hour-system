@@ -55,7 +55,7 @@ class StudyRecordReport extends TableReport
             'enrollment_year' => 'سنة القيد بالمعهد',
             'n_enrollment_years' => 'عدد سنين القيد',
             'level' => 'الفرقة',
-            'department' => 'التخصص',
+            'specialization' => 'التخصص',
             'section' => 'الشعبة',
             'gender' => 'النوع',
             'nationality' => 'الجنسية',
@@ -88,7 +88,7 @@ class StudyRecordReport extends TableReport
 
         return $this->filterStudents(Student::query())
             ->with([
-                'level', 'section.department', 'nationality', 'certificateType', 'year', 'enlistment',
+                'level', 'section.specialization', 'nationality', 'certificateType', 'year', 'enlistment',
                 'transferEquivalencies' => fn ($query) => $query->with(['course', 'grade']),
                 'registrations' => fn ($query) => $query
                     ->whereNotIn('status', [RegistrationStatus::REJECTED->value, RegistrationStatus::CANCELLED->value])
@@ -112,7 +112,7 @@ class StudyRecordReport extends TableReport
                     'enrollment_year' => $student->year?->year,
                     'n_enrollment_years' => $currentStartYear && $enrollmentStartYear ? max(1, $currentStartYear - $enrollmentStartYear + 1) : null,
                     'level' => $student->level?->name,
-                    'department' => $student->section?->department?->name,
+                    'specialization' => $student->section?->specialization?->name,
                     'section' => $student->section?->name,
                     'gender' => match ($student->gender) {
                         'male' => 'ذكر',

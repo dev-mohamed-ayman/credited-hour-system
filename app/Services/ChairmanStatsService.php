@@ -6,9 +6,9 @@ use App\Enums\RegistrationStatus;
 use App\Enums\Semester;
 use App\Enums\Student\StudentStatus;
 use App\Enums\Student\StudyStatus;
-use App\Models\Department;
 use App\Models\Level;
 use App\Models\Registration;
+use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\StudentFeeTicket;
 use App\Models\StudentWallet;
@@ -18,7 +18,7 @@ use Illuminate\Support\Collection;
 
 /**
  * Aggregates the chairman (management) statistics: the semester matrix of students,
- * registrations and fees per level / department / study status, and the collections
+ * registrations and fees per level / specialization / study status, and the collections
  * report of paid fee tickets over a date range.
  */
 class ChairmanStatsService
@@ -62,7 +62,7 @@ class ChairmanStatsService
     ];
 
     /**
-     * Build the semester matrix. Students are grouped by their current level, department and study status.
+     * Build the semester matrix. Students are grouped by their current level, specialization and study status.
      *
      * @param  array<int, string>  $groups  Permission groups (students_stats, registration_stats, fees_stats) to compute.
      * @return array<string, array<string, float>> metric => [cellKey => value]
@@ -175,19 +175,19 @@ class ChairmanStatsService
         return $columns;
     }
 
-    public static function cellKey(int $levelId, int $departmentId, string $studyStatus): string
+    public static function cellKey(int $levelId, int $specializationId, string $studyStatus): string
     {
-        return "{$levelId}|{$departmentId}|{$studyStatus}";
+        return "{$levelId}|{$specializationId}|{$studyStatus}";
     }
 
     /**
-     * Paid fee tickets in the date range, pivoted by department (rows) and level (columns) for each fee category.
+     * Paid fee tickets in the date range, pivoted by specialization (rows) and level (columns) for each fee category.
      *
-     * Tickets are grouped by the department and level recorded on the ticket when it was issued,
+     * Tickets are grouped by the specialization and level recorded on the ticket when it was issued,
      * so past periods keep the placement the student had at that time.
      *
      * @return array{
-     *     departments: array<int, string>,
+     *     specializations: array<int, string>,
      *     levels: array<int, string>,
      *     categories: array<string, array{label: string, cells: array<int, array<int, float>>, row_totals: array<int, float>, column_totals: array<int, float>, total: float, count: int}>,
      *     overall: array{label: string, cells: array<int, array<int, float>>, row_totals: array<int, float>, column_totals: array<int, float>, total: float, count: int},
@@ -202,17 +202,17 @@ class ChairmanStatsService
 
         $rows = (clone $paidTickets)
             ->toBase()
-            ->select('department_id', 'level_id', 'fee_type')
+            ->select('specialization_id', 'level_id', 'fee_type')
             ->selectRaw('COALESCE(SUM(amount), 0) as total_amount')
             ->selectRaw('COUNT(*) as tickets_count')
-            ->groupBy('department_id', 'level_id', 'fee_type')
+            ->groupBy('specialization_id', 'level_id', 'fee_type')
             ->get();
 
-        $departments = Department::query()->orderBy('name')->pluck('name', 'id')->all();
+        $specializations = Specialization::query()->orderBy('name')->pluck('name', 'id')->all();
         $levels = Level::query()->orderBy('id')->pluck('name', 'id')->all();
 
-        if ($rows->contains(fn (object $row) => $row->department_id === null || ! isset($departments[$row->department_id]))) {
-            $departments[0] = 'غير محدد';
+        if ($rows->contains(fn (object $row) => $row->specialization_id === null || ! isset($specializations[$row->specialization_id]))) {
+            $specializations[0] = 'غير محدد';
         }
 
         if ($rows->contains(fn (object $row) => $row->level_id === null || ! isset($levels[$row->level_id]))) {
@@ -226,7 +226,7 @@ class ChairmanStatsService
                 $label,
                 $rows->filter(fn (object $row) => $row->fee_type === $type
                     || ($type === 'other' && ! array_key_exists($row->fee_type, self::FEE_CATEGORIES))),
-                $departments,
+                $specializations,
                 $levels,
             );
         }
@@ -252,25 +252,25 @@ class ChairmanStatsService
         }
 
         return [
-            'departments' => $departments,
+            'specializations' => $specializations,
             'levels' => $levels,
             'categories' => $categories,
-            'overall' => $this->pivot('الإجمالي العام للمتحصلات', $rows, $departments, $levels),
+            'overall' => $this->pivot('الإجمالي العام للمتحصلات', $rows, $specializations, $levels),
             'methods' => $methods,
         ];
     }
 
     /**
-     * Add the student grouping columns (level, department, study status) to a query that already joins students.
+     * Add the student grouping columns (level, specialization, study status) to a query that already joins students.
      */
     private function groupedByStudent(Builder $query): \Illuminate\Database\Query\Builder
     {
         return $query
             ->join('sections', 'sections.id', '=', 'students.section_id')
             ->toBase()
-            ->select('students.level_id', 'sections.department_id', 'students.study_status')
+            ->select('students.level_id', 'sections.specialization_id', 'students.study_status')
             ->whereNotNull('students.level_id')
-            ->groupBy('students.level_id', 'sections.department_id', 'students.study_status');
+            ->groupBy('students.level_id', 'sections.specialization_id', 'students.study_status');
     }
 
     /**
@@ -281,7 +281,7 @@ class ChairmanStatsService
     private function collect(array &$values, Collection $rows, array $metrics): void
     {
         foreach ($rows as $row) {
-            $key = self::cellKey((int) $row->level_id, (int) $row->department_id, $row->study_status ?: self::UNSPECIFIED);
+            $key = self::cellKey((int) $row->level_id, (int) $row->specialization_id, $row->study_status ?: self::UNSPECIFIED);
 
             foreach ($metrics as $metric) {
                 $values[$metric][$key] = ($values[$metric][$key] ?? 0) + (float) $row->{$metric};
@@ -291,25 +291,25 @@ class ChairmanStatsService
 
     /**
      * @param  Collection<int, object>  $rows
-     * @param  array<int, string>  $departments
+     * @param  array<int, string>  $specializations
      * @param  array<int, string>  $levels
      * @return array{label: string, cells: array<int, array<int, float>>, row_totals: array<int, float>, column_totals: array<int, float>, total: float, count: int}
      */
-    private function pivot(string $label, Collection $rows, array $departments, array $levels): array
+    private function pivot(string $label, Collection $rows, array $specializations, array $levels): array
     {
         $cells = [];
-        $rowTotals = array_fill_keys(array_keys($departments), 0.0);
+        $rowTotals = array_fill_keys(array_keys($specializations), 0.0);
         $columnTotals = array_fill_keys(array_keys($levels), 0.0);
         $total = 0.0;
         $count = 0;
 
         foreach ($rows as $row) {
-            $departmentId = isset($departments[$row->department_id]) ? (int) $row->department_id : 0;
+            $specializationId = isset($specializations[$row->specialization_id]) ? (int) $row->specialization_id : 0;
             $levelId = isset($levels[$row->level_id]) ? (int) $row->level_id : 0;
             $amount = (float) $row->total_amount;
 
-            $cells[$departmentId][$levelId] = ($cells[$departmentId][$levelId] ?? 0) + $amount;
-            $rowTotals[$departmentId] += $amount;
+            $cells[$specializationId][$levelId] = ($cells[$specializationId][$levelId] ?? 0) + $amount;
+            $rowTotals[$specializationId] += $amount;
             $columnTotals[$levelId] += $amount;
             $total += $amount;
             $count += (int) $row->tickets_count;

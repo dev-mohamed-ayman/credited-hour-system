@@ -54,11 +54,11 @@
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label for="departmentId" class="form-label fw-bold">التخصص</label>
-                    <select wire:model.live="departmentId" id="departmentId" class="form-select">
+                    <label for="specializationId" class="form-label fw-bold">التخصص</label>
+                    <select wire:model.live="specializationId" id="specializationId" class="form-select">
                         <option value="">كل التخصصات</option>
-                        @foreach($departments as $department)
-                            <option value="{{ $department->id }}">{{ $department->name }}</option>
+                        @foreach($specializations as $specialization)
+                            <option value="{{ $specialization->id }}">{{ $specialization->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -112,7 +112,7 @@
                                 <td>{{ $student?->username }}</td>
                                 <td>{{ $student?->name }}</td>
                                 <td>{{ $student?->level?->name ?? '—' }}</td>
-                                <td>{{ $student?->section?->department?->name ?? '—' }}</td>
+                                <td>{{ $student?->section?->specialization?->name ?? '—' }}</td>
                                 <td class="text-center">
                                     <span class="badge {{ $enrollment->registration->status === \App\Enums\RegistrationStatus::APPROVED ? 'bg-label-success' : 'bg-label-warning' }}">
                                         {{ $enrollment->registration->status?->label() }}

@@ -4,8 +4,8 @@ namespace App\Livewire\Admin\Survey;
 
 use App\Enums\SurveyQuestionType;
 use App\Models\Course;
-use App\Models\Department;
 use App\Models\Level;
+use App\Models\Specialization;
 use App\Models\Survey;
 use App\Support\AcademicTerm;
 use App\Support\CourseSemesterMapper;
@@ -46,7 +46,7 @@ class Form extends Component
 
     public string $courseSearch = '';
 
-    public string $department_id = '';
+    public string $specialization_id = '';
 
     public string $level_id = '';
 
@@ -192,10 +192,10 @@ class Form extends Component
         $term = AcademicTerm::fromKey($this->termKey);
 
         return Course::query()
-            ->with('department:id,name', 'level:id,name')
+            ->with('specialization:id,name', 'level:id,name')
             ->where('is_active', true)
             ->when($term, fn ($query) => $query->where('semester', CourseSemesterMapper::toArabic($term->semester)))
-            ->when($this->department_id, fn ($query) => $query->where('department_id', $this->department_id))
+            ->when($this->specialization_id, fn ($query) => $query->where('specialization_id', $this->specialization_id))
             ->when($this->level_id, fn ($query) => $query->where('level_id', $this->level_id))
             ->when($this->courseSearch, fn ($query) => $query->where(fn ($inner) => $inner->where('name', 'like', "%{$this->courseSearch}%")->orWhere('code', 'like', "%{$this->courseSearch}%")))
             ->orderBy('code')
@@ -306,7 +306,7 @@ class Form extends Component
             'types' => SurveyQuestionType::options(),
             'courses' => $this->filteredCourses(),
             'selectedCourses' => Course::whereIn('id', $this->courseIds)->orderBy('code')->get(['id', 'code', 'name']),
-            'departments' => Department::orderBy('name')->get(['id', 'name']),
+            'specializations' => Specialization::orderBy('name')->get(['id', 'name']),
             'levels' => Level::orderBy('id')->get(['id', 'name']),
         ])->extends('admin.layouts.app')->section('content');
     }

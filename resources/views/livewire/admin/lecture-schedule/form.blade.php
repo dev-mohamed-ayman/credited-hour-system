@@ -12,7 +12,7 @@
                 </ol>
             </nav>
         </div>
-        <span class="badge bg-label-primary fs-6">{{ $course->name }} — {{ $course->department->name }} — {{ $course->level->name }} — الترم {{ $course->semester }}</span>
+        <span class="badge bg-label-primary fs-6">{{ $course->name }} — {{ $course->specialization->name }} — {{ $course->level->name }} — الترم {{ $course->semester }}</span>
     </div>
 
     <div class="card">
@@ -52,7 +52,7 @@
 
             @if(empty($sections))
                 <div class="alert alert-warning">
-                    لم يتم توزيع طلاب {{ $course->department->name }} — {{ $course->level->name }} على السكاشن بعد.
+                    لم يتم توزيع طلاب {{ $course->specialization->name }} — {{ $course->level->name }} على السكاشن بعد.
                     @can('registration_fees.edit')
                         <a href="{{ route('registration-fees.index') }}" class="alert-link">توزيع الطلاب من الإعدادات</a>
                     @endcan

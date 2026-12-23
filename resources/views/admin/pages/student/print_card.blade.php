@@ -140,8 +140,8 @@
                 <div><span style="margin-left: 12px;">كود الطالب </span><span id="code"> {{$student->username}}</span></div>
                 @endif
                 
-                @if(optional($settings)->card_show_department && $student->section && $student->section->department)
-                <div><span style="margin-left: 12px;">التخصص </span><span>{{$student->section->department->name}}</span></div>
+                @if(optional($settings)->card_show_specialization && $student->section && $student->section->specialization)
+                <div><span style="margin-left: 12px;">التخصص </span><span>{{$student->section->specialization->name}}</span></div>
                 @endif
                 
                 @if(optional($settings)->card_show_section && $student->section)

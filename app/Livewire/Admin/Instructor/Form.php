@@ -85,13 +85,13 @@ class Form extends Component
     public function courses(): Collection
     {
         return Course::query()
-            ->with('department:id,name', 'level:id,name')
+            ->with('specialization:id,name', 'level:id,name')
             ->where('is_active', true)
             ->when($this->courseSearch, fn ($query) => $query->where(fn ($inner) => $inner
                 ->where('name', 'like', "%{$this->courseSearch}%")
                 ->orWhere('code', 'like', "%{$this->courseSearch}%")))
             ->orderBy('code')
-            ->get(['id', 'code', 'name', 'department_id', 'level_id', 'semester']);
+            ->get(['id', 'code', 'name', 'specialization_id', 'level_id', 'semester']);
     }
 
     /**

@@ -17,9 +17,9 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Moves a student from one department to another.
+ * Moves a student from one specialization to another.
  *
- * A transfer is not a field update: the old department priced the student's term
+ * A transfer is not a field update: the old specialization priced the student's term
  * differently, so approving one has to unwind the term first — cancel its course
  * registrations, cancel its fee tickets, and put every pound the student was charged
  * back in their wallet — before the student is moved.
@@ -66,10 +66,10 @@ class StudentTransferService
 
         return StudentTransferRequest::create([
             'student_id' => $student->id,
-            'from_department_id' => $student->departmentId(),
+            'from_specialization_id' => $student->specializationId(),
             'from_section_id' => $student->section_id,
             'from_level_id' => $student->level_id,
-            'to_department_id' => $section->department_id,
+            'to_specialization_id' => $section->specialization_id,
             'to_section_id' => $section->id,
             'to_level_id' => $toLevelId,
             'year_id' => $yearId,
@@ -101,7 +101,7 @@ class StudentTransferService
 
     /**
      * Everything the approver needs to see before deciding: what will be cancelled,
-     * what will be refunded, and how the two departments price the same student.
+     * what will be refunded, and how the two specializations price the same student.
      *
      * Recomputed on every view while the request is pending, so changes made after the
      * request was raised still show up. Once approved, the stored snapshot is used instead.
@@ -162,8 +162,8 @@ class StudentTransferService
             'total_refund' => $totalRefund,
             'wallet_balance_before' => $balance,
             'wallet_balance_after' => round($balance + $totalRefund, 2),
-            'from_fee_setting' => $this->feeSettingFor($request->from_department_id, $request->from_level_id),
-            'to_fee_setting' => $this->feeSettingFor($request->to_department_id, $request->to_level_id),
+            'from_fee_setting' => $this->feeSettingFor($request->from_specialization_id, $request->from_level_id),
+            'to_fee_setting' => $this->feeSettingFor($request->to_specialization_id, $request->to_level_id),
             'warnings' => $this->warningsFor($request),
         ];
     }
@@ -284,14 +284,14 @@ class StudentTransferService
     /**
      * @return ?array{hour_payment: float, ministerial_payment: float}
      */
-    protected function feeSettingFor(?int $departmentId, ?int $levelId): ?array
+    protected function feeSettingFor(?int $specializationId, ?int $levelId): ?array
     {
-        if (! $departmentId || ! $levelId) {
+        if (! $specializationId || ! $levelId) {
             return null;
         }
 
         $feeSetting = \App\Models\RegistrationFee::query()
-            ->where('department_id', $departmentId)
+            ->where('specialization_id', $specializationId)
             ->where('level_id', $levelId)
             ->first();
 
@@ -314,7 +314,7 @@ class StudentTransferService
     {
         $warnings = [];
 
-        if (! $this->feeSettingFor($request->to_department_id, $request->to_level_id)) {
+        if (! $this->feeSettingFor($request->to_specialization_id, $request->to_level_id)) {
             $warnings[] = 'لا توجد مصاريف تسجيل مُعرّفة للتخصص والفرقة الجديدة. لن يستطيع الطالب تسجيل مواد قبل ضبطها.';
         }
 

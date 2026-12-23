@@ -175,14 +175,14 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($report['departments'] as $departmentId => $departmentName)
-                                <tr wire:key="row-{{ $departmentId }}">
-                                    <td class="row-label">{{ $departmentName }}</td>
+                            @foreach ($report['specializations'] as $specializationId => $specializationName)
+                                <tr wire:key="row-{{ $specializationId }}">
+                                    <td class="row-label">{{ $specializationName }}</td>
                                     @foreach ($report['levels'] as $levelId => $levelName)
-                                        @php $value = $active['cells'][$departmentId][$levelId] ?? 0; @endphp
+                                        @php $value = $active['cells'][$specializationId][$levelId] ?? 0; @endphp
                                         <td @class(['empty' => abs($value) < 0.005])>{{ $money($value) }}</td>
                                     @endforeach
-                                    <td class="total">{{ $money($active['row_totals'][$departmentId]) }}</td>
+                                    <td class="total">{{ $money($active['row_totals'][$specializationId]) }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

@@ -2,13 +2,13 @@
 @section('title', 'تعديل التخصص')
 @section('content')
     <div class="card">
-        <form action="{{ route('departments.update', $department->id) }}" method="POST">
+        <form action="{{ route('specializations.update', $specialization->id) }}" method="POST">
             @csrf
             @method('PUT')
             <div class="card-body row">
                 <div class="form-group col-md-6 mb-4">
                     <label for="name" class="form-label">اسم التخصص</label>
-                    <input type="text" name="name" id="name" value="{{ old('name', $department->name) }}"
+                    <input type="text" name="name" id="name" value="{{ old('name', $specialization->name) }}"
                         class="form-control @error('name') is-invalid @enderror">
                     @error('name')
                         <div class="invalid-feedback">{{ $message }}</div>
@@ -16,7 +16,7 @@
                 </div>
                 <div class="form-group col-md-3 mb-4">
                     <label for="code" class="form-label">كود الطلاب</label>
-                    <input type="text" name="code" id="code" value="{{ old('code', $department->code) }}"
+                    <input type="text" name="code" id="code" value="{{ old('code', $specialization->code) }}"
                         class="form-control @error('code') is-invalid @enderror"
                         placeholder="بادئة كود الطالب">
                     @error('code')
@@ -25,7 +25,7 @@
                 </div>
                 <div class="form-group col-md-3 mb-4">
                     <label for="course_code" class="form-label">كود المواد</label>
-                    <input type="text" name="course_code" id="course_code" value="{{ old('course_code', $department->course_code) }}"
+                    <input type="text" name="course_code" id="course_code" value="{{ old('course_code', $specialization->course_code) }}"
                         class="form-control @error('course_code') is-invalid @enderror"
                         placeholder="بادئة كود المادة">
                     @error('course_code')
@@ -39,8 +39,8 @@
 
                 <div class="form-repeater">
                     <div data-repeater-list="requirements">
-                        @if($department->requirements->count() > 0)
-                            @foreach($department->requirements as $requirement)
+                        @if($specialization->requirements->count() > 0)
+                            @foreach($specialization->requirements as $requirement)
                                 <div data-repeater-item>
                                     <div class="row">
                                         <div class="mb-4 col-lg-6 col-xl-5 col-12 mb-lg-0">
@@ -101,7 +101,7 @@
             </div>
             <div class="card-footer">
                 <button type="submit" class="btn btn-primary">تحديث</button>
-                <a href="{{ route('departments.index') }}" class="btn btn-label-secondary">إلغاء</a>
+                <a href="{{ route('specializations.index') }}" class="btn btn-label-secondary">إلغاء</a>
             </div>
         </form>
     </div>

@@ -15,9 +15,9 @@
         <div class="card-body row g-3">
             <div class="col-md-6"><input type="text" class="form-control" wire:model.live.debounce.300ms="search" placeholder="بحث بكود أو اسم المادة"></div>
             <div class="col-md-6">
-                <select class="form-select" wire:model.live="department_id">
+                <select class="form-select" wire:model.live="specialization_id">
                     <option value="">كل التخصصات</option>
-                    @foreach($departments as $department)<option value="{{ $department->id }}">{{ $department->name }}</option>@endforeach
+                    @foreach($specializations as $specialization)<option value="{{ $specialization->id }}">{{ $specialization->name }}</option>@endforeach
                 </select>
             </div>
         </div>
@@ -45,7 +45,7 @@
                         <tr wire:key="admin-material-course-{{ $course->id }}">
                             <td>
                                 <span class="badge bg-label-primary me-1">{{ $course->code }}</span> <span class="fw-medium">{{ $course->name }}</span>
-                                <div class="small text-muted">{{ $course->department?->name }}{{ $course->level ? ' · '.$course->level->name : '' }}</div>
+                                <div class="small text-muted">{{ $course->specialization?->name }}{{ $course->level ? ' · '.$course->level->name : '' }}</div>
                             </td>
                             <td class="text-center">{{ $count->published ?? 0 }} <small class="text-muted">/ {{ $count->total ?? 0 }}</small></td>
                             <td class="text-center">

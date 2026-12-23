@@ -41,7 +41,7 @@
         ];
 
         $hasGroups = collect($columns)->contains(fn ($column) => $column['group'] !== null);
-        $departmentGroups = collect($columns)->groupBy('group', preserveKeys: true);
+        $specializationGroups = collect($columns)->groupBy('group', preserveKeys: true);
         $isLevelTab = $levelTab !== \App\Livewire\Admin\Chairman\SemesterStats::ALL_LEVELS;
         $currentYear = $years->firstWhere('id', $yearId)?->year;
         $currentSemester = \App\Enums\Semester::tryFrom((string) $semester)?->label();
@@ -91,11 +91,11 @@
                     </select>
                 </div>
                 <div class="col-sm-6 col-lg-3">
-                    <label for="departmentId" class="form-label small text-muted mb-1">التخصص</label>
-                    <select wire:model.live="departmentId" id="departmentId" class="form-select">
+                    <label for="specializationId" class="form-label small text-muted mb-1">التخصص</label>
+                    <select wire:model.live="specializationId" id="specializationId" class="form-select">
                         <option value="">كل التخصصات</option>
-                        @foreach ($allDepartments as $department)
-                            <option value="{{ $department->id }}">{{ $department->name }}</option>
+                        @foreach ($allSpecializations as $specialization)
+                            <option value="{{ $specialization->id }}">{{ $specialization->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -247,7 +247,7 @@
                         @if ($hasGroups)
                             <tr class="dept-row">
                                 <th rowspan="2" class="metric">البيان</th>
-                                @foreach ($departmentGroups as $groupName => $groupColumns)
+                                @foreach ($specializationGroups as $groupName => $groupColumns)
                                     <th colspan="{{ $groupColumns->count() }}" class="dept-start">{{ $groupName }}</th>
                                 @endforeach
                                 <th rowspan="2" class="total">الإجمالي</th>

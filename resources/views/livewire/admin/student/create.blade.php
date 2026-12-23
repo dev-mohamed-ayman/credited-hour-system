@@ -70,15 +70,15 @@
             <div class="form-group col-md-4 mb-3">
                 <label class="form-label">التخصص <span class="text-danger">*</span></label>
                 <div wire:ignore>
-                    <select wire:model.live="department_id" id="department_id"
-                        class="form-select select2 @error('department_id') is-invalid @enderror">
+                    <select wire:model.live="specialization_id" id="specialization_id"
+                        class="form-select select2 @error('specialization_id') is-invalid @enderror">
                         <option value="">اختر التخصص</option>
-                        @foreach($this->departments as $department)
-                            <option value="{{$department->id}}">{{$department->name}}</option>
+                        @foreach($this->specializations as $specialization)
+                            <option value="{{$specialization->id}}">{{$specialization->name}}</option>
                         @endforeach
                     </select>
                 </div>
-                @error('department_id')
+                @error('specialization_id')
                     <div class="text-danger small mt-1">{{ $message }}</div>
                 @enderror
             </div>
@@ -433,11 +433,11 @@
             @endif
 
             {{-- Dynamic Requirements (Always show if relevant) --}}
-            @if($this->departmentRequirements->count() > 0)
+            @if($this->specializationRequirements->count() > 0)
                 <div class="col-12 mb-3 mt-3">
                     <h6 class="fw-bold"><i class="ti tabler-list me-1"></i> درجات المواد المطلوبة:</h6>
                     <div class="row">
-                        @foreach($this->departmentRequirements as $requirement)
+                        @foreach($this->specializationRequirements as $requirement)
                             <div class="form-group col-md-3 mb-3">
                                 <label class="form-label small">{{$requirement->subject_name}} (الأدنى: {{$requirement->min_score}})</label>
                                 <input type="number" step="0.01" wire:model.live="requirements.{{$requirement->id}}"
@@ -516,7 +516,7 @@
             $('#city_id').val(null).trigger('change');
         });
 
-        $wire.on('department-updated', () => {
+        $wire.on('specialization-updated', () => {
             $('#section_id').val(null).trigger('change');
             $('#level_id').val(null).trigger('change');
         });

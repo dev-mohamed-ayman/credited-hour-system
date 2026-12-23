@@ -36,7 +36,7 @@ beforeEach(function () {
     ]);
     $course = Course::create([
         'code' => 'BIG27', 'name' => 'مادة', 'hours' => 27, 'is_selected' => false, 'is_active' => true,
-        'department_id' => $this->world['department']->id, 'level_id' => $this->world['level']->id, 'semester' => 'الأول',
+        'specialization_id' => $this->world['specialization']->id, 'level_id' => $this->world['level']->id, 'semester' => 'الأول',
     ]);
     RegistrationCourse::create(['registration_id' => $registration->id, 'course_id' => $course->id, 'grade_id' => Grade::where('name', 'B')->value('id')]);
 

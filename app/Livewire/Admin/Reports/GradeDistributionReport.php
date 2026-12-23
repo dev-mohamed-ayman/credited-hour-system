@@ -33,7 +33,7 @@ class GradeDistributionReport extends CourseTermReport
 
     public function columns(): array
     {
-        $columns = ['code' => 'كود المادة', 'course' => 'المادة', 'level' => 'الفرقة', 'department' => 'التخصص', 'n_registered' => 'المسجلين'];
+        $columns = ['code' => 'كود المادة', 'course' => 'المادة', 'level' => 'الفرقة', 'specialization' => 'التخصص', 'n_registered' => 'المسجلين'];
 
         foreach ($this->grades() as $grade) {
             $columns['n_grade_'.$grade->id] = $grade->name;

@@ -3,8 +3,8 @@
 namespace App\Livewire\Admin\Reports;
 
 use App\Enums\Semester;
-use App\Models\Department;
 use App\Models\Level;
+use App\Models\Specialization;
 use App\Models\Year;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,7 +28,7 @@ abstract class TableReport extends Component
     public ?int $levelId = null;
 
     #[Url(except: null)]
-    public ?int $departmentId = null;
+    public ?int $specializationId = null;
 
     #[Url(except: '')]
     public string $fromDate = '';
@@ -61,13 +61,13 @@ abstract class TableReport extends Component
     }
 
     /**
-     * Standard filters this report uses: year, semester, level, department, dates.
+     * Standard filters this report uses: year, semester, level, specialization, dates.
      *
      * @return array<int, string>
      */
     protected function filters(): array
     {
-        return ['level', 'department'];
+        return ['level', 'specialization'];
     }
 
     /**
@@ -126,14 +126,14 @@ abstract class TableReport extends Component
 
     public function missingFilters(): array
     {
-        $labels = ['year' => 'السنة الدراسية', 'semester' => 'الترم', 'level' => 'الفرقة', 'department' => 'التخصص', 'dates' => 'الفترة'];
+        $labels = ['year' => 'السنة الدراسية', 'semester' => 'الترم', 'level' => 'الفرقة', 'specialization' => 'التخصص', 'dates' => 'الفترة'];
 
         return collect($this->requiredFilters())
             ->filter(fn (string $filter) => match ($filter) {
                 'year' => ! $this->yearId,
                 'semester' => ! $this->selectedSemester(),
                 'level' => ! $this->levelId,
-                'department' => ! $this->departmentId,
+                'specialization' => ! $this->specializationId,
                 'dates' => ! $this->datesAreValid(),
                 default => false,
             })
@@ -187,8 +187,8 @@ abstract class TableReport extends Component
             $parts[] = $this->levelId ? Level::query()->whereKey($this->levelId)->value('name') : 'كل الفرق';
         }
 
-        if (in_array('department', $filters, true)) {
-            $parts[] = $this->departmentId ? 'تخصص '.Department::query()->whereKey($this->departmentId)->value('name') : 'كل التخصصات';
+        if (in_array('specialization', $filters, true)) {
+            $parts[] = $this->specializationId ? 'تخصص '.Specialization::query()->whereKey($this->specializationId)->value('name') : 'كل التخصصات';
         }
 
         if (in_array('dates', $filters, true)) {
@@ -224,7 +224,7 @@ abstract class TableReport extends Component
             'extraFilters' => $this->extraFilters(),
             'years' => in_array('year', $this->filters(), true) ? Year::query()->latest('id')->get() : collect(),
             'levels' => Level::query()->orderBy('id')->get(),
-            'departments' => Department::query()->orderBy('name')->get(),
+            'specializations' => Specialization::query()->orderBy('name')->get(),
             'canExport' => auth()->user()->can('reports.export'),
         ])
             ->extends('admin.layouts.app')
@@ -242,7 +242,7 @@ abstract class TableReport extends Component
     }
 
     /**
-     * Apply the level and department filters to a students query.
+     * Apply the level and specialization filters to a students query.
      *
      * @param  Builder<\App\Models\Student>  $query
      * @return Builder<\App\Models\Student>
@@ -251,7 +251,7 @@ abstract class TableReport extends Component
     {
         return $query
             ->when($this->levelId, fn (Builder $q) => $q->where('students.level_id', $this->levelId))
-            ->when($this->departmentId, fn (Builder $q) => $q->whereHas('section', fn (Builder $s) => $s->where('department_id', $this->departmentId)));
+            ->when($this->specializationId, fn (Builder $q) => $q->whereHas('section', fn (Builder $s) => $s->where('specialization_id', $this->specializationId)));
     }
 
     protected function datesAreValid(): bool

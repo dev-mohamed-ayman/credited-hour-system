@@ -54,7 +54,7 @@ trait HasDeletionGuards
             'levels' => 'فرق',
             'cities' => 'مدن',
             'certificateTypes' => 'شهادات',
-            'departments' => 'تخصصات',
+            'specializations' => 'تخصصات',
             'enrollments' => 'تسجيلات',
             'students' => 'طلاب',
             'items' => 'عناصر',

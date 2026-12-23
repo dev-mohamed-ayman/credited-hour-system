@@ -119,14 +119,14 @@ class FinanceReport extends Component
                 fputcsv($handle, [$category['label'], 'عدد الحوافظ: '.$category['count']]);
                 fputcsv($handle, ['التخصص \\ الفرقة', ...array_values($report['levels']), 'الإجمالي']);
 
-                foreach ($report['departments'] as $departmentId => $departmentName) {
-                    $line = [$departmentName];
+                foreach ($report['specializations'] as $specializationId => $specializationName) {
+                    $line = [$specializationName];
 
                     foreach (array_keys($report['levels']) as $levelId) {
-                        $line[] = number_format($category['cells'][$departmentId][$levelId] ?? 0, 2, '.', '');
+                        $line[] = number_format($category['cells'][$specializationId][$levelId] ?? 0, 2, '.', '');
                     }
 
-                    $line[] = number_format($category['row_totals'][$departmentId], 2, '.', '');
+                    $line[] = number_format($category['row_totals'][$specializationId], 2, '.', '');
                     fputcsv($handle, $line);
                 }
 

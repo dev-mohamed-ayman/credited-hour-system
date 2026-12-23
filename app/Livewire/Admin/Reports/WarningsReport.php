@@ -49,7 +49,7 @@ class WarningsReport extends TableReport
             'n_seat_number' => 'رقم الجلوس',
             'username' => 'كود الطالب',
             'name' => 'الاسم',
-            'department' => 'التخصص',
+            'specialization' => 'التخصص',
             'level' => 'الفرقة',
             'n_current_warnings' => 'عدد الإنذارات الحالية',
             'n_total_warnings' => 'إجمالي الإنذارات',
@@ -66,7 +66,7 @@ class WarningsReport extends TableReport
 
         return $this->filterStudents(Student::query())
             ->whereHas('warnings', $warningScope)
-            ->with(['level', 'section.department', 'warnings' => fn ($q) => $q->latest('id')])
+            ->with(['level', 'section.specialization', 'warnings' => fn ($q) => $q->latest('id')])
             ->get()
             ->map(function (Student $student) {
                 $warnings = $student->warnings->filter(fn (StudentWarning $warning) => $this->warningType === '' || $warning->type?->value === $this->warningType);
@@ -77,7 +77,7 @@ class WarningsReport extends TableReport
                     'n_seat_number' => $student->seat_number,
                     'username' => $student->username,
                     'name' => $student->name,
-                    'department' => $student->section?->department?->name,
+                    'specialization' => $student->section?->specialization?->name,
                     'level' => $student->level?->name,
                     'n_current_warnings' => $warnings->where('is_active', true)->count(),
                     'n_total_warnings' => $warnings->count(),
@@ -85,7 +85,7 @@ class WarningsReport extends TableReport
                     'last_date' => $last?->created_at?->toDateString(),
                 ];
             })
-            ->sortBy([['department', 'asc'], ['level', 'asc'], ['name', 'asc']])
+            ->sortBy([['specialization', 'asc'], ['level', 'asc'], ['name', 'asc']])
             ->values()
             ->all();
     }

@@ -6,10 +6,10 @@ use App\Models\AcademicAdvisor;
 use App\Models\CertificateType;
 use App\Models\City;
 use App\Models\Country;
-use App\Models\Department;
 use App\Models\Level;
 use App\Models\Nationality;
 use App\Models\Section;
+use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\StudentScore;
 use Livewire\Attributes\Computed;
@@ -80,7 +80,7 @@ class Edit extends Component
 
     public $status_notes = '';
 
-    public $department_id;
+    public $specialization_id;
 
     public $section_id;
 
@@ -145,14 +145,14 @@ class Edit extends Component
         if ($this->section_id) {
             $section = Section::find($this->section_id);
             if ($section) {
-                $this->department_id = $section->department_id;
+                $this->specialization_id = $section->specialization_id;
             }
         }
 
         // Load existing requirements
         $existingScores = StudentScore::where('student_id', $student->id)->get();
         foreach ($existingScores as $es) {
-            $this->requirements[$es->department_requirement_id] = $es->score;
+            $this->requirements[$es->specialization_requirement_id] = $es->score;
         }
 
         // Determine if full form should be shown (if some optional fields are filled)
@@ -197,15 +197,15 @@ class Edit extends Component
     }
 
     #[Computed]
-    public function departments()
+    public function specializations()
     {
-        return Department::latest()->get();
+        return Specialization::latest()->get();
     }
 
     #[Computed]
     public function sections()
     {
-        return $this->department_id ? Section::where('department_id', $this->department_id)->get() : collect();
+        return $this->specialization_id ? Section::where('specialization_id', $this->specialization_id)->get() : collect();
     }
 
     #[Computed]
@@ -231,14 +231,14 @@ class Edit extends Component
     }
 
     #[Computed]
-    public function departmentRequirements()
+    public function specializationRequirements()
     {
-        if (! $this->selectedCertificateType || ! $this->department_id) {
+        if (! $this->selectedCertificateType || ! $this->specialization_id) {
             return collect();
         }
 
         return $this->selectedCertificateType->requirements()
-            ->where('department_id', $this->department_id)
+            ->where('specialization_id', $this->specialization_id)
             ->get();
     }
 
@@ -247,14 +247,14 @@ class Edit extends Component
         $this->requirements = [];
     }
 
-    public function updatedDepartmentId($value)
+    public function updatedSpecializationId($value)
     {
         $this->section_id = null;
         $this->level_id = null;
-        $this->dispatch('department-updated');
+        $this->dispatch('specialization-updated');
 
         if ($value) {
-            $sections = Section::where('department_id', $value)->get(['id', 'name'])->toArray();
+            $sections = Section::where('specialization_id', $value)->get(['id', 'name'])->toArray();
             $this->dispatch('sections-loaded', sections: $sections);
         } else {
             $this->dispatch('sections-loaded', sections: []);
@@ -281,7 +281,7 @@ class Edit extends Component
         $rules = [
             'name' => 'required|string|max:255',
             'national_id' => 'required|string|unique:students,national_id,'.$this->student->id,
-            'department_id' => 'required|exists:departments,id',
+            'specialization_id' => 'required|exists:specializations,id',
             'section_id' => 'required|exists:sections,id',
             'level_id' => 'required|exists:levels,id',
             'certificate_type_id' => 'required|exists:certificate_types,id',
@@ -292,7 +292,7 @@ class Edit extends Component
         ];
 
         // Validate Subject Requirements
-        foreach ($this->departmentRequirements as $requirement) {
+        foreach ($this->specializationRequirements as $requirement) {
             $rules["requirements.{$requirement->id}"] = [
                 'required',
                 'numeric',
@@ -374,7 +374,7 @@ class Edit extends Component
             $validated['password'] = bcrypt($validated['password']);
         }
 
-        unset($validated['department_id']);
+        unset($validated['specialization_id']);
         unset($validated['requirements']);
 
         // Handle Academic Advisor re-assignment if section or level changed
@@ -388,8 +388,8 @@ class Edit extends Component
             $advisor = AcademicAdvisor::query()
                 ->whereHas('assignments', function ($query) use ($validated) {
                     $query->where(function ($q) {
-                        $q->where('department_id', $this->department_id)
-                            ->orWhereNull('department_id');
+                        $q->where('specialization_id', $this->specialization_id)
+                            ->orWhereNull('specialization_id');
                     })->where(function ($q) use ($validated) {
                         $q->where('section_id', $validated['section_id'])
                             ->orWhereNull('section_id');
@@ -414,13 +414,13 @@ class Edit extends Component
 
         // Update requirements
         StudentScore::where('student_id', $this->student->id)
-            ->whereNotIn('department_requirement_id', array_keys($this->requirements))
+            ->whereNotIn('specialization_requirement_id', array_keys($this->requirements))
             ->get()
             ->each->delete();
 
         foreach ($this->requirements as $reqId => $score) {
             StudentScore::updateOrCreate(
-                ['student_id' => $this->student->id, 'department_requirement_id' => $reqId],
+                ['student_id' => $this->student->id, 'specialization_requirement_id' => $reqId],
                 ['score' => $score],
             );
         }
@@ -433,8 +433,8 @@ class Edit extends Component
     protected function validationAttributes(): array
     {
         $attributes = [];
-        if ($this->department_id && $this->certificate_type_id) {
-            foreach ($this->departmentRequirements as $requirement) {
+        if ($this->specialization_id && $this->certificate_type_id) {
+            foreach ($this->specializationRequirements as $requirement) {
                 $attributes["requirements.{$requirement->id}"] = $requirement->subject_name;
             }
         }

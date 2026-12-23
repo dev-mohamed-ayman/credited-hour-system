@@ -3,9 +3,9 @@
 namespace App\Livewire\Admin\CourseRegistration;
 
 use App\Enums\Semester;
-use App\Models\Department;
 use App\Models\Level;
 use App\Models\Section;
+use App\Models\Specialization;
 use App\Models\Year;
 use App\Services\BulkCourseRegistrationService;
 use Illuminate\Contracts\View\View;
@@ -13,14 +13,14 @@ use Livewire\Component;
 
 class BulkRegister extends Component
 {
-    public ?int $departmentId = null;
+    public ?int $specializationId = null;
 
     public ?int $sectionId = null;
 
     /** @var array{registered: array<int, array{code: string, name: string, courses: int}>, skipped: array<int, array{code: string, name: string, reason: string}>}|null */
     public ?array $result = null;
 
-    public function updatedDepartmentId(): void
+    public function updatedSpecializationId(): void
     {
         $this->sectionId = null;
     }
@@ -30,7 +30,7 @@ class BulkRegister extends Component
         abort_unless(auth()->user()->can('course_registrations.create'), 403);
 
         $this->validate([
-            'departmentId' => ['nullable', 'integer', 'exists:departments,id'],
+            'specializationId' => ['nullable', 'integer', 'exists:specializations,id'],
             'sectionId' => ['nullable', 'integer', 'exists:sections,id'],
         ]);
 
@@ -55,7 +55,7 @@ class BulkRegister extends Component
             $year,
             $semester,
             $firstLevel->id,
-            $this->departmentId ?: null,
+            $this->specializationId ?: null,
             $this->sectionId ?: null,
         );
 
@@ -76,9 +76,9 @@ class BulkRegister extends Component
             'currentYear' => Year::current(),
             'currentSemester' => Year::currentSemester(),
             'firstLevel' => $this->firstLevel(),
-            'departments' => Department::orderBy('name')->get(['id', 'name']),
+            'specializations' => Specialization::orderBy('name')->get(['id', 'name']),
             'sections' => Section::query()
-                ->when($this->departmentId, fn ($query) => $query->where('department_id', $this->departmentId))
+                ->when($this->specializationId, fn ($query) => $query->where('specialization_id', $this->specializationId))
                 ->orderBy('name')
                 ->get(['id', 'name']),
         ]);

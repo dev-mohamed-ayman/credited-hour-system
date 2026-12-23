@@ -4,9 +4,9 @@ namespace App\Livewire\Admin\Instructor;
 
 use App\Models\Course;
 use App\Models\CourseInstructor;
-use App\Models\Department;
 use App\Models\Instructor;
 use App\Models\Level;
+use App\Models\Specialization;
 use App\Support\AcademicTerm;
 use App\Support\CourseSemesterMapper;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +20,7 @@ class CourseAssignments extends Component
     public string $termKey = '';
 
     #[Url(except: '')]
-    public string $department_id = '';
+    public string $specialization_id = '';
 
     #[Url(except: '')]
     public string $level_id = '';
@@ -152,9 +152,9 @@ class CourseAssignments extends Component
         $term = $this->term();
 
         $courses = Course::query()
-            ->with('department:id,name', 'level:id,name')
+            ->with('specialization:id,name', 'level:id,name')
             ->where('is_active', true)
-            ->when($this->department_id, fn ($query) => $query->where('department_id', $this->department_id))
+            ->when($this->specialization_id, fn ($query) => $query->where('specialization_id', $this->specialization_id))
             ->when($this->level_id, fn ($query) => $query->where('level_id', $this->level_id))
             ->when($this->search, fn ($query) => $query->where(fn ($inner) => $inner
                 ->where('name', 'like', "%{$this->search}%")
@@ -183,7 +183,7 @@ class CourseAssignments extends Component
             'terms' => AcademicTerm::options(),
             'courses' => $courses,
             'assignments' => $assignments,
-            'departments' => Department::orderBy('name')->get(['id', 'name']),
+            'specializations' => Specialization::orderBy('name')->get(['id', 'name']),
             'levels' => Level::orderBy('id')->get(['id', 'name']),
             'instructors' => $instructors,
             'editingCourse' => $this->editingCourseId ? $courses->firstWhere('id', $this->editingCourseId) ?? Course::find($this->editingCourseId) : null,

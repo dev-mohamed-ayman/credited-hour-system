@@ -425,16 +425,16 @@
         </li>
         @endcanany
 
-        @canany(['departments.view', 'sections.view', 'levels.view', 'certificate_types.view', 'countries.view', 'cities.view', 'nationalities.view'])
-        <li class="menu-item {{isActiveRoute(['departments.*', 'sections.*', 'levels.*', 'certificate-types.*', 'countries.*', 'cities.*', 'nationalities.*'], true)}}">
+        @canany(['specializations.view', 'sections.view', 'levels.view', 'certificate_types.view', 'countries.view', 'cities.view', 'nationalities.view'])
+        <li class="menu-item {{isActiveRoute(['specializations.*', 'sections.*', 'levels.*', 'certificate-types.*', 'countries.*', 'cities.*', 'nationalities.*'], true)}}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon icon-base ti tabler-database"></i>
                 <div data-i18n="البيانات الأساسية">البيانات الأساسية</div>
             </a>
             <ul class="menu-sub">
-                @can('departments.view')
-                <li class="menu-item {{isActiveRoute('departments.*')}}">
-                    <a href="{{route('departments.index')}}" class="menu-link">
+                @can('specializations.view')
+                <li class="menu-item {{isActiveRoute('specializations.*')}}">
+                    <a href="{{route('specializations.index')}}" class="menu-link">
                         <div data-i18n="التخصصات">التخصصات</div>
                     </a>
                 </li>

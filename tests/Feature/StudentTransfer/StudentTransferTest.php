@@ -23,9 +23,9 @@ test('a transfer request freezes where the student currently stands', function (
     $request = makeRequest($world);
 
     expect($request->status)->toBe(TransferRequestStatus::PENDING)
-        ->and($request->from_department_id)->toBe($world['department']->id)
+        ->and($request->from_specialization_id)->toBe($world['specialization']->id)
         ->and($request->from_section_id)->toBe($world['section']->id)
-        ->and($request->to_department_id)->toBe($world['targetDepartment']->id)
+        ->and($request->to_specialization_id)->toBe($world['targetSpecialization']->id)
         ->and($request->to_section_id)->toBe($world['targetSection']->id)
         ->and($request->year_id)->toBe($world['year']->id)
         ->and($request->semester)->toBe(Semester::FIRST)
@@ -75,7 +75,7 @@ test('the preview totals what the registrations and paid tickets will give back'
         ->and($preview['pending_tickets'])->toHaveCount(1);
 });
 
-test('the preview shows how the two departments price the student differently', function () {
+test('the preview shows how the two specializations price the student differently', function () {
     $world = transferWorld();
 
     $preview = app(StudentTransferService::class)->preview(makeRequest($world));
@@ -84,10 +84,10 @@ test('the preview shows how the two departments price the student differently', 
         ->and($preview['to_fee_setting'])->toBe(['hour_payment' => 250.0, 'ministerial_payment' => 700.0]);
 });
 
-test('the preview warns when the target department has no fees defined', function () {
+test('the preview warns when the target specialization has no fees defined', function () {
     $world = transferWorld();
     \App\Models\RegistrationFee::query()
-        ->where('department_id', $world['targetDepartment']->id)
+        ->where('specialization_id', $world['targetSpecialization']->id)
         ->delete();
 
     $preview = app(StudentTransferService::class)->preview(makeRequest($world));
@@ -159,7 +159,7 @@ test('approving moves the student to the new section and level', function () {
 
     expect($student->section_id)->toBe($world['targetSection']->id)
         ->and($student->level_id)->toBe($newLevel->id)
-        ->and($student->departmentId())->toBe($world['targetDepartment']->id);
+        ->and($student->specializationId())->toBe($world['targetSpecialization']->id);
 });
 
 test('an approved request stores a frozen snapshot of what it reversed', function () {

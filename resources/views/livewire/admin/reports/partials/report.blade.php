@@ -94,13 +94,13 @@
                         </select>
                     </div>
                 @endif
-                @if (in_array('department', $filters, true))
+                @if (in_array('specialization', $filters, true))
                     <div class="col-sm-6 col-lg-2">
-                        <label class="form-label small text-muted mb-1" for="report-department">التخصص</label>
-                        <select id="report-department" class="form-select" wire:model.live="departmentId">
+                        <label class="form-label small text-muted mb-1" for="report-specialization">التخصص</label>
+                        <select id="report-specialization" class="form-select" wire:model.live="specializationId">
                             <option value="">كل التخصصات</option>
-                            @foreach ($departments as $department)
-                                <option value="{{ $department->id }}">{{ $department->name }}</option>
+                            @foreach ($specializations as $specialization)
+                                <option value="{{ $specialization->id }}">{{ $specialization->name }}</option>
                             @endforeach
                         </select>
                     </div>

@@ -3,8 +3,8 @@
 namespace App\Livewire\Admin\Chairman;
 
 use App\Enums\Semester;
-use App\Models\Department;
 use App\Models\Level;
+use App\Models\Specialization;
 use App\Models\Year;
 use App\Services\ChairmanStatsService;
 use Illuminate\Contracts\View\View;
@@ -21,15 +21,15 @@ class SemesterStats extends Component
 
     public ?string $semester = null;
 
-    public ?int $departmentId = null;
+    public ?int $specializationId = null;
 
     /**
-     * Either "all" (one column per level) or a level id (columns per department and study status).
+     * Either "all" (one column per level) or a level id (columns per specialization and study status).
      */
     public string $levelTab = self::ALL_LEVELS;
 
     /**
-     * Split each department into study status columns (مستجد / باقي / من الخارج) like chs.
+     * Split each specialization into study status columns (مستجد / باقي / من الخارج) like chs.
      */
     public bool $byStudyStatus = true;
 
@@ -75,8 +75,8 @@ class SemesterStats extends Component
         $values = $this->yearId ? $service->semesterMatrix($this->yearId, $semester, $groups) : [];
 
         $levels = Level::query()->orderBy('id')->pluck('name', 'id')->all();
-        $departments = Department::query()
-            ->when($this->departmentId, fn ($q) => $q->whereKey($this->departmentId))
+        $specializations = Specialization::query()
+            ->when($this->specializationId, fn ($q) => $q->whereKey($this->specializationId))
             ->orderBy('name')
             ->pluck('name', 'id')
             ->all();
@@ -89,12 +89,12 @@ class SemesterStats extends Component
             unset($statuses[ChairmanStatsService::UNSPECIFIED]);
         }
 
-        $cellsFor = function (int $levelId, ?int $departmentId = null, ?string $status = null) use ($departments, $statuses): array {
+        $cellsFor = function (int $levelId, ?int $specializationId = null, ?string $status = null) use ($specializations, $statuses): array {
             $keys = [];
 
-            foreach ($departmentId !== null ? [$departmentId] : array_keys($departments) as $department) {
+            foreach ($specializationId !== null ? [$specializationId] : array_keys($specializations) as $specialization) {
                 foreach ($status !== null ? [$status] : array_keys($statuses) as $statusKey) {
-                    $keys[] = ChairmanStatsService::cellKey($levelId, $department, $statusKey);
+                    $keys[] = ChairmanStatsService::cellKey($levelId, $specialization, $statusKey);
                 }
             }
 
@@ -110,19 +110,19 @@ class SemesterStats extends Component
         } else {
             $levelId = (int) $this->levelTab;
 
-            foreach ($departments as $departmentId => $departmentName) {
+            foreach ($specializations as $specializationId => $specializationName) {
                 if (! $this->byStudyStatus) {
-                    $columns[] = ['key' => "D{$departmentId}", 'group' => null, 'label' => $departmentName, 'cells' => $cellsFor($levelId, $departmentId)];
+                    $columns[] = ['key' => "D{$specializationId}", 'group' => null, 'label' => $specializationName, 'cells' => $cellsFor($levelId, $specializationId)];
 
                     continue;
                 }
 
                 foreach ($statuses as $statusKey => $statusLabel) {
                     $columns[] = [
-                        'key' => "D{$departmentId}-{$statusKey}",
-                        'group' => $departmentName,
+                        'key' => "D{$specializationId}-{$statusKey}",
+                        'group' => $specializationName,
                         'label' => $statusLabel,
-                        'cells' => $cellsFor($levelId, $departmentId, $statusKey),
+                        'cells' => $cellsFor($levelId, $specializationId, $statusKey),
                     ];
                 }
             }
@@ -190,7 +190,7 @@ class SemesterStats extends Component
         return view('livewire.admin.chairman.semester-stats', [
             'table' => $this->table(),
             'years' => Year::query()->latest('id')->get(),
-            'allDepartments' => Department::query()->orderBy('name')->get(),
+            'allSpecializations' => Specialization::query()->orderBy('name')->get(),
             'canExport' => auth()->user()->can('chairman_reports.export'),
         ])
             ->extends('admin.layouts.app')

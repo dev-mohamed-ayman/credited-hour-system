@@ -4,17 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class DepartmentRequirement extends Model
+class SpecializationRequirement extends Model
 {
-    protected $fillable = ['department_id', 'subject_name', 'min_score'];
+    protected $fillable = ['specialization_id', 'subject_name', 'min_score'];
 
-    public function department()
+    public function specialization()
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsTo(Specialization::class);
     }
 
     public function certificateTypes()
     {
-        return $this->belongsToMany(CertificateType::class, 'certificate_type_requirement', 'department_requirement_id', 'certificate_type_id');
+        return $this->belongsToMany(CertificateType::class, 'certificate_type_requirement', 'specialization_requirement_id', 'certificate_type_id');
     }
 }

@@ -30,11 +30,11 @@
                         </select>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label" for="department_id">التخصص</label>
-                        <select id="department_id" name="department_id" class="form-select">
+                        <label class="form-label" for="specialization_id">التخصص</label>
+                        <select id="specialization_id" name="specialization_id" class="form-select">
                             <option value="">كل التخصصات</option>
-                            @foreach($departments as $department)
-                                <option value="{{ $department->id }}">{{ $department->name }}</option>
+                            @foreach($specializations as $specialization)
+                                <option value="{{ $specialization->id }}">{{ $specialization->name }}</option>
                             @endforeach
                         </select>
                     </div>

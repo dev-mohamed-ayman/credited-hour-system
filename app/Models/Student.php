@@ -116,9 +116,9 @@ class Student extends Authenticatable
     }
 
     /**
-     * The next free code for the department this year: prefix + two-digit year + serial.
+     * The next free code for the specialization this year: prefix + two-digit year + serial.
      * Deleted students are counted too, as their codes stay taken. Callers creating a
-     * student must hold the department's "student-code:{PREFIX}" lock until it is saved.
+     * student must hold the specialization's "student-code:{PREFIX}" lock until it is saved.
      */
     public static function generateStudentCode(string $prefix): string
     {
@@ -218,8 +218,8 @@ class Student extends Authenticatable
     }
 
     /**
-     * Section numbers are scoped per department/level, so a level change or a
-     * move to a شعبة in another department invalidates the current number.
+     * Section numbers are scoped per specialization/level, so a level change or a
+     * move to a شعبة in another specialization invalidates the current number.
      */
     public function movedToAnotherSectionGroup(): bool
     {
@@ -235,16 +235,16 @@ class Student extends Authenticatable
             return false;
         }
 
-        $departmentIds = Section::query()
+        $specializationIds = Section::query()
             ->whereKey(array_filter([$this->getOriginal('section_id'), $this->section_id]))
-            ->pluck('department_id', 'id');
+            ->pluck('specialization_id', 'id');
 
-        return $departmentIds->get($this->getOriginal('section_id')) !== $departmentIds->get($this->section_id);
+        return $specializationIds->get($this->getOriginal('section_id')) !== $specializationIds->get($this->section_id);
     }
 
-    public function departmentId(): ?int
+    public function specializationId(): ?int
     {
-        return $this->section?->department_id;
+        return $this->section?->specialization_id;
     }
 
     public function examCommitteeMemberships(): HasMany

@@ -9,10 +9,10 @@ class StudentScore extends Model
 {
     use LogsStudentActivity;
 
-    protected $fillable = ['student_id', 'department_requirement_id', 'score'];
+    protected $fillable = ['student_id', 'specialization_requirement_id', 'score'];
 
     public function requirement()
     {
-        return $this->belongsTo(DepartmentRequirement::class, 'department_requirement_id');
+        return $this->belongsTo(SpecializationRequirement::class, 'specialization_requirement_id');
     }
 }

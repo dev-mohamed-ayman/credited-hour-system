@@ -19,10 +19,10 @@
             
             <div class="col-md-2">
                 <label class="form-label">التخصص</label>
-                <select wire:model.live="department_id" class="form-select">
+                <select wire:model.live="specialization_id" class="form-select">
                     <option value="">الكل</option>
-                    @foreach($departments as $department)
-                        <option value="{{ $department->id }}">{{ $department->name }}</option>
+                    @foreach($specializations as $specialization)
+                        <option value="{{ $specialization->id }}">{{ $specialization->name }}</option>
                     @endforeach
                 </select>
             </div>
@@ -103,7 +103,7 @@
                             <span class="badge bg-label-info">{{ $course->hours }} ساعة</span>
                         </td>
                         <td>
-                            <span class="badge bg-label-dark">{{ $course->department->name }}</span>
+                            <span class="badge bg-label-dark">{{ $course->specialization->name }}</span>
                         </td>
                         <td>
                             <span class="badge bg-label-warning">{{ $course->semester }}</span>

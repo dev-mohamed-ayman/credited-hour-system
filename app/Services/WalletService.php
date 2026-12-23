@@ -136,14 +136,14 @@ class WalletService
     }
 
     /**
-     * The registration fee settings that apply to a student's department and level.
+     * The registration fee settings that apply to a student's specialization and level.
      */
     public function feeSettingFor(Student $student): ?RegistrationFee
     {
-        $student->loadMissing(['section.department', 'level']);
+        $student->loadMissing(['section.specialization', 'level']);
 
         return RegistrationFee::query()
-            ->where('department_id', $student->departmentId())
+            ->where('specialization_id', $student->specializationId())
             ->where('level_id', $student->level_id)
             ->first();
     }
@@ -161,7 +161,7 @@ class WalletService
      */
     public function calculateRegistrationCost(Registration $registration): float
     {
-        $registration->loadMissing(['student.section.department', 'student.level', 'courses.course']);
+        $registration->loadMissing(['student.section.specialization', 'student.level', 'courses.course']);
 
         $feeSetting = $this->feeSettingFor($registration->student);
 

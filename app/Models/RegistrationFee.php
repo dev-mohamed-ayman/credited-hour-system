@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class RegistrationFee extends Model
 {
     protected $fillable = [
-        'department_id',
+        'specialization_id',
         'level_id',
         'hour_payment',
         'ministerial_payment',
@@ -18,9 +18,9 @@ class RegistrationFee extends Model
         'number_of_students_per_section',
     ];
 
-    public function department()
+    public function specialization()
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsTo(Specialization::class);
     }
 
     public function level()

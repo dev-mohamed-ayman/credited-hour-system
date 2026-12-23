@@ -7,13 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * The most hours a student of a department and level may register in a term
+ * The most hours a student of a specialization and level may register in a term
  * (chs: students_registration_hour, by specialization and level).
  */
 class RegistrationHourLimit extends Model
 {
     protected $fillable = [
-        'department_id',
+        'specialization_id',
         'level_id',
         'semester',
         'max_hours',
@@ -27,9 +27,9 @@ class RegistrationHourLimit extends Model
         ];
     }
 
-    public function department(): BelongsTo
+    public function specialization(): BelongsTo
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsTo(Specialization::class);
     }
 
     public function level(): BelongsTo

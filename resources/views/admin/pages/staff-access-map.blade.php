@@ -111,7 +111,7 @@
                 <div class="sam-map">
                     <div class="sam-colhead">الدور في chs</div><div></div><div class="sam-colhead">بيتحول إلى</div><div></div><div class="sam-colhead">بيفتح</div>
                     @foreach ($migration as [$d, $old, $kind, $target, $opens])
-                        <div class="sam-node dept" data-d="{{ $d }}"><code class="sam-code fw-semibold">{{ $old }}</code><small>{{ $departmentCounts[$d] ?? 0 }} حساب</small></div>
+                        <div class="sam-node dept" data-d="{{ $d }}"><code class="sam-code fw-semibold">{{ $old }}</code><small>{{ $specializationCounts[$d] ?? 0 }} حساب</small></div>
                         <div class="sam-arrow">{!! $arrow !!}</div>
                         <div class="sam-node"><span class="fw-semibold">{{ $kind }}</span><small>{{ $target }}</small></div>
                         <div class="sam-arrow">{!! $arrow !!}</div>
@@ -128,9 +128,9 @@
         <div class="sam-toolbar d-flex flex-wrap gap-2 align-items-center py-2" role="toolbar" aria-label="تصفية">
             <div class="d-flex flex-wrap gap-2" id="sam-filters">
                 <button type="button" class="btn btn-sm btn-dark rounded-pill" data-k="all">الكل {{ $accounts->count() }}</button>
-                @foreach ($departments as $key => $label)
-                    @if ($departmentCounts[$key] ?? 0)
-                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" data-k="{{ $key }}">{{ $label }} {{ $departmentCounts[$key] }}</button>
+                @foreach ($specializations as $key => $label)
+                    @if ($specializationCounts[$key] ?? 0)
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" data-k="{{ $key }}">{{ $label }} {{ $specializationCounts[$key] }}</button>
                     @endif
                 @endforeach
             </div>
@@ -144,16 +144,16 @@
         <div class="d-grid gap-2" id="sam-users">
             @foreach ($accounts as $account)
                 @php
-                    $dept = $account['department'];
+                    $dept = $account['specialization'];
                     $initial = mb_substr(trim(preg_replace('/^(م\/|د\/|أ\.د\.|ا\.)\s*/u', '', $account['name'])), 0, 1);
-                    $hay = mb_strtolower($account['name'].' '.$account['login'].' '.$departments[$dept]);
+                    $hay = mb_strtolower($account['name'].' '.$account['login'].' '.$specializations[$dept]);
                 @endphp
                 <details class="sam-user" data-d="{{ $dept }}" data-hay="{{ $hay }}" @if ($printMode) open @endif>
                     <summary>
                         <span class="sam-avatar" aria-hidden="true">{{ $initial }}</span>
                         <span class="fw-semibold">{{ $account['name'] }}</span>
                         <span class="sam-meta">
-                            <span class="sam-badge">{{ $departments[$dept] }}</span>
+                            <span class="sam-badge">{{ $specializations[$dept] }}</span>
                             <span>
                                 @if ($dept === 'sup') كل الصلاحيات
                                 @elseif ($dept === 'adv') بوابة المرشد

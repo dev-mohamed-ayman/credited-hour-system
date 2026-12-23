@@ -93,10 +93,10 @@
                         <input type="date" class="form-control form-control-sm" wire:model.live="reportFilters.to" title="إلى تاريخ">
                     </div>
                     <div class="col-md-3">
-                        <select class="form-select form-select-sm" wire:model.live="reportFilters.department_id">
+                        <select class="form-select form-select-sm" wire:model.live="reportFilters.specialization_id">
                             <option value="">كل التخصصات</option>
-                            @foreach($departments as $department)
-                                <option value="{{ $department->id }}">{{ $department->name }}</option>
+                            @foreach($specializations as $specialization)
+                                <option value="{{ $specialization->id }}">{{ $specialization->name }}</option>
                             @endforeach
                         </select>
                     </div>

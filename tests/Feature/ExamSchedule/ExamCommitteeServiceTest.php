@@ -245,7 +245,7 @@ test('overlapping exams in one committee are allowed when no student sits both',
     $world = examWorld();
     $other = Course::create([
         'code' => 'E3-'.uniqid(), 'name' => 'مادة منفصلة', 'hours' => 2, 'is_selected' => false, 'is_active' => true,
-        'department_id' => $world['department']->id, 'level_id' => $world['level']->id, 'semester' => 'الأول',
+        'specialization_id' => $world['specialization']->id, 'level_id' => $world['level']->id, 'semester' => 'الأول',
     ]);
 
     $loner = $world['pendingStudent'];

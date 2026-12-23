@@ -35,7 +35,7 @@ function autoSettleFee(array $world): AdditionalFee
         'year_id' => $world['year']->id,
         'semester' => Semester::FIRST->value,
     ]);
-    $fee->departments()->attach($world['department']->id);
+    $fee->specializations()->attach($world['specialization']->id);
     $fee->levels()->attach($world['level']->id);
     $fee->sections()->attach($world['section']->id);
 

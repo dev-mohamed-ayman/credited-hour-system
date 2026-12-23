@@ -70,7 +70,7 @@ class Index extends Component
         $this->student = Student::query()
             ->where('username', trim($this->searchCode))
             ->where('academic_advisor_id', auth('advisor')->id())
-            ->with(['level', 'section.department', 'year'])
+            ->with(['level', 'section.specialization', 'year'])
             ->first();
 
         $this->searched = true;

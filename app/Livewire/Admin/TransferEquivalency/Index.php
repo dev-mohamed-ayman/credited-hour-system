@@ -33,7 +33,7 @@ class Index extends Component
         ]);
 
         $student = Student::where('username', $this->searchQuery)
-            ->with(['level', 'section.department'])
+            ->with(['level', 'section.specialization'])
             ->first();
 
         if (! $student) {

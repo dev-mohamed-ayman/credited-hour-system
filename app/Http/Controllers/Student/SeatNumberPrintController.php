@@ -15,7 +15,7 @@ class SeatNumberPrintController extends Controller
      */
     public function __invoke(): View|RedirectResponse
     {
-        $student = auth('student')->user()->load(['section.department', 'level', 'year']);
+        $student = auth('student')->user()->load(['section.specialization', 'level', 'year']);
         $seat = $student->currentExamSeat(publishedOnly: true);
 
         if ($seat === null) {

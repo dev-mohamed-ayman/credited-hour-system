@@ -77,7 +77,7 @@ class Index extends Component
         abort_unless(auth()->user()->can('course_registrations.view'), 403);
 
         $registrations = Registration::query()
-            ->with(['student.level', 'student.section.department', 'year', 'courses'])
+            ->with(['student.level', 'student.section.specialization', 'year', 'courses'])
             ->when($this->searchStudent, function ($query) {
                 $query->whereHas('student', function ($q) {
                     $q->where('name', 'like', '%'.$this->searchStudent.'%')

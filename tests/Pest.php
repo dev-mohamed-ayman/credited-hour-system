@@ -5,12 +5,12 @@ use App\Enums\SemesterStatus;
 use App\Models\AcademicAdvisor;
 use App\Models\CertificateType;
 use App\Models\Course;
-use App\Models\Department;
 use App\Models\FailingGradeSetting;
 use App\Models\Grade;
 use App\Models\Level;
 use App\Models\RegistrationFee;
 use App\Models\Section;
+use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\StudentFeeTicket;
 use App\Models\User;
@@ -75,7 +75,7 @@ function grantWithDerivedPermissions(User $user, array|string $permissions): Use
 }
 
 /**
- * Builds a student sitting in a department/level that charges 100 per hour
+ * Builds a student sitting in a specialization/level that charges 100 per hour
  * plus a flat 500 ministerial fee, with two 3-hour courses available.
  */
 function billingWorld(): array
@@ -84,9 +84,9 @@ function billingWorld(): array
         Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
     }
 
-    $department = Department::create(['name' => 'علوم حاسب', 'code' => 'CS']);
+    $specialization = Specialization::create(['name' => 'علوم حاسب', 'code' => 'CS']);
     $certificateType = CertificateType::create(['name' => 'ثانوية عامة', 'total_score' => 410]);
-    $section = Section::create(['name' => 'شعبة أ', 'department_id' => $department->id]);
+    $section = Section::create(['name' => 'شعبة أ', 'specialization_id' => $specialization->id]);
     $level = Level::create(['name' => 'الفرقة الأولى']);
 
     Grade::create(['name' => 'Pending', 'is_pending_default' => true, 'order' => 0]);
@@ -101,7 +101,7 @@ function billingWorld(): array
     ]);
 
     RegistrationFee::create([
-        'department_id' => $department->id,
+        'specialization_id' => $specialization->id,
         'level_id' => $level->id,
         'hour_payment' => 100,
         'ministerial_payment' => 500,
@@ -114,7 +114,7 @@ function billingWorld(): array
         'hours' => 3,
         'is_selected' => false,
         'is_active' => true,
-        'department_id' => $department->id,
+        'specialization_id' => $specialization->id,
         'level_id' => $level->id,
         'semester' => 'الأول',
     ]));
@@ -142,7 +142,7 @@ function billingWorld(): array
         'max_students' => 50,
     ]);
 
-    return compact('student', 'admin', 'advisor', 'year', 'courses', 'department', 'level', 'section');
+    return compact('student', 'admin', 'advisor', 'year', 'courses', 'specialization', 'level', 'section');
 }
 
 /**
@@ -212,7 +212,7 @@ function issueTicket(Student $student, Year $year, float $amount = 2000, string 
 }
 
 /**
- * billingWorld() plus a second department priced differently, to transfer into.
+ * billingWorld() plus a second specialization priced differently, to transfer into.
  */
 function transferWorld(): array
 {
@@ -224,11 +224,11 @@ function transferWorld(): array
         Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
     }
 
-    $targetDepartment = Department::create(['name' => 'English', 'code' => 'E']);
-    $targetSection = Section::create(['name' => 'شعبة إنجليزي', 'department_id' => $targetDepartment->id]);
+    $targetSpecialization = Specialization::create(['name' => 'English', 'code' => 'E']);
+    $targetSection = Section::create(['name' => 'شعبة إنجليزي', 'specialization_id' => $targetSpecialization->id]);
 
     RegistrationFee::create([
-        'department_id' => $targetDepartment->id,
+        'specialization_id' => $targetSpecialization->id,
         'level_id' => $world['level']->id,
         'hour_payment' => 250,
         'ministerial_payment' => 700,
@@ -237,7 +237,7 @@ function transferWorld(): array
 
     grantWithDerivedPermissions($world['admin'], $permissions);
 
-    return $world + compact('targetDepartment', 'targetSection', 'permissions');
+    return $world + compact('targetSpecialization', 'targetSection', 'permissions');
 }
 
 /**
@@ -279,12 +279,12 @@ function makeRequest(array $world, ?string $reason = 'رغبة الطالب'): \
 }
 
 /**
- * Lecture-scheduling world: department + level + first-semester course
+ * Lecture-scheduling world: specialization + level + first-semester course
  * linked to one شعبة, an active Year, a 300-seat auditorium, a
  * fully-permissioned admin, and N distributed section numbers (سكاشن)
  * holding one student each.
  *
- * @return array{department: \App\Models\Department, certificateType: \App\Models\CertificateType, level: \App\Models\Level, year: \App\Models\Year, course: \App\Models\Course, section: \App\Models\Section, sectionCount: int, venue: \App\Models\Venue, admin: \App\Models\User}
+ * @return array{specialization: \App\Models\Specialization, certificateType: \App\Models\CertificateType, level: \App\Models\Level, year: \App\Models\Year, course: \App\Models\Course, section: \App\Models\Section, sectionCount: int, venue: \App\Models\Venue, admin: \App\Models\User}
  */
 function schedulingWorld(int $sectionCount = 12): array
 {
@@ -292,7 +292,7 @@ function schedulingWorld(int $sectionCount = 12): array
         Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
     }
 
-    $department = Department::create(['name' => 'محاسبة', 'code' => 'ACC-'.uniqid()]);
+    $specialization = Specialization::create(['name' => 'محاسبة', 'code' => 'ACC-'.uniqid()]);
     $certificateType = CertificateType::firstOrCreate(['name' => 'ثانوية عامة'], ['total_score' => 410]);
     $level = Level::create(['name' => 'الفرقة الأولى']);
 
@@ -309,12 +309,12 @@ function schedulingWorld(int $sectionCount = 12): array
         'hours' => 3,
         'is_selected' => false,
         'is_active' => true,
-        'department_id' => $department->id,
+        'specialization_id' => $specialization->id,
         'level_id' => $level->id,
         'semester' => 'الأول',
     ]);
 
-    $section = Section::create(['name' => 'شعبة المحاسبة', 'department_id' => $department->id]);
+    $section = Section::create(['name' => 'شعبة المحاسبة', 'specialization_id' => $specialization->id]);
     $course->sections()->attach($section);
 
     $venue = \App\Models\Venue::factory()->create(['name' => 'مدرج أ', 'capacity' => 300]);
@@ -325,7 +325,7 @@ function schedulingWorld(int $sectionCount = 12): array
         'lecture_schedules.view', 'lecture_schedules.create', 'lecture_schedules.edit', 'lecture_schedules.delete',
     ]);
 
-    $world = compact('department', 'certificateType', 'level', 'year', 'course', 'section', 'sectionCount', 'venue', 'admin');
+    $world = compact('specialization', 'certificateType', 'level', 'year', 'course', 'section', 'sectionCount', 'venue', 'admin');
 
     for ($sectionNumber = 1; $sectionNumber <= $sectionCount; $sectionNumber++) {
         seedSectionStudents($sectionNumber, 1, $world);
@@ -335,7 +335,7 @@ function schedulingWorld(int $sectionCount = 12): array
 }
 
 /**
- * Seed students of the scheduling world's department/level. A null section
+ * Seed students of the scheduling world's specialization/level. A null section
  * number leaves them undistributed.
  */
 function seedSectionStudents(?int $sectionNumber, int $count, array $world): void
@@ -359,7 +359,7 @@ function seedSectionStudents(?int $sectionNumber, int $count, array $world): voi
 
 /**
  * Exam-scheduling world: a year with an open first semester, two courses in
- * one department/level, five students approved in BOTH courses (shared
+ * one specialization/level, five students approved in BOTH courses (shared
  * audience for conflict tests), one pending student, and a venue.
  */
 function examWorld(int $studentCount = 5): array
@@ -368,9 +368,9 @@ function examWorld(int $studentCount = 5): array
         Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
     }
 
-    $department = Department::create(['name' => 'محاسبة', 'code' => 'EXM-'.uniqid()]);
+    $specialization = Specialization::create(['name' => 'محاسبة', 'code' => 'EXM-'.uniqid()]);
     $level = Level::create(['name' => 'الفرقة الأولى']);
-    $section = Section::create(['name' => '1', 'department_id' => $department->id]);
+    $section = Section::create(['name' => '1', 'specialization_id' => $specialization->id]);
 
     $year = Year::create([
         'year' => '2025-2026',
@@ -385,7 +385,7 @@ function examWorld(int $studentCount = 5): array
         'hours' => 3,
         'is_selected' => false,
         'is_active' => true,
-        'department_id' => $department->id,
+        'specialization_id' => $specialization->id,
         'level_id' => $level->id,
         'semester' => 'الأول',
     ]));
@@ -449,7 +449,7 @@ function examWorld(int $studentCount = 5): array
         'exam_schedules.view', 'exam_schedules.create', 'exam_schedules.edit', 'exam_schedules.delete', 'exam_schedules.publish',
     ]);
 
-    return compact('department', 'level', 'section', 'year', 'courses', 'students', 'pendingStudent', 'venue', 'admin');
+    return compact('specialization', 'level', 'section', 'year', 'courses', 'students', 'pendingStudent', 'venue', 'admin');
 }
 
 function examService(): \App\Services\ExamScheduleService

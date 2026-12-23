@@ -41,11 +41,11 @@ class StaffAccessMapController extends Controller
     ];
 
     /**
-     * Department key => label, matched against the role-name prefix ("المالية - …").
+     * Specialization key => label, matched against the role-name prefix ("المالية - …").
      *
      * @var array<string, string>
      */
-    private const DEPARTMENTS = [
+    private const SPECIALIZATIONS = [
         'sa' => 'شئون الطلاب',
         'fin' => 'المالية',
         'ctl' => 'الكنترول',
@@ -72,7 +72,7 @@ class StaffAccessMapController extends Controller
             ->map(fn (User $user) => [
                 'name' => $user->name,
                 'login' => $user->email,
-                'department' => $this->departmentOf($user),
+                'specialization' => $this->specializationOf($user),
                 'roles' => $user->roles->pluck('name')->sort()->values()->all(),
                 'unmapped' => self::LEGACY_UNMAPPED[$user->email] ?? [],
             ]);
@@ -83,7 +83,7 @@ class StaffAccessMapController extends Controller
             ->map(fn (AcademicAdvisor $advisor) => [
                 'name' => $advisor->name,
                 'login' => $advisor->username,
-                'department' => 'adv',
+                'specialization' => 'adv',
                 'roles' => [],
                 'unmapped' => [],
                 'is_active' => $advisor->is_active,
@@ -94,8 +94,8 @@ class StaffAccessMapController extends Controller
         return view('admin.pages.staff-access-map', [
             'accounts' => $accounts,
             'roles' => $roles,
-            'departments' => self::DEPARTMENTS + ['sup' => 'مدير نظام', 'adv' => 'مرشد أكاديمي', 'none' => 'بدون أدوار'],
-            'departmentCounts' => $accounts->countBy('department'),
+            'specializations' => self::SPECIALIZATIONS + ['sup' => 'مدير نظام', 'adv' => 'مرشد أكاديمي', 'none' => 'بدون أدوار'],
+            'specializationCounts' => $accounts->countBy('specialization'),
             'staffCount' => $users->count(),
             'advisorCount' => $advisors->count(),
             'printMode' => $request->boolean('print'),
@@ -128,7 +128,7 @@ class StaffAccessMapController extends Controller
         return ['items' => $items, 'parts' => $names->filter($isPart)->count()];
     }
 
-    private function departmentOf(User $user): string
+    private function specializationOf(User $user): string
     {
         if ($user->is_super_admin) {
             return 'sup';
@@ -136,7 +136,7 @@ class StaffAccessMapController extends Controller
 
         $firstRole = (string) $user->roles->pluck('name')->first();
 
-        foreach (self::DEPARTMENTS as $key => $label) {
+        foreach (self::SPECIALIZATIONS as $key => $label) {
             if ($firstRole === $label || str_starts_with($firstRole, $label.' - ')) {
                 return $key;
             }

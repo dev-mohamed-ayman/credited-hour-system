@@ -71,8 +71,8 @@ class CourseEligibilityService
             ->with(['prerequisites', 'level', 'sections'])
             ->where('is_active', true)
             ->when(
-                $student->section?->department_id,
-                fn ($query, $departmentId) => $query->where('department_id', $departmentId)
+                $student->section?->specialization_id,
+                fn ($query, $specializationId) => $query->where('specialization_id', $specializationId)
             )
             ->where(function ($query) use ($student, $allowCrossLevel, $attemptedCourseIds, $visibilityConfigured, $allowedLevelIds) {
                 if ($attemptedCourseIds->isNotEmpty()) {
@@ -226,7 +226,7 @@ class CourseEligibilityService
             return false;
         }
 
-        if ($student->section?->department_id && $course->department_id !== $student->section->department_id) {
+        if ($student->section?->specialization_id && $course->specialization_id !== $student->section->specialization_id) {
             return false;
         }
 

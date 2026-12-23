@@ -205,9 +205,9 @@
     <div class="card mt-4">
         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h5 class="mb-0">الحد الأقصى للساعات في الترم (لكل تخصص × فرقة × ترم)</h5>
-            <select wire:model.live="hourLimitDepartmentId" class="form-select w-auto @error('hourLimitDepartmentId') is-invalid @enderror">
-                @foreach($departments as $department)
-                    <option value="{{ $department->id }}">{{ $department->name }}</option>
+            <select wire:model.live="hourLimitSpecializationId" class="form-select w-auto @error('hourLimitSpecializationId') is-invalid @enderror">
+                @foreach($specializations as $specialization)
+                    <option value="{{ $specialization->id }}">{{ $specialization->name }}</option>
                 @endforeach
             </select>
         </div>
@@ -228,7 +228,7 @@
                     </thead>
                     <tbody>
                         @foreach($levels as $level)
-                            <tr wire:key="hour-limit-{{ $hourLimitDepartmentId }}-{{ $level->id }}">
+                            <tr wire:key="hour-limit-{{ $hourLimitSpecializationId }}-{{ $level->id }}">
                                 <td class="fw-medium">{{ $level->name }}</td>
                                 @foreach($semesters as $semester)
                                     <td>

@@ -59,7 +59,7 @@ class CourseShow extends Component
         /** @var Student $student */
         $student = auth('student')->user();
         $term = AcademicTerm::fromKey($this->termKey) ?? AcademicTerm::current();
-        $course = Course::with('department:id,name', 'level:id,name')->find($this->courseId ?? 0);
+        $course = Course::with('specialization:id,name', 'level:id,name')->find($this->courseId ?? 0);
 
         if ($course === null || $term === null || ! $access->studentCanAccessCourse($student, $course->id, $term)) {
             return view('livewire.student.platform.unavailable')->extends('student.layouts.platform', ['title' => 'غير متاح'])->section('content');

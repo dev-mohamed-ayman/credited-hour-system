@@ -14,7 +14,7 @@ class UpdateSectionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'department_id' => 'required|exists:departments,id',
+            'specialization_id' => 'required|exists:specializations,id',
             'name' => 'required|string|max:255',
         ];
     }
@@ -22,8 +22,8 @@ class UpdateSectionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'department_id.required' => 'يجب اختيار التخصص',
-            'department_id.exists' => 'التخصص المختار غير موجود',
+            'specialization_id.required' => 'يجب اختيار التخصص',
+            'specialization_id.exists' => 'التخصص المختار غير موجود',
             'name.required' => 'اسم الشعبة مطلوب',
         ];
     }

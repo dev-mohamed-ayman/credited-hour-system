@@ -161,7 +161,7 @@ class Form extends Component
     public function availableSections(): array
     {
         return app(StudentSectionDistributionService::class)
-            ->studentsCountPerSection($this->course->department_id, $this->course->level_id);
+            ->studentsCountPerSection($this->course->specialization_id, $this->course->level_id);
     }
 
     public function venueOptions()

@@ -10,16 +10,16 @@
             @method('PUT')
             <div class="card-body">
                 <div class="form-group mb-3">
-                    <label for="department_id" class="form-label">التخصص</label>
-                    <select name="department_id" id="department_id" class="form-select @error('department_id') is-invalid @enderror">
+                    <label for="specialization_id" class="form-label">التخصص</label>
+                    <select name="specialization_id" id="specialization_id" class="form-select @error('specialization_id') is-invalid @enderror">
                         <option value="">اختر التخصص</option>
-                        @foreach($departments as $department)
-                            <option value="{{ $department->id }}" {{ old('department_id', $section->department_id) == $department->id ? 'selected' : '' }}>
-                                {{ $department->name }}
+                        @foreach($specializations as $specialization)
+                            <option value="{{ $specialization->id }}" {{ old('specialization_id', $section->specialization_id) == $specialization->id ? 'selected' : '' }}>
+                                {{ $specialization->name }}
                             </option>
                         @endforeach
                     </select>
-                    @error('department_id')
+                    @error('specialization_id')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>

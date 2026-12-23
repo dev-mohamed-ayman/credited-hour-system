@@ -32,7 +32,7 @@ class CourseEnrollmentReport extends CourseTermReport
             'code' => 'كود المادة',
             'course' => 'المادة',
             'level' => 'الفرقة',
-            'department' => 'التخصص',
+            'specialization' => 'التخصص',
             'n_hours' => 'ساعات المادة',
             'n_approved' => 'معتمد (مسدد)',
             'n_pending' => 'قيد الاعتماد',

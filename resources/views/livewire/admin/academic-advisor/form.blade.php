@@ -39,25 +39,25 @@
                         <h5 class="card-title mb-0">تعيينات التخصصات والشعب والفرق الدراسية</h5>
                     </div>
                     <div class="card-body">
-                        <!-- Departments -->
+                        <!-- Specializations -->
                         <div class="mb-4">
                             <label class="form-label d-block fw-bold mb-2">التخصصات</label>
                             <div class="row g-3">
                                 <div class="col-md-3">
                                     <div class="form-check custom-option custom-option-basic">
                                         <label class="form-check-label custom-option-content" for="dept_all">
-                                            <input class="form-check-input" type="checkbox" wire:model.live="selectedDepartments" value="all" id="dept_all">
+                                            <input class="form-check-input" type="checkbox" wire:model.live="selectedSpecializations" value="all" id="dept_all">
                                             <span class="custom-option-header">
                                                 <span class="h6 mb-0">الكل</span>
                                             </span>
                                         </label>
                                     </div>
                                 </div>
-                                @foreach($this->departments as $dept)
+                                @foreach($this->specializations as $dept)
                                     <div class="col-md-3">
                                         <div class="form-check custom-option custom-option-basic">
                                             <label class="form-check-label custom-option-content" for="dept_{{ $dept->id }}">
-                                                <input class="form-check-input" type="checkbox" wire:model.live="selectedDepartments" value="{{ $dept->id }}" id="dept_{{ $dept->id }}" {{ in_array('all', $selectedDepartments) ? 'disabled' : '' }}>
+                                                <input class="form-check-input" type="checkbox" wire:model.live="selectedSpecializations" value="{{ $dept->id }}" id="dept_{{ $dept->id }}" {{ in_array('all', $selectedSpecializations) ? 'disabled' : '' }}>
                                                 <span class="custom-option-header">
                                                     <span class="h6 mb-0">{{ $dept->name }}</span>
                                                 </span>
@@ -66,7 +66,7 @@
                                     </div>
                                 @endforeach
                             </div>
-                            @error('selectedDepartments') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                            @error('selectedSpecializations') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                         </div>
 
                         <!-- Sections -->
@@ -76,7 +76,7 @@
                                 <div class="col-md-3">
                                     <div class="form-check custom-option custom-option-basic">
                                         <label class="form-check-label custom-option-content" for="sect_all">
-                                            <input class="form-check-input" type="checkbox" wire:model.live="selectedSections" value="all" id="sect_all" {{ empty($selectedDepartments) ? 'disabled' : '' }}>
+                                            <input class="form-check-input" type="checkbox" wire:model.live="selectedSections" value="all" id="sect_all" {{ empty($selectedSpecializations) ? 'disabled' : '' }}>
                                             <span class="custom-option-header">
                                                 <span class="h6 mb-0">الكل</span>
                                             </span>
@@ -92,7 +92,7 @@
                                                     <span class="h6 mb-0">{{ $sect->name }}</span>
                                                 </span>
                                                 <span class="custom-option-body">
-                                                    <small class="text-muted">{{ $sect->department->name }}</small>
+                                                    <small class="text-muted">{{ $sect->specialization->name }}</small>
                                                 </span>
                                             </label>
                                         </div>

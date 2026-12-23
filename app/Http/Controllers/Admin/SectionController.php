@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreSectionRequest;
 use App\Http\Requests\Admin\UpdateSectionRequest;
-use App\Models\Department;
 use App\Models\Section;
+use App\Models\Specialization;
 
 class SectionController extends Controller
 {
@@ -14,7 +14,7 @@ class SectionController extends Controller
     {
         abort_unless(auth()->user()->can('sections.view'), 403);
 
-        $sections = Section::with('department')->latest()->get();
+        $sections = Section::with('specialization')->latest()->get();
 
         return view('admin.pages.section.index', compact('sections'));
     }
@@ -23,9 +23,9 @@ class SectionController extends Controller
     {
         abort_unless(auth()->user()->can('sections.create'), 403);
 
-        $departments = Department::all();
+        $specializations = Specialization::all();
 
-        return view('admin.pages.section.create', compact('departments'));
+        return view('admin.pages.section.create', compact('specializations'));
     }
 
     public function store(StoreSectionRequest $request)
@@ -41,9 +41,9 @@ class SectionController extends Controller
     {
         abort_unless(auth()->user()->can('sections.edit'), 403);
 
-        $departments = Department::all();
+        $specializations = Specialization::all();
 
-        return view('admin.pages.section.edit', compact('section', 'departments'));
+        return view('admin.pages.section.edit', compact('section', 'specializations'));
     }
 
     public function update(UpdateSectionRequest $request, Section $section)

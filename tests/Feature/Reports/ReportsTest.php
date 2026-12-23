@@ -46,7 +46,7 @@ beforeEach(function () {
     $this->otherLevel = Level::create(['name' => 'الفرقة الثانية']);
     $this->backlogCourse = Course::create([
         'code' => 'CS201', 'name' => 'مادة متقدمة', 'hours' => 2, 'is_selected' => false, 'is_active' => true,
-        'department_id' => $this->world['department']->id, 'level_id' => $this->otherLevel->id, 'semester' => 'الأول',
+        'specialization_id' => $this->world['specialization']->id, 'level_id' => $this->otherLevel->id, 'semester' => 'الأول',
     ]);
 
     $this->ali = rptStudent($this->world, 'RP0001', 'علي', ['seat_number' => '30', 'gender' => 'male']);

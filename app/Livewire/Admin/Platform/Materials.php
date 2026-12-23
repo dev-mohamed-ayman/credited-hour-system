@@ -5,7 +5,7 @@ namespace App\Livewire\Admin\Platform;
 use App\Enums\MaterialDownloadPolicy;
 use App\Models\Course;
 use App\Models\CourseMaterial;
-use App\Models\Department;
+use App\Models\Specialization;
 use App\Services\Platform\CourseMaterialService;
 use App\Support\AcademicTerm;
 use Illuminate\Contracts\View\View;
@@ -19,7 +19,7 @@ class Materials extends Component
     public string $termKey = '';
 
     #[Url(except: '')]
-    public string $department_id = '';
+    public string $specialization_id = '';
 
     #[Url(except: '')]
     public string $search = '';
@@ -81,9 +81,9 @@ class Materials extends Component
             ->keyBy('course_id');
 
         $courses = Course::query()
-            ->with('department:id,name', 'level:id,name')
+            ->with('specialization:id,name', 'level:id,name')
             ->where(fn ($query) => $query->where('is_active', true)->orWhereIn('id', $counts->keys()))
-            ->when($this->department_id, fn ($query) => $query->where('department_id', $this->department_id))
+            ->when($this->specialization_id, fn ($query) => $query->where('specialization_id', $this->specialization_id))
             ->when($this->search, fn ($query) => $query->where(fn ($inner) => $inner->where('name', 'like', "%{$this->search}%")->orWhere('code', 'like', "%{$this->search}%")))
             ->orderBy('code')
             ->get()
@@ -104,7 +104,7 @@ class Materials extends Component
             'terms' => AcademicTerm::options(),
             'courses' => $courses,
             'counts' => $counts,
-            'departments' => Department::orderBy('name')->get(['id', 'name']),
+            'specializations' => Specialization::orderBy('name')->get(['id', 'name']),
             'expandedMaterials' => $expandedMaterials,
             'policies' => MaterialDownloadPolicy::cases(),
         ])->extends('admin.layouts.app')->section('content');

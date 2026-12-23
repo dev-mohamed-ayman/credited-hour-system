@@ -6,7 +6,7 @@ use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 /**
- * Reports hub: every report the user may open, grouped by department.
+ * Reports hub: every report the user may open, grouped by specialization.
  */
 class Index extends Component
 {

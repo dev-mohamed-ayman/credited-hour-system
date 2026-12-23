@@ -28,7 +28,7 @@ class StudentStatus extends Component
             ->with([
                 'level',
                 'section',
-                'section.department',
+                'section.specialization',
                 'year',
                 'registrations' => function ($q) {
                     $q->orderByDesc('year_id')
@@ -63,7 +63,7 @@ class StudentStatus extends Component
         $this->student = Student::with([
             'level',
             'section',
-            'section.department',
+            'section.specialization',
             'year',
             'registrations' => function ($q) {
                 $q->orderByDesc('year_id')

@@ -115,8 +115,8 @@
                             <span class="ms-2">{{ $student->section?->name ?? 'غير محدد' }}</span>
                         </div>
                         <div class="info-item">
-                            <span class="fw-medium text-muted">القسم:</span>
-                            <span class="ms-2">{{ $student->section?->department?->name ?? 'غير محدد' }}</span>
+                            <span class="fw-medium text-muted">التخصص:</span>
+                            <span class="ms-2">{{ $student->section?->specialization?->name ?? 'غير محدد' }}</span>
                         </div>
                     </div>
                 </div>

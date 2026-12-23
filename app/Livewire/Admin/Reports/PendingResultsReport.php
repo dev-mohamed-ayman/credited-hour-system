@@ -40,7 +40,7 @@ class PendingResultsReport extends CourseTermReport
             'code' => 'كود المادة',
             'course' => 'المادة',
             'level' => 'الفرقة',
-            'department' => 'التخصص',
+            'specialization' => 'التخصص',
             'n_registered' => 'المسجلين',
             'n_graded' => 'تم رفع نتيجتهم',
             'n_pending' => 'لسه Pending',

@@ -147,8 +147,8 @@ beforeEach(function () {
         ['name' => 'sherine', 'username' => 'sherine', 'study_group' => 'الثالثة', 'specialization' => 'عربي', 'studying_status' => 'مستجد', 'max_students' => 5000],
     ]);
 
-    $department = \App\Models\Department::query()->create(['name' => 'Demo', 'code' => 'CS']);
-    Course::query()->create(['code' => 'OLD-DEMO', 'name' => 'Demo', 'hours' => 3, 'department_id' => $department->id, 'semester' => 'الأول']);
+    $specialization = \App\Models\Specialization::query()->create(['name' => 'Demo', 'code' => 'CS']);
+    Course::query()->create(['code' => 'OLD-DEMO', 'name' => 'Demo', 'hours' => 3, 'specialization_id' => $specialization->id, 'semester' => 'الأول']);
 });
 
 it('replaces the current academic data with the legacy chs data', function () {
@@ -167,7 +167,7 @@ it('replaces the current academic data with the legacy chs data', function () {
     expect(Hash::check('Plain123', $student->password))->toBeTrue()
         ->and($student->plain_password)->toBe('Plain123')
         ->and($student->gender)->toBe('male')
-        ->and($student->section->department->code)->toBe('A')
+        ->and($student->section->specialization->code)->toBe('A')
         ->and($student->section_number)->toBe(7)
         ->and($student->academic_advisor_id)->toBe($this->advisor->id)
         ->and($student->military_education_passed)->toBeTrue()

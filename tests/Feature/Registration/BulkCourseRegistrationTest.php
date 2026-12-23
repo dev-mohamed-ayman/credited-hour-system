@@ -47,11 +47,11 @@ it('registers a clean student in all core courses of their level and term', func
 it('skips optional courses and courses of another term', function () {
     $optional = Course::create([
         'code' => 'CS150', 'name' => 'اختياري', 'hours' => 2, 'is_selected' => true, 'is_active' => true,
-        'department_id' => $this->world['department']->id, 'level_id' => $this->world['level']->id, 'semester' => 'الأول',
+        'specialization_id' => $this->world['specialization']->id, 'level_id' => $this->world['level']->id, 'semester' => 'الأول',
     ]);
     $secondTerm = Course::create([
         'code' => 'CS160', 'name' => 'ترم تاني', 'hours' => 3, 'is_selected' => false, 'is_active' => true,
-        'department_id' => $this->world['department']->id, 'level_id' => $this->world['level']->id, 'semester' => 'الثاني',
+        'specialization_id' => $this->world['specialization']->id, 'level_id' => $this->world['level']->id, 'semester' => 'الثاني',
     ]);
 
     runBulkRegistration($this->world);
@@ -133,11 +133,11 @@ it('only registers students of the first level', function () {
 });
 
 it('filters students by section', function () {
-    $otherSection = Section::create(['name' => 'شعبة ب', 'department_id' => $this->world['department']->id]);
+    $otherSection = Section::create(['name' => 'شعبة ب', 'specialization_id' => $this->world['specialization']->id]);
 
     $component = Livewire::actingAs($this->world['admin'])
         ->test(BulkRegister::class)
-        ->set('departmentId', $this->world['department']->id)
+        ->set('specializationId', $this->world['specialization']->id)
         ->set('sectionId', $otherSection->id)
         ->call('register')
         ->assertHasNoErrors();

@@ -36,7 +36,7 @@ beforeEach(function () {
     }
     grantWithDerivedPermissions($this->world['admin'], ['students.create', 'finance.view', 'finance.create', 'finance.edit']);
 
-    AcademicAdvisorAssignment::create(['academic_advisor_id' => $this->world['advisor']->id, 'department_id' => $this->world['department']->id]);
+    AcademicAdvisorAssignment::create(['academic_advisor_id' => $this->world['advisor']->id, 'specialization_id' => $this->world['specialization']->id]);
     $this->world['advisor']->update(['is_active' => true]);
 
     Setting::query()->firstOrCreate([])->update(['ministerial_receipt_current' => 100, 'ministerial_receipt_end' => 110]);
@@ -48,7 +48,7 @@ function openStudentForm(User $admin, array $world, string $name, string $nation
     return Livewire::actingAs($admin)->test(Create::class)
         ->set('name', $name)
         ->set('national_id', $nationalId)
-        ->set('department_id', $world['department']->id)
+        ->set('specialization_id', $world['specialization']->id)
         ->set('section_id', $world['section']->id)
         ->set('level_id', $world['level']->id)
         ->set('certificate_type_id', CertificateType::query()->value('id'))

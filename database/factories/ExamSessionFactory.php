@@ -4,10 +4,10 @@ namespace Database\Factories;
 
 use App\Enums\ExamType;
 use App\Models\Course;
-use App\Models\Department;
 use App\Models\ExamCommittee;
 use App\Models\ExamSession;
 use App\Models\Level;
+use App\Models\Specialization;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -48,7 +48,7 @@ class ExamSessionFactory extends Factory
 
     private function resolveCourse(): Course
     {
-        $department = Department::firstOrCreate(
+        $specialization = Specialization::firstOrCreate(
             ['code' => 'EXAM-DEPT'],
             ['name' => 'تخصص تجريبي للامتحانات'],
         );
@@ -61,7 +61,7 @@ class ExamSessionFactory extends Factory
             'hours' => 3,
             'is_selected' => false,
             'is_active' => true,
-            'department_id' => $department->id,
+            'specialization_id' => $specialization->id,
             'level_id' => $level->id,
             'semester' => 'الأول',
         ]);

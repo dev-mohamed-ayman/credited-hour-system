@@ -27,7 +27,7 @@ function registerWorldStudent(array $world, ?Student $student = null): array
 
 function setStudentsPerSection(array $world, int $perSection): void
 {
-    RegistrationFee::where('department_id', $world['department']->id)
+    RegistrationFee::where('specialization_id', $world['specialization']->id)
         ->where('level_id', $world['level']->id)
         ->update(['number_of_students_per_section' => $perSection]);
 }

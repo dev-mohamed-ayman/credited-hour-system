@@ -81,14 +81,14 @@
                         </td>
                         <td>
                             @php
-                                $allDepts = $advisor->assignments->pluck('department_id')->unique();
+                                $allDepts = $advisor->assignments->pluck('specialization_id')->unique();
                                 $hasAllDepts = $allDepts->contains(null);
                             @endphp
                             @if($hasAllDepts)
                                 <span class="badge bg-label-primary">الكل</span>
                             @else
                                 <div class="d-flex flex-wrap gap-1">
-                                    @foreach($advisor->assignments->pluck('department.name')->unique()->filter() as $name)
+                                    @foreach($advisor->assignments->pluck('specialization.name')->unique()->filter() as $name)
                                         <span class="badge bg-label-info">{{ $name }}</span>
                                     @endforeach
                                     @if($advisor->assignments->isEmpty())
@@ -247,7 +247,7 @@
                         <div class="form-check mt-2">
                             <input name="transferMode" class="form-check-input" type="radio" value="auto" id="transferModeAuto" wire:model.live="transferMode">
                             <label class="form-check-label" for="transferModeAuto">
-                                توزيع تلقائي <small class="text-muted d-block">سيتم توزيع الطلاب على أفضل المرشدين المتاحين بناءً على القسم والشعبة والمستوى والسعة المتاحة.</small>
+                                توزيع تلقائي <small class="text-muted d-block">سيتم توزيع الطلاب على أفضل المرشدين المتاحين بناءً على التخصص والشعبة والمستوى والسعة المتاحة.</small>
                             </label>
                         </div>
                         <div class="form-check mt-3">

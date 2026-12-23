@@ -35,7 +35,7 @@ class SeatNumbersReport extends TableReport
 
     protected function filters(): array
     {
-        return ['year', 'semester', 'level', 'department'];
+        return ['year', 'semester', 'level', 'specialization'];
     }
 
     protected function requiredFilters(): array
@@ -57,7 +57,7 @@ class SeatNumbersReport extends TableReport
             'username' => 'كود الطالب',
             'name' => 'اسم الطالب',
             'level' => 'الفرقة',
-            'department' => 'التخصص',
+            'specialization' => 'التخصص',
             'study_status' => 'حالة القيد',
         ];
     }
@@ -71,7 +71,7 @@ class SeatNumbersReport extends TableReport
             ->keyBy('student_id');
 
         return $this->filterStudents(Student::query())
-            ->with(['level', 'section.department'])
+            ->with(['level', 'section.specialization'])
             ->when($this->studentStatus !== '', fn (Builder $q) => $q->where('students.status', $this->studentStatus))
             ->orderBy('students.name')
             ->get()
@@ -82,7 +82,7 @@ class SeatNumbersReport extends TableReport
                 'username' => $student->username,
                 'name' => $student->name,
                 'level' => $student->level?->name,
-                'department' => $student->section?->department?->name,
+                'specialization' => $student->section?->specialization?->name,
                 'study_status' => $student->study_status?->label(),
             ])
             ->sortBy(fn (array $row) => [$row['n_seat_number'] === null ? 1 : 0, (int) $row['n_seat_number']])

@@ -16,7 +16,7 @@ beforeEach(function () {
         'seat_show_photo' => false,
         'seat_show_name' => true,
         'seat_show_code' => true,
-        'seat_show_department' => true,
+        'seat_show_specialization' => true,
         'seat_show_section' => true,
         'seat_show_level' => true,
         'seat_show_seat_number' => true,
@@ -76,7 +76,7 @@ it('waits for the committee to be published', function () {
 it('honours the seat card display settings', function () {
     seatInCommittee($this->world, $this->student, 555);
 
-    Setting::query()->update(['seat_show_name' => false, 'seat_show_department' => false]);
+    Setting::query()->update(['seat_show_name' => false, 'seat_show_specialization' => false]);
 
     $this->actingAs($this->student, 'student')
         ->get(route('student.print-seat-number'))

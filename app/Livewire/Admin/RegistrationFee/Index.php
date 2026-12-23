@@ -2,20 +2,20 @@
 
 namespace App\Livewire\Admin\RegistrationFee;
 
-use App\Models\Department;
 use App\Models\Level;
 use App\Models\RegistrationFee;
+use App\Models\Specialization;
 use App\Services\StudentSectionDistributionService;
 use InvalidArgumentException;
 use Livewire\Component;
 
 class Index extends Component
 {
-    public $departments;
+    public $specializations;
 
     public $levels;
 
-    public $activeDepartmentId;
+    public $activeSpecializationId;
 
     public $activeLevelId;
 
@@ -35,11 +35,11 @@ class Index extends Component
 
     public function mount()
     {
-        $this->departments = Department::all();
+        $this->specializations = Specialization::all();
         $this->levels = Level::all();
 
-        if ($this->departments->isNotEmpty()) {
-            $this->activeDepartmentId = $this->departments->first()->id;
+        if ($this->specializations->isNotEmpty()) {
+            $this->activeSpecializationId = $this->specializations->first()->id;
         }
 
         if ($this->levels->isNotEmpty()) {
@@ -49,9 +49,9 @@ class Index extends Component
         $this->loadFeeData();
     }
 
-    public function setDepartment($id)
+    public function setSpecialization($id)
     {
-        $this->activeDepartmentId = $id;
+        $this->activeSpecializationId = $id;
         $this->loadFeeData();
     }
 
@@ -63,12 +63,12 @@ class Index extends Component
 
     public function loadFeeData()
     {
-        if (! $this->activeDepartmentId || ! $this->activeLevelId) {
+        if (! $this->activeSpecializationId || ! $this->activeLevelId) {
             return;
         }
 
         $fee = RegistrationFee::firstOrCreate(
-            ['department_id' => $this->activeDepartmentId, 'level_id' => $this->activeLevelId]
+            ['specialization_id' => $this->activeSpecializationId, 'level_id' => $this->activeLevelId]
         );
 
         $this->hour_payment = $fee->hour_payment;
@@ -95,7 +95,7 @@ class Index extends Component
         ]);
 
         RegistrationFee::updateOrCreate(
-            ['department_id' => $this->activeDepartmentId, 'level_id' => $this->activeLevelId],
+            ['specialization_id' => $this->activeSpecializationId, 'level_id' => $this->activeLevelId],
             [
                 'hour_payment' => $this->hour_payment,
                 'ministerial_payment' => $this->ministerial_payment,
@@ -114,12 +114,12 @@ class Index extends Component
     {
         abort_unless(auth()->user()->can('registration_fees.edit'), 403);
 
-        if (! $this->activeDepartmentId || ! $this->activeLevelId) {
+        if (! $this->activeSpecializationId || ! $this->activeLevelId) {
             return;
         }
 
         try {
-            $assigned = $distribution->distribute((int) $this->activeDepartmentId, (int) $this->activeLevelId);
+            $assigned = $distribution->distribute((int) $this->activeSpecializationId, (int) $this->activeLevelId);
         } catch (InvalidArgumentException $e) {
             session()->flash('error', $e->getMessage());
 
@@ -133,8 +133,8 @@ class Index extends Component
 
     public function render()
     {
-        $distributionSummary = $this->activeDepartmentId && $this->activeLevelId
-            ? app(StudentSectionDistributionService::class)->summary((int) $this->activeDepartmentId, (int) $this->activeLevelId)
+        $distributionSummary = $this->activeSpecializationId && $this->activeLevelId
+            ? app(StudentSectionDistributionService::class)->summary((int) $this->activeSpecializationId, (int) $this->activeLevelId)
             : null;
 
         return view('livewire.admin.registration-fee.index', ['distributionSummary' => $distributionSummary])->extends('admin.layouts.app')->section('content');

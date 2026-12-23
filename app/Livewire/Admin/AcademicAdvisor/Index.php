@@ -141,15 +141,15 @@ class Index extends Component
                     $untransferredCount = 0;
 
                     foreach ($students as $student) {
-                        $departmentId = $student->section->department_id ?? null;
+                        $specializationId = $student->section->specialization_id ?? null;
 
                         $targetAdvisor = AcademicAdvisor::query()
                             ->where('is_active', true)
                             ->where('id', '!=', $advisor->id)
-                            ->whereHas('assignments', function ($query) use ($departmentId, $student) {
-                                $query->where(function ($q) use ($departmentId) {
-                                    $q->where('department_id', $departmentId)
-                                        ->orWhereNull('department_id');
+                            ->whereHas('assignments', function ($query) use ($specializationId, $student) {
+                                $query->where(function ($q) use ($specializationId) {
+                                    $q->where('specialization_id', $specializationId)
+                                        ->orWhereNull('specialization_id');
                                 })->where(function ($q) use ($student) {
                                     $q->where('section_id', $student->section_id)
                                         ->orWhereNull('section_id');
@@ -194,7 +194,7 @@ class Index extends Component
     public function render()
     {
         $advisors = AcademicAdvisor::query()
-            ->with(['assignments.department', 'assignments.section', 'assignments.level'])
+            ->with(['assignments.specialization', 'assignments.section', 'assignments.level'])
             ->when($this->search, function ($query) {
                 $query->where('name', 'like', '%'.$this->search.'%')
                     ->orWhere('username', 'like', '%'.$this->search.'%');

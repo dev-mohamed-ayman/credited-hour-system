@@ -23,7 +23,7 @@ beforeEach(function () {
 
     AcademicAdvisorAssignment::create([
         'academic_advisor_id' => $this->world['advisor']->id,
-        'department_id' => $this->world['department']->id,
+        'specialization_id' => $this->world['specialization']->id,
     ]);
 
     Permission::firstOrCreate(['name' => 'students.create', 'guard_name' => 'web']);
@@ -40,7 +40,7 @@ function quickStudentForm(array $overrides = []): \Livewire\Features\SupportTest
     $component = Livewire::test(Create::class)
         ->set('name', 'أحمد محمد علي')
         ->set('national_id', '30501011234577')
-        ->set('department_id', $world['department']->id)
+        ->set('specialization_id', $world['specialization']->id)
         ->set('section_id', $world['section']->id)
         ->set('level_id', $world['level']->id)
         ->set('certificate_type_id', test()->certificateType->id)

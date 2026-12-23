@@ -23,7 +23,7 @@ class StudentFinancialStatus extends Component
 
         $this->student = Student::where('username', 'like', '%'.$this->searchQuery.'%')
             ->orWhere('name', 'like', '%'.$this->searchQuery.'%')
-            ->with(['feeTickets' => fn ($q) => $q->orderByDesc('created_at')->with(['year', 'department', 'level', 'section'])])
+            ->with(['feeTickets' => fn ($q) => $q->orderByDesc('created_at')->with(['year', 'specialization', 'level', 'section'])])
             ->first();
 
         if (! $this->student) {
@@ -43,7 +43,7 @@ class StudentFinancialStatus extends Component
 
     public function selectStudent($studentId)
     {
-        $this->student = Student::with(['feeTickets' => fn ($q) => $q->orderByDesc('created_at')->with(['year', 'department', 'level', 'section'])])
+        $this->student = Student::with(['feeTickets' => fn ($q) => $q->orderByDesc('created_at')->with(['year', 'specialization', 'level', 'section'])])
             ->find($studentId);
 
         if (! $this->student) {

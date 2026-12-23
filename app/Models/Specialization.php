@@ -5,7 +5,7 @@ namespace App\Models;
 use App\Traits\HasDeletionGuards;
 use Illuminate\Database\Eloquent\Model;
 
-class Department extends Model
+class Specialization extends Model
 {
     use HasDeletionGuards;
 
@@ -14,7 +14,7 @@ class Department extends Model
 
     public function requirements()
     {
-        return $this->hasMany(DepartmentRequirement::class);
+        return $this->hasMany(SpecializationRequirement::class);
     }
 
     public function sections()

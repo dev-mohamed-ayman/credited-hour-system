@@ -5,6 +5,6 @@ namespace App\Exceptions;
 use RuntimeException;
 
 /**
- * Thrown when a department transfer request cannot be created or decided on.
+ * Thrown when a specialization transfer request cannot be created or decided on.
  */
 class TransferRequestException extends RuntimeException {}

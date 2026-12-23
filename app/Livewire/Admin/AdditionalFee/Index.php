@@ -4,9 +4,9 @@ namespace App\Livewire\Admin\AdditionalFee;
 
 use App\Enums\Semester;
 use App\Models\AdditionalFee;
-use App\Models\Department;
 use App\Models\Level;
 use App\Models\Section;
+use App\Models\Specialization;
 use App\Models\Year;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -27,7 +27,7 @@ class Index extends Component
 
     public $items = [];
 
-    public $selectedDepartments = [];
+    public $selectedSpecializations = [];
 
     public $selectedLevels = [];
 
@@ -65,7 +65,7 @@ class Index extends Component
         'is_one_time' => 'required|boolean',
         'items.*.name' => 'required|string|max:255',
         'items.*.amount' => 'required|numeric|min:0',
-        'selectedDepartments' => 'array',
+        'selectedSpecializations' => 'array',
         'selectedLevels' => 'array',
         'selectedSections' => 'array',
         'semester' => 'nullable|in:first,second,summer',
@@ -86,7 +86,7 @@ class Index extends Component
         $this->semester = Year::currentSemester()?->value;
 
         // Default to all selected
-        $this->selectedDepartments = Department::pluck('id')->map(fn ($id) => (string) $id)->toArray();
+        $this->selectedSpecializations = Specialization::pluck('id')->map(fn ($id) => (string) $id)->toArray();
         $this->selectedLevels = Level::pluck('id')->map(fn ($id) => (string) $id)->toArray();
         $this->selectedSections = Section::pluck('id')->map(fn ($id) => (string) $id)->toArray();
 
@@ -165,7 +165,7 @@ class Index extends Component
 
     public function edit($id)
     {
-        $fee = AdditionalFee::with(['departments', 'levels', 'sections', 'items', 'year'])->findOrFail($id);
+        $fee = AdditionalFee::with(['specializations', 'levels', 'sections', 'items', 'year'])->findOrFail($id);
 
         $this->editingFeeId = $fee->id;
         $this->name = $fee->name;
@@ -180,7 +180,7 @@ class Index extends Component
             'amount' => $item->amount,
         ])->toArray();
 
-        $this->selectedDepartments = $fee->departments->pluck('id')->map(fn ($id) => (string) $id)->toArray();
+        $this->selectedSpecializations = $fee->specializations->pluck('id')->map(fn ($id) => (string) $id)->toArray();
         $this->selectedLevels = $fee->levels->pluck('id')->map(fn ($id) => (string) $id)->toArray();
         $this->selectedSections = $fee->sections->pluck('id')->map(fn ($id) => (string) $id)->toArray();
 
@@ -226,7 +226,7 @@ class Index extends Component
             ]);
         }
 
-        $fee->departments()->sync($this->selectedDepartments);
+        $fee->specializations()->sync($this->selectedSpecializations);
         $fee->levels()->sync($this->selectedLevels);
         $fee->sections()->sync($this->selectedSections);
 
@@ -249,14 +249,14 @@ class Index extends Component
         $this->dispatch('success', 'تم حذف المصروف بنجاح.');
     }
 
-    public function selectAllDepartments()
+    public function selectAllSpecializations()
     {
-        $allIds = Department::pluck('id')->map(fn ($id) => (string) $id)->toArray();
+        $allIds = Specialization::pluck('id')->map(fn ($id) => (string) $id)->toArray();
 
-        if (count($this->selectedDepartments) === count($allIds)) {
-            $this->selectedDepartments = [];
+        if (count($this->selectedSpecializations) === count($allIds)) {
+            $this->selectedSpecializations = [];
         } else {
-            $this->selectedDepartments = $allIds;
+            $this->selectedSpecializations = $allIds;
         }
     }
 
@@ -285,7 +285,7 @@ class Index extends Component
     public function render()
     {
         return view('livewire.admin.additional-fee.index', [
-            'additionalFees' => AdditionalFee::with(['items', 'departments', 'levels', 'sections', 'year'])
+            'additionalFees' => AdditionalFee::with(['items', 'specializations', 'levels', 'sections', 'year'])
                 ->when($this->search, function ($query) {
                     $query->where('name', 'like', '%'.$this->search.'%');
                 })
@@ -297,7 +297,7 @@ class Index extends Component
                 })
                 ->orderBy($this->sortField, $this->sortDirection)
                 ->paginate($this->perPage),
-            'departments' => Department::all(),
+            'specializations' => Specialization::all(),
             'levels' => Level::all(),
             'sections' => Section::all(),
             'currentYear' => Year::current(),

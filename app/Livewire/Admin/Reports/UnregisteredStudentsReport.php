@@ -33,7 +33,7 @@ class UnregisteredStudentsReport extends TableReport
 
     protected function filters(): array
     {
-        return ['year', 'semester', 'level', 'department'];
+        return ['year', 'semester', 'level', 'specialization'];
     }
 
     protected function requiredFilters(): array
@@ -53,7 +53,7 @@ class UnregisteredStudentsReport extends TableReport
             'username' => 'كود الطالب',
             'name' => 'الاسم',
             'level' => 'الفرقة',
-            'department' => 'التخصص',
+            'specialization' => 'التخصص',
             'study_status' => 'حالة القيد',
             'status' => 'الحالة الدراسية',
             'phone' => 'رقم الموبايل',
@@ -65,7 +65,7 @@ class UnregisteredStudentsReport extends TableReport
     public function rows(): array
     {
         return $this->filterStudents(Student::query())
-            ->with(['level', 'section.department'])
+            ->with(['level', 'section.specialization'])
             ->when($this->studentStatus !== '', fn (Builder $q) => $q->where('students.status', $this->studentStatus))
             ->whereDoesntHave('registrations', fn (Builder $q) => $q
                 ->where('year_id', $this->yearId)
@@ -78,7 +78,7 @@ class UnregisteredStudentsReport extends TableReport
                 'username' => $student->username,
                 'name' => $student->name,
                 'level' => $student->level?->name,
-                'department' => $student->section?->department?->name,
+                'specialization' => $student->section?->specialization?->name,
                 'study_status' => $student->study_status?->label(),
                 'status' => $student->status?->label(),
                 'phone' => $student->phone,

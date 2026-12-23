@@ -52,7 +52,7 @@ class RegisteredCoursesReport extends TableReport
 
     protected function filters(): array
     {
-        return ['year', 'semester', 'level', 'department'];
+        return ['year', 'semester', 'level', 'specialization'];
     }
 
     protected function requiredFilters(): array
@@ -175,7 +175,7 @@ class RegisteredCoursesReport extends TableReport
         return Course::query()
             ->whereIn('id', $courseIds)
             ->where('level_id', $this->levelId)
-            ->when($this->departmentId, fn (Builder $q) => $q->where(fn (Builder $c) => $c->where('department_id', $this->departmentId)->orWhereNull('department_id')))
+            ->when($this->specializationId, fn (Builder $q) => $q->where(fn (Builder $c) => $c->where('specialization_id', $this->specializationId)->orWhereNull('specialization_id')))
             ->orderBy('code')
             ->get();
     }

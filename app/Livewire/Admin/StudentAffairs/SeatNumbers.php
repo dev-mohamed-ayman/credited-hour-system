@@ -3,10 +3,10 @@
 namespace App\Livewire\Admin\StudentAffairs;
 
 use App\Exceptions\ExamScheduleException;
-use App\Models\Department;
 use App\Models\ExamCommitteeStudent;
 use App\Models\Level;
 use App\Models\Section;
+use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\Year;
 use App\Services\ExamScheduleService;
@@ -14,7 +14,7 @@ use Livewire\Component;
 
 class SeatNumbers extends Component
 {
-    public $department_id = '';
+    public $specialization_id = '';
 
     public $section_id = '';
 
@@ -24,14 +24,14 @@ class SeatNumbers extends Component
 
     public $start_seat_number = '';
 
-    public $departments = [];
+    public $specializations = [];
 
     public $sections = [];
 
     public $levels = [];
 
     protected $rules = [
-        'department_id' => 'required',
+        'specialization_id' => 'required',
         'section_id' => 'required',
         'level_id' => 'required',
         'study_status' => 'nullable',
@@ -40,13 +40,13 @@ class SeatNumbers extends Component
 
     public function mount()
     {
-        $this->departments = Department::all();
+        $this->specializations = Specialization::all();
         $this->levels = Level::all();
     }
 
-    public function updatedDepartmentId($value)
+    public function updatedSpecializationId($value)
     {
-        $this->sections = Section::where('department_id', $value)->get();
+        $this->sections = Section::where('specialization_id', $value)->get();
         $this->section_id = '';
     }
 

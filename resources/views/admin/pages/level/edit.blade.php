@@ -72,7 +72,7 @@
                                             <span class="h6 mb-0">{{ $section->name }}</span>
                                         </span>
                                         <span class="custom-option-body">
-                                            <small class="text-muted">{{ $section->department->name }}</small>
+                                            <small class="text-muted">{{ $section->specialization->name }}</small>
                                         </span>
                                     </label>
                                 </div>

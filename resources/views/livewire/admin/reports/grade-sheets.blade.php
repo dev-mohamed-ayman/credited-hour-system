@@ -67,11 +67,11 @@
                     </select>
                 </div>
                 <div class="col-sm-6 col-lg-2">
-                    <label class="form-label small text-muted mb-1" for="sheet-department">التخصص</label>
-                    <select id="sheet-department" class="form-select" wire:model.live="departmentId">
+                    <label class="form-label small text-muted mb-1" for="sheet-specialization">التخصص</label>
+                    <select id="sheet-specialization" class="form-select" wire:model.live="specializationId">
                         <option value="">كل التخصصات</option>
-                        @foreach ($departments as $department)
-                            <option value="{{ $department->id }}">{{ $department->name }}</option>
+                        @foreach ($specializations as $specialization)
+                            <option value="{{ $specialization->id }}">{{ $specialization->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -101,14 +101,14 @@
             <div class="card mb-4 grade-sheet" wire:key="sheet-{{ $student->id }}">
                 <div class="card-body">
                     <div class="grade-sheet-print-title">
-                        <h6 class="mb-0">نتيجة امتحانات {{ $student->level?->name }} - {{ $student->section?->department?->name }} - للعام الدراسي {{ $year->year }}</h6>
+                        <h6 class="mb-0">نتيجة امتحانات {{ $student->level?->name }} - {{ $student->section?->specialization?->name }} - للعام الدراسي {{ $year->year }}</h6>
                     </div>
 
                     <div class="row g-3 mb-3">
                         <div class="col-6 col-md-3"><div class="info-label">اسم الطالب</div><div class="fw-semibold text-heading">{{ $student->name }}</div></div>
                         <div class="col-6 col-md-2"><div class="info-label">كود الطالب</div><div class="fw-semibold">{{ $student->username }}</div></div>
                         <div class="col-6 col-md-2"><div class="info-label">رقم الجلوس</div><div class="fw-semibold">{{ $student->seat_number ?: '—' }}</div></div>
-                        <div class="col-6 col-md-2"><div class="info-label">الفرقة / التخصص</div><div class="fw-semibold">{{ $student->level?->name }} · {{ $student->section?->department?->name }}</div></div>
+                        <div class="col-6 col-md-2"><div class="info-label">الفرقة / التخصص</div><div class="fw-semibold">{{ $student->level?->name }} · {{ $student->section?->specialization?->name }}</div></div>
                         <div class="col-6 col-md-3"><div class="info-label">التربية العسكرية</div><div class="fw-semibold">{{ $student->military_education_passed ? 'مجتاز' : 'غير مجتاز' }}</div></div>
                     </div>
 

@@ -13,7 +13,7 @@ class FinanceController extends Controller
         abort_unless(auth()->user()->canAny(['finance.view', 'fee_issuance.print_ticket', 'fee_issuance.issue']), 403);
 
         $ticketNumbers = explode(',', $request->tickets);
-        $tickets = StudentFeeTicket::with('student.level', 'student.section.department', 'year', 'discountUsages.discount')
+        $tickets = StudentFeeTicket::with('student.level', 'student.section.specialization', 'year', 'discountUsages.discount')
             ->whereIn('ticket_number', $ticketNumbers)
             ->orderBy('ticket_number')
             ->get();

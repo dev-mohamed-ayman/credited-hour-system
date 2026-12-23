@@ -20,10 +20,10 @@ class Show extends Component
         abort_unless(auth()->user()->can('student_transfers.view'), 403);
 
         $this->transferRequest = $transferRequest->load([
-            'student.section.department',
+            'student.section.specialization',
             'student.level',
-            'fromDepartment', 'fromSection', 'fromLevel',
-            'toDepartment', 'toSection', 'toLevel',
+            'fromSpecialization', 'fromSection', 'fromLevel',
+            'toSpecialization', 'toSection', 'toLevel',
             'year', 'createdByUser', 'decidedByUser',
         ]);
     }

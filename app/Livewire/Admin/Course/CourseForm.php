@@ -3,9 +3,9 @@
 namespace App\Livewire\Admin\Course;
 
 use App\Models\Course;
-use App\Models\Department;
 use App\Models\Level;
 use App\Models\Section;
+use App\Models\Specialization;
 use App\Services\CoursePrerequisiteValidator;
 use Illuminate\Support\Collection;
 use Livewire\Component;
@@ -22,7 +22,7 @@ class CourseForm extends Component
 
     public $hours = '';
 
-    public $department_id = '';
+    public $specialization_id = '';
 
     public $level_id = '';
 
@@ -36,7 +36,7 @@ class CourseForm extends Component
 
     public $is_selected = false;
 
-    public Collection $departments;
+    public Collection $specializations;
 
     public Collection $sections;
 
@@ -50,7 +50,7 @@ class CourseForm extends Component
             'name' => 'required|string|max:255',
             'code_suffix' => 'required|string|max:20',
             'hours' => 'required|integer|min:1|max:10',
-            'department_id' => 'required|exists:departments,id',
+            'specialization_id' => 'required|exists:specializations,id',
             'level_id' => 'required|exists:levels,id',
             'semester' => 'required|string|in:الأول,الثاني,الصيفي',
             'section_ids' => 'required|array|min:1',
@@ -66,8 +66,8 @@ class CourseForm extends Component
         'name.required' => 'اسم المادة مطلوب',
         'code_suffix.required' => 'كود المادة مطلوب',
         'hours.required' => 'عدد الساعات مطلوب',
-        'department_id.required' => 'يجب اختيار التخصص',
-        'department_id.exists' => 'التخصص المختار غير موجود',
+        'specialization_id.required' => 'يجب اختيار التخصص',
+        'specialization_id.exists' => 'التخصص المختار غير موجود',
         'level_id.required' => 'يجب اختيار الفرقة الدراسية',
         'semester.required' => 'يجب اختيار الفصل الدراسي',
         'section_ids.required' => 'يجب اختيار شعبة واحدة على الأقل',
@@ -76,7 +76,7 @@ class CourseForm extends Component
 
     public function mount(?Course $course = null)
     {
-        $this->departments = Department::all();
+        $this->specializations = Specialization::all();
         $this->levels = Level::orderBy('id')->get();
         $this->sections = collect();
         $this->availablePrerequisites = collect();
@@ -85,7 +85,7 @@ class CourseForm extends Component
             $this->course = $course;
             $this->name = $course->name;
             $this->hours = $course->hours;
-            $this->department_id = $course->department_id;
+            $this->specialization_id = $course->specialization_id;
             $this->level_id = $course->level_id;
             $this->semester = $course->semester;
             $this->is_active = $course->is_active;
@@ -93,7 +93,7 @@ class CourseForm extends Component
             $this->section_ids = $course->sections->pluck('id')->toArray();
             $this->prerequisite_ids = $course->prerequisites->pluck('id')->toArray();
 
-            $this->updatedDepartmentId($this->department_id);
+            $this->updatedSpecializationId($this->specialization_id);
 
             if ($this->code_prefix && str_starts_with($course->code, $this->code_prefix)) {
                 $this->code_suffix = substr($course->code, strlen($this->code_prefix));
@@ -105,12 +105,12 @@ class CourseForm extends Component
         $this->loadAvailablePrerequisites();
     }
 
-    public function updatedDepartmentId($value)
+    public function updatedSpecializationId($value)
     {
         if ($value) {
-            $this->sections = Section::where('department_id', $value)->get();
-            $department = Department::find($value);
-            $this->code_prefix = $department->course_code ?? '';
+            $this->sections = Section::where('specialization_id', $value)->get();
+            $specialization = Specialization::find($value);
+            $this->code_prefix = $specialization->course_code ?? '';
         } else {
             $this->sections = collect();
             $this->code_prefix = '';
@@ -127,7 +127,7 @@ class CourseForm extends Component
     public function loadAvailablePrerequisites(): void
     {
         $allCourses = Course::query()
-            ->when($this->department_id, fn ($query) => $query->where('department_id', $this->department_id))
+            ->when($this->specialization_id, fn ($query) => $query->where('specialization_id', $this->specialization_id))
             ->orderBy('name')
             ->get();
 

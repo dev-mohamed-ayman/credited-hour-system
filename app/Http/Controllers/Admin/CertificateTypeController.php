@@ -14,7 +14,7 @@ class CertificateTypeController extends Controller
     {
         abort_unless(auth()->user()->can('certificate_types.view'), 403);
 
-        $certificateTypes = CertificateType::with(['requirements.department', 'sections.department'])->latest()->get();
+        $certificateTypes = CertificateType::with(['requirements.specialization', 'sections.specialization'])->latest()->get();
 
         return view('admin.pages.certificate-type.index', compact('certificateTypes'));
     }
@@ -23,8 +23,8 @@ class CertificateTypeController extends Controller
     {
         abort_unless(auth()->user()->can('certificate_types.create'), 403);
 
-        $requirements = \App\Models\DepartmentRequirement::with('department')->get();
-        $sections = Section::with('department')->get();
+        $requirements = \App\Models\SpecializationRequirement::with('specialization')->get();
+        $sections = Section::with('specialization')->get();
 
         return view('admin.pages.certificate-type.create', compact('requirements', 'sections'));
     }
@@ -46,8 +46,8 @@ class CertificateTypeController extends Controller
         abort_unless(auth()->user()->can('certificate_types.edit'), 403);
 
         $certificateType->load(['requirements', 'sections']);
-        $requirements = \App\Models\DepartmentRequirement::with('department')->get();
-        $sections = Section::with('department')->get();
+        $requirements = \App\Models\SpecializationRequirement::with('specialization')->get();
+        $sections = Section::with('specialization')->get();
 
         return view('admin.pages.certificate-type.edit', compact('certificateType', 'requirements', 'sections'));
     }

@@ -16,10 +16,10 @@
             <div class="row g-3">
                 <div class="col-md-3">
                     <label class="form-label">التخصص</label>
-                    <select wire:model.live="department_id" class="form-select">
+                    <select wire:model.live="specialization_id" class="form-select">
                         <option value="">كل التخصصات</option>
-                        @foreach($departments as $department)
-                            <option value="{{ $department->id }}">{{ $department->name }}</option>
+                        @foreach($specializations as $specialization)
+                            <option value="{{ $specialization->id }}">{{ $specialization->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -52,7 +52,7 @@
     @if($selectedCourse)
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <h5 class="mb-0">جلسات: {{ $selectedCourse->name }} — {{ $selectedCourse->department->name }} — {{ $selectedCourse->level->name }} — الترم {{ $selectedCourse->semester }}</h5>
+                <h5 class="mb-0">جلسات: {{ $selectedCourse->name }} — {{ $selectedCourse->specialization->name }} — {{ $selectedCourse->level->name }} — الترم {{ $selectedCourse->semester }}</h5>
                 <div class="d-flex gap-2">
                     <a href="{{ route('lecture-schedules.grid', $selectedCourse) }}" class="btn btn-label-info btn-sm">
                         <i class="fa-solid fa-table-cells me-1"></i> الجدول الأسبوعي

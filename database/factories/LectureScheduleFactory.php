@@ -4,9 +4,9 @@ namespace Database\Factories;
 
 use App\Enums\DayOfWeek;
 use App\Models\Course;
-use App\Models\Department;
 use App\Models\LectureSchedule;
 use App\Models\Level;
+use App\Models\Specialization;
 use App\Models\Venue;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -46,7 +46,7 @@ class LectureScheduleFactory extends Factory
 
     private function resolveCourse(): Course
     {
-        $department = Department::firstOrCreate(
+        $specialization = Specialization::firstOrCreate(
             ['code' => 'SCHED-DEPT'],
             ['name' => 'تخصص تجريبي للجدولة'],
         );
@@ -59,7 +59,7 @@ class LectureScheduleFactory extends Factory
             'hours' => 3,
             'is_selected' => false,
             'is_active' => true,
-            'department_id' => $department->id,
+            'specialization_id' => $specialization->id,
             'level_id' => $level->id,
             'semester' => 'الأول',
         ]);

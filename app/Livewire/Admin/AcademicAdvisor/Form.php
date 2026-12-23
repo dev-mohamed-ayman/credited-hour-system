@@ -3,9 +3,9 @@
 namespace App\Livewire\Admin\AcademicAdvisor;
 
 use App\Models\AcademicAdvisor;
-use App\Models\Department;
 use App\Models\Level;
 use App\Models\Section;
+use App\Models\Specialization;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -27,7 +27,7 @@ class Form extends Component
 
     public $assignments = [];
 
-    public $selectedDepartments = [];
+    public $selectedSpecializations = [];
 
     public $selectedSections = [];
 
@@ -41,30 +41,30 @@ class Form extends Component
             $this->username = $advisor->username;
             $this->max_students = $advisor->max_students;
 
-            $this->selectedDepartments = $advisor->assignments->pluck('department_id')->unique()->map(fn ($id) => $id ?? 'all')->toArray();
+            $this->selectedSpecializations = $advisor->assignments->pluck('specialization_id')->unique()->map(fn ($id) => $id ?? 'all')->toArray();
             $this->selectedSections = $advisor->assignments->pluck('section_id')->unique()->map(fn ($id) => $id ?? 'all')->toArray();
             $this->selectedLevels = $advisor->assignments->pluck('level_id')->unique()->map(fn ($id) => $id ?? 'all')->toArray();
         } else {
-            $this->selectedDepartments = [];
+            $this->selectedSpecializations = [];
             $this->selectedSections = [];
             $this->selectedLevels = [];
         }
     }
 
     #[Computed]
-    public function departments()
+    public function specializations()
     {
-        return Department::all();
+        return Specialization::all();
     }
 
     #[Computed]
     public function availableSections()
     {
-        if (in_array('all', $this->selectedDepartments)) {
+        if (in_array('all', $this->selectedSpecializations)) {
             return Section::all();
         }
 
-        return Section::whereIn('department_id', $this->selectedDepartments)->get();
+        return Section::whereIn('specialization_id', $this->selectedSpecializations)->get();
     }
 
     #[Computed]
@@ -79,12 +79,12 @@ class Form extends Component
         })->get();
     }
 
-    public function updatedSelectedDepartments()
+    public function updatedSelectedSpecializations()
     {
-        if (end($this->selectedDepartments) === 'all') {
-            $this->selectedDepartments = ['all'];
-        } elseif (in_array('all', $this->selectedDepartments)) {
-            $this->selectedDepartments = array_values(array_filter($this->selectedDepartments, fn ($v) => $v !== 'all'));
+        if (end($this->selectedSpecializations) === 'all') {
+            $this->selectedSpecializations = ['all'];
+        } elseif (in_array('all', $this->selectedSpecializations)) {
+            $this->selectedSpecializations = array_values(array_filter($this->selectedSpecializations, fn ($v) => $v !== 'all'));
         }
         $this->selectedSections = [];
         $this->selectedLevels = [];
@@ -116,7 +116,7 @@ class Form extends Component
             'username' => 'required|string|max:255|not_regex:/@/|unique:instructors,username|unique:academic_advisors,username,'.($this->advisor?->id ?? 'NULL'),
             'password' => $this->advisor ? 'nullable|string|min:6' : 'required|string|min:6',
             'max_students' => 'required|integer|min:0',
-            'selectedDepartments' => 'required|array|min:1',
+            'selectedSpecializations' => 'required|array|min:1',
             'selectedSections' => 'required|array|min:1',
             'selectedLevels' => 'required|array|min:1',
         ], [
@@ -139,15 +139,15 @@ class Form extends Component
 
         $advisor->assignments()->delete();
 
-        $departments = in_array('all', $this->selectedDepartments) ? [null] : $this->selectedDepartments;
+        $specializations = in_array('all', $this->selectedSpecializations) ? [null] : $this->selectedSpecializations;
         $sections = in_array('all', $this->selectedSections) ? [null] : $this->selectedSections;
         $levels = in_array('all', $this->selectedLevels) ? [null] : $this->selectedLevels;
 
-        foreach ($departments as $deptId) {
+        foreach ($specializations as $deptId) {
             foreach ($sections as $sectId) {
                 foreach ($levels as $lvlId) {
                     $advisor->assignments()->create([
-                        'department_id' => $deptId,
+                        'specialization_id' => $deptId,
                         'section_id' => $sectId,
                         'level_id' => $lvlId,
                     ]);

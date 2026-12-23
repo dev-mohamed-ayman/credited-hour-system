@@ -4,9 +4,9 @@ use App\Enums\DayOfWeek;
 use App\Enums\SemesterStatus;
 use App\Exceptions\LectureScheduleConflictException;
 use App\Models\Course;
-use App\Models\Department;
 use App\Models\LectureSchedule;
 use App\Models\Section;
+use App\Models\Specialization;
 use App\Models\Year;
 use App\Services\LectureScheduleService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -22,7 +22,7 @@ function siblingCourse(array $world, string $code, string $name, string $semeste
 {
     return Course::create([
         'code' => $code, 'name' => $name, 'hours' => 3, 'is_selected' => false, 'is_active' => true,
-        'department_id' => $world['department']->id, 'level_id' => $world['level']->id, 'semester' => $semester,
+        'specialization_id' => $world['specialization']->id, 'level_id' => $world['level']->id, 'semester' => $semester,
     ]);
 }
 
@@ -101,20 +101,20 @@ test('disjoint section ranges may attend overlapping sessions in different venue
     expect($allowed->exists)->toBeTrue();
 });
 
-test('same section numbers in another department never clash', function () {
+test('same section numbers in another specialization never clash', function () {
     $world = schedulingWorld();
     $otherVenue = \App\Models\Venue::factory()->create(['name' => 'مدرج ب', 'capacity' => 300]);
 
     createSessionViaService($world, 1, 3);
 
-    $otherDepartment = Department::create(['name' => 'إدارة أعمال', 'code' => 'BUS-'.uniqid()]);
+    $otherSpecialization = Specialization::create(['name' => 'إدارة أعمال', 'code' => 'BUS-'.uniqid()]);
     $otherWorld = array_merge($world, [
-        'section' => Section::create(['name' => 'شعبة الإدارة', 'department_id' => $otherDepartment->id]),
+        'section' => Section::create(['name' => 'شعبة الإدارة', 'specialization_id' => $otherSpecialization->id]),
     ]);
     seedSectionStudents(1, 3, $otherWorld);
 
     $otherCourse = siblingCourse($world, 'BUS-A', 'إدارة');
-    $otherCourse->update(['department_id' => $otherDepartment->id]);
+    $otherCourse->update(['specialization_id' => $otherSpecialization->id]);
 
     $allowed = conflictService()->create($otherCourse, [
         'venue_id' => $otherVenue->id,
@@ -125,7 +125,7 @@ test('same section numbers in another department never clash', function () {
     ]);
 
     expect($allowed->exists)->toBeTrue()
-        ->and(Department::count())->toBe(2);
+        ->and(Specialization::count())->toBe(2);
 });
 
 test('non-contiguous sections sharing a number clash while disjoint picks do not', function () {

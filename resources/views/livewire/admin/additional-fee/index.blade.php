@@ -145,7 +145,7 @@
                                         <h6 class="fw-bold mb-0">تخصيص المصروف (Targeting)</h6>
                                     </div>
                                     <div class="row g-4">
-                                        {{-- Departments --}}
+                                        {{-- Specializations --}}
                                         <div class="col-md-4">
                                             <div class="card h-100 border shadow-none bg-light-subtle">
                                                 <div
@@ -153,17 +153,17 @@
                                                     <span class="fw-medium text-dark"><i
                                                             class="ti tabler-layout-grid me-2 text-primary"></i>التخصصات</span>
                                                     <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2"
-                                                        wire:click="selectAllDepartments">
-                                                        {{ count($selectedDepartments) === count($departments) ? 'إلغاء التحديد' : 'تحديد الكل' }}
+                                                        wire:click="selectAllSpecializations">
+                                                        {{ count($selectedSpecializations) === count($specializations) ? 'إلغاء التحديد' : 'تحديد الكل' }}
                                                     </button>
                                                 </div>
                                                 <div class="card-body p-3" style="max-height: 250px; overflow-y: auto;">
                                                     <div class="d-flex flex-wrap gap-2">
-                                                        @foreach($departments as $dept)
+                                                        @foreach($specializations as $dept)
                                                             <div class="target-item">
                                                                 <input type="checkbox" class="btn-check"
                                                                     id="dept_{{ $dept->id }}" value="{{ $dept->id }}"
-                                                                    wire:model="selectedDepartments">
+                                                                    wire:model="selectedSpecializations">
                                                                 <label
                                                                     class="btn btn-outline-secondary btn-sm rounded-pill px-3"
                                                                     for="dept_{{ $dept->id }}">
@@ -387,7 +387,7 @@
                                                         </td>
                                                         <td>
                                                             <small class="text-muted">
-                                                                أقسام: {{ $fee->departments->count() }} |
+                                                                تخصصات: {{ $fee->specializations->count() }} |
                                                                 فرق: {{ $fee->levels->count() }} |
                                                                 شعب: {{ $fee->sections->count() }}
                                                             </small>

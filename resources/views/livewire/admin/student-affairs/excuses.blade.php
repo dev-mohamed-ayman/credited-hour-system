@@ -29,7 +29,7 @@
             <div class="card-header d-flex flex-wrap justify-content-between gap-2">
                 <h5 class="mb-0">{{ $student->name }} <span class="text-muted small">({{ $student->username }})</span></h5>
                 <div class="small text-muted">
-                    {{ $student->section?->department?->name }} — {{ $student->level?->name }} — الحالة: {{ $student->status?->label() ?? '—' }}
+                    {{ $student->section?->specialization?->name }} — {{ $student->level?->name }} — الحالة: {{ $student->status?->label() ?? '—' }}
                 </div>
             </div>
 

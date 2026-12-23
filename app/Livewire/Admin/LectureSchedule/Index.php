@@ -3,9 +3,9 @@
 namespace App\Livewire\Admin\LectureSchedule;
 
 use App\Models\Course;
-use App\Models\Department;
 use App\Models\LectureSchedule;
 use App\Models\Level;
+use App\Models\Specialization;
 use App\Models\Year;
 use App\Services\LectureScheduleService;
 use App\Support\CourseSemesterMapper;
@@ -14,7 +14,7 @@ use Livewire\Component;
 
 class Index extends Component
 {
-    public $department_id = '';
+    public $specialization_id = '';
 
     public $level_id = '';
 
@@ -37,7 +37,7 @@ class Index extends Component
         }
     }
 
-    public function updatedDepartmentId(): void
+    public function updatedSpecializationId(): void
     {
         $this->reset('level_id', 'course_id');
     }
@@ -60,8 +60,8 @@ class Index extends Component
     public function render()
     {
         $courses = Course::query()
-            ->with(['department', 'level'])
-            ->when($this->department_id, fn ($query) => $query->where('department_id', $this->department_id))
+            ->with(['specialization', 'level'])
+            ->when($this->specialization_id, fn ($query) => $query->where('specialization_id', $this->specialization_id))
             ->when($this->level_id, fn ($query) => $query->where('level_id', $this->level_id))
             ->when($this->semester, fn ($query) => $query->where('semester', $this->semester))
             ->orderBy('name')
@@ -80,7 +80,7 @@ class Index extends Component
                 ->values();
 
             $service = app(LectureScheduleService::class);
-            $studentsPerSection = $sessions->isEmpty() ? [] : $service->distribution->studentsCountPerSection($selectedCourse->department_id, $selectedCourse->level_id);
+            $studentsPerSection = $sessions->isEmpty() ? [] : $service->distribution->studentsCountPerSection($selectedCourse->specialization_id, $selectedCourse->level_id);
 
             foreach ($sessions as $session) {
                 $total = array_sum(array_map(
@@ -98,7 +98,7 @@ class Index extends Component
 
         return view('livewire.admin.lecture-schedule.index', [
             'courses' => $courses,
-            'departments' => Department::all(),
+            'specializations' => Specialization::all(),
             'levels' => Level::orderBy('id')->get(),
             'currentYear' => Year::current(),
             'selectedCourse' => $selectedCourse,

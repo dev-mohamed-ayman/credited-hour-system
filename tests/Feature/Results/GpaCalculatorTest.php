@@ -23,7 +23,7 @@ function gpaCourse(array $world, string $code, int $hours): Course
 {
     return Course::create([
         'code' => $code, 'name' => 'مادة '.$code, 'hours' => $hours, 'is_selected' => false, 'is_active' => true,
-        'department_id' => $world['department']->id, 'level_id' => $world['level']->id, 'semester' => 'الأول',
+        'specialization_id' => $world['specialization']->id, 'level_id' => $world['level']->id, 'semester' => 'الأول',
     ]);
 }
 

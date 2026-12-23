@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 
 /**
  * Base of reports built from the courses students hold in a term, grouped by course.
- * Level and department filter the course itself.
+ * Level and specialization filter the course itself.
  */
 abstract class CourseTermReport extends TableReport
 {
@@ -20,7 +20,7 @@ abstract class CourseTermReport extends TableReport
 
     protected function filters(): array
     {
-        return ['year', 'semester', 'level', 'department'];
+        return ['year', 'semester', 'level', 'specialization'];
     }
 
     protected function requiredFilters(): array
@@ -36,7 +36,7 @@ abstract class CourseTermReport extends TableReport
     protected function enrollmentsByCourse(): Collection
     {
         return $this->enrollmentsCache ??= RegistrationCourse::query()
-            ->with(['course.level', 'course.department', 'grade', 'registration'])
+            ->with(['course.level', 'course.specialization', 'grade', 'registration'])
             ->whereHas('registration', fn (Builder $q) => $q
                 ->where('year_id', $this->yearId)
                 ->where('semester', $this->selectedSemester()?->value)
@@ -44,7 +44,7 @@ abstract class CourseTermReport extends TableReport
                 ->whereHas('student'))
             ->whereHas('course', fn (Builder $q) => $q
                 ->when($this->levelId, fn (Builder $c) => $c->where('level_id', $this->levelId))
-                ->when($this->departmentId, fn (Builder $c) => $c->where('department_id', $this->departmentId)))
+                ->when($this->specializationId, fn (Builder $c) => $c->where('specialization_id', $this->specializationId)))
             ->get()
             ->groupBy('course_id')
             ->sortBy(fn (Collection $enrollments) => $enrollments->first()->course?->code);
@@ -63,7 +63,7 @@ abstract class CourseTermReport extends TableReport
             'code' => $course?->code,
             'course' => $course?->name,
             'level' => $course?->level?->name,
-            'department' => $course?->department?->name ?? 'عام',
+            'specialization' => $course?->specialization?->name ?? 'عام',
         ];
     }
 

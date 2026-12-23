@@ -19,13 +19,13 @@
             </div>
             <div class="col-md-2">
                 <label class="form-label fw-bold">التخصص</label>
-                <select class="form-select" wire:model.live="departmentId">
+                <select class="form-select" wire:model.live="specializationId">
                     <option value="">الكل</option>
-                    @foreach($departments as $department)
-                        <option value="{{ $department->id }}">{{ $department->name }}</option>
+                    @foreach($specializations as $specialization)
+                        <option value="{{ $specialization->id }}">{{ $specialization->name }}</option>
                     @endforeach
                 </select>
-                @error('departmentId')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                @error('specializationId')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-2">
                 <label class="form-label fw-bold">الشعبة</label>

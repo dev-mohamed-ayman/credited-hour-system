@@ -85,7 +85,7 @@
                                         <input type="checkbox" class="form-check-input mt-0" value="{{ $course->id }}" wire:model.live="courseIds">
                                         <span class="badge bg-label-primary">{{ $course->code }}</span>
                                         <span class="flex-grow-1">{{ $course->name }}</span>
-                                        <small class="text-muted text-nowrap d-none d-md-inline">{{ $course->department?->name }}{{ $course->level ? ' · '.$course->level->name : '' }}</small>
+                                        <small class="text-muted text-nowrap d-none d-md-inline">{{ $course->specialization?->name }}{{ $course->level ? ' · '.$course->level->name : '' }}</small>
                                     </label>
                                 @empty
                                     <div class="text-center text-muted py-5">لا توجد مواد مطابقة</div>

@@ -341,7 +341,7 @@ class ResultUploadService
             ...self::INFO_HEADERS,
         ]));
 
-        $this->enrollments($course, $year, $semester, ['registration.student.level', 'registration.student.section.department'])
+        $this->enrollments($course, $year, $semester, ['registration.student.level', 'registration.student.section.specialization'])
             ->sortKeys()
             ->each(function (RegistrationCourse $enrollment, string $code) use ($writer, $seats) {
                 $student = $enrollment->registration->student;
@@ -354,7 +354,7 @@ class ResultUploadService
                     ...($hasUploadedResult ? $this->uploadedMarks($enrollment) : [null, null, null, null, null]),
                     $student->name,
                     $student->level?->name,
-                    $student->section?->department?->name,
+                    $student->section?->specialization?->name,
                     $enrollment->registration->status?->label(),
                 ]));
             });

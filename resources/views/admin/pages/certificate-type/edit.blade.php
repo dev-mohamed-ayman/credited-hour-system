@@ -27,7 +27,7 @@
                     @enderror
                 </div>
                 <div class="col-12 mb-4">
-                    <label class="form-label d-block mb-3">متطلبات الأقسام المتاحة</label>
+                    <label class="form-label d-block mb-3">متطلبات التخصصات المتاحة</label>
                     <div class="row g-3">
                         @foreach($requirements as $requirement)
                             <div class="col-md-4 col-sm-6">
@@ -42,7 +42,7 @@
                                             <span class="badge bg-label-primary">{{ $requirement->min_score }}</span>
                                         </span>
                                         <span class="custom-option-body">
-                                            <small class="text-muted">القسم: {{ $requirement->department->name }}</small>
+                                            <small class="text-muted">التخصص: {{ $requirement->specialization->name }}</small>
                                         </span>
                                     </label>
                                 </div>
@@ -69,7 +69,7 @@
                                             <span class="h6 mb-0">{{ $section->name }}</span>
                                         </span>
                                         <span class="custom-option-body">
-                                            <small class="text-muted">القسم: {{ $section->department->name }}</small>
+                                            <small class="text-muted">التخصص: {{ $section->specialization->name }}</small>
                                         </span>
                                     </label>
                                 </div>

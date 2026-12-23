@@ -4,9 +4,9 @@ namespace App\Livewire\Admin\Reports;
 
 use App\Enums\RegistrationStatus;
 use App\Enums\Semester;
-use App\Models\Department;
 use App\Models\Level;
 use App\Models\Registration;
+use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\Year;
 use App\Services\GpaCalculator;
@@ -34,7 +34,7 @@ class GradeSheets extends Component
     public ?int $levelId = null;
 
     #[Url(except: null)]
-    public ?int $departmentId = null;
+    public ?int $specializationId = null;
 
     #[Url(except: '')]
     public string $semester = '';
@@ -67,7 +67,7 @@ class GradeSheets extends Component
             'students' => $students,
             'years' => Year::query()->latest('id')->get(),
             'levels' => Level::query()->orderBy('id')->get(),
-            'departments' => Department::query()->orderBy('name')->get(),
+            'specializations' => Specialization::query()->orderBy('name')->get(),
             'canPrint' => auth()->user()->can('reports.export'),
         ])
             ->extends('admin.layouts.app')
@@ -83,7 +83,7 @@ class GradeSheets extends Component
 
         return Student::query()
             ->where('students.level_id', $this->levelId)
-            ->when($this->departmentId, fn (Builder $q) => $q->whereHas('section', fn (Builder $s) => $s->where('department_id', $this->departmentId)))
+            ->when($this->specializationId, fn (Builder $q) => $q->whereHas('section', fn (Builder $s) => $s->where('specialization_id', $this->specializationId)))
             ->when($this->search !== '', fn (Builder $q) => $q->where(fn (Builder $s) => $s
                 ->where('students.username', 'like', '%'.$this->search.'%')
                 ->orWhere('students.name', 'like', '%'.$this->search.'%')
@@ -93,7 +93,7 @@ class GradeSheets extends Component
                 ->whereIn('semester', $semesters)
                 ->whereNotIn('status', [RegistrationStatus::REJECTED->value, RegistrationStatus::CANCELLED->value]))
             ->with([
-                'level', 'section.department',
+                'level', 'section.specialization',
                 'transferEquivalencies' => fn ($query) => $query->with(['course', 'grade']),
                 'registrations' => fn ($query) => $query
                     ->whereNotIn('status', [RegistrationStatus::REJECTED->value, RegistrationStatus::CANCELLED->value])

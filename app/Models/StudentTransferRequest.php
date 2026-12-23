@@ -14,10 +14,10 @@ class StudentTransferRequest extends Model
 
     protected $fillable = [
         'student_id',
-        'from_department_id',
+        'from_specialization_id',
         'from_section_id',
         'from_level_id',
-        'to_department_id',
+        'to_specialization_id',
         'to_section_id',
         'to_level_id',
         'year_id',
@@ -58,9 +58,9 @@ class StudentTransferRequest extends Model
         return $this->belongsTo(Student::class);
     }
 
-    public function fromDepartment(): BelongsTo
+    public function fromSpecialization(): BelongsTo
     {
-        return $this->belongsTo(Department::class, 'from_department_id');
+        return $this->belongsTo(Specialization::class, 'from_specialization_id');
     }
 
     public function fromSection(): BelongsTo
@@ -73,9 +73,9 @@ class StudentTransferRequest extends Model
         return $this->belongsTo(Level::class, 'from_level_id');
     }
 
-    public function toDepartment(): BelongsTo
+    public function toSpecialization(): BelongsTo
     {
-        return $this->belongsTo(Department::class, 'to_department_id');
+        return $this->belongsTo(Specialization::class, 'to_specialization_id');
     }
 
     public function toSection(): BelongsTo

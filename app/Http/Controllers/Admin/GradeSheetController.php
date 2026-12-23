@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\Semester;
 use App\Http\Controllers\Controller;
-use App\Models\Department;
 use App\Models\Level;
 use App\Models\Setting;
+use App\Models\Specialization;
 use App\Models\Year;
 use App\Services\GradeSheetService;
 use App\Support\PrintBatch;
@@ -24,7 +24,7 @@ class GradeSheetController extends Controller
         return view('admin.pages.results.grade_sheets_index', [
             'years' => Year::query()->orderByDesc('year')->get(),
             'semesters' => Semester::cases(),
-            'departments' => Department::query()->orderBy('name')->get(),
+            'specializations' => Specialization::query()->orderBy('name')->get(),
             'levels' => Level::query()->orderBy('id')->get(),
             'currentYearId' => Year::current()?->id,
         ]);
@@ -35,7 +35,7 @@ class GradeSheetController extends Controller
         $data = $request->validate([
             'year_id' => ['required', 'exists:years,id'],
             'semester' => ['nullable', Rule::enum(Semester::class)],
-            'department_id' => ['nullable', 'exists:departments,id'],
+            'specialization_id' => ['nullable', 'exists:specializations,id'],
             'level_id' => ['nullable', 'exists:levels,id'],
             'student_code' => ['nullable', 'string', 'max:50'],
         ], [
@@ -49,7 +49,7 @@ class GradeSheetController extends Controller
         $students = $sheets->students(
             $year,
             $semester,
-            isset($data['department_id']) ? (int) $data['department_id'] : null,
+            isset($data['specialization_id']) ? (int) $data['specialization_id'] : null,
             isset($data['level_id']) ? (int) $data['level_id'] : null,
             $data['student_code'] ?? null,
         );

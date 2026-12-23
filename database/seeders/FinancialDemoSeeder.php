@@ -14,7 +14,6 @@ use App\Models\AdditionalFee;
 use App\Models\CertificateType;
 use App\Models\Course;
 use App\Models\DailyPaymentDateTime;
-use App\Models\Department;
 use App\Models\FeeTemplate;
 use App\Models\Grade;
 use App\Models\Level;
@@ -23,6 +22,7 @@ use App\Models\RegistrationCourse;
 use App\Models\RegistrationFee;
 use App\Models\Section;
 use App\Models\Setting;
+use App\Models\Specialization;
 use App\Models\Student;
 use App\Models\StudentDiscount;
 use App\Models\StudentFeeTicket;
@@ -40,7 +40,7 @@ use Illuminate\Support\Facades\Hash;
  * Layers a finance-heavy walkthrough on top of DemoDataSeeder: every wallet-report
  * scenario gets at least one dedicated student — fully paid, partially paid with a
  * discount, never paid, full-discount zero payment, cancelled noise, cross-year and
- * cross-semester tickets, a second department, cash/visa/mixed payments spread over
+ * cross-semester tickets, a second specialization, cash/visa/mixed payments spread over
  * several treasury days, ministerial receipts, and live wallet movements (deposits,
  * registration withdrawals, refunds).
  *
@@ -118,17 +118,17 @@ class FinancialDemoSeeder extends Seeder
     {
         $levels = Level::query()->orderBy('id')->get();
 
-        $accounting = Department::firstOrCreate(
+        $accounting = Specialization::firstOrCreate(
             ['code' => 'ACC'],
             ['name' => 'محاسبة', 'course_code' => 'ACC']
         );
 
         Section::firstOrCreate(
-            ['name' => 'شعبة محاسبة 1', 'department_id' => $accounting->id]
+            ['name' => 'شعبة محاسبة 1', 'specialization_id' => $accounting->id]
         );
 
         RegistrationFee::updateOrCreate(
-            ['department_id' => $accounting->id, 'level_id' => $levels->first()->id],
+            ['specialization_id' => $accounting->id, 'level_id' => $levels->first()->id],
             [
                 'hour_payment' => 200,
                 'ministerial_payment' => 600,
@@ -214,9 +214,9 @@ class FinancialDemoSeeder extends Seeder
             ['FS250108', 'هند رامي', 'female', 'محاسبة', 'freshman', 'registered', null],
         ];
 
-        foreach ($specs as [$username, $name, $gender, $departmentName, $studyStatus, $status, $seatNumber]) {
-            $department = Department::where('name', $departmentName)->firstOrFail();
-            $section = Section::where('department_id', $department->id)->orderBy('id')->firstOrFail();
+        foreach ($specs as [$username, $name, $gender, $specializationName, $studyStatus, $status, $seatNumber]) {
+            $specialization = Specialization::where('name', $specializationName)->firstOrFail();
+            $section = Section::where('specialization_id', $specialization->id)->orderBy('id')->firstOrFail();
 
             $this->students[$username] = Student::firstOrCreate(
                 ['username' => $username],
@@ -252,7 +252,7 @@ class FinancialDemoSeeder extends Seeder
                 'seat_show_photo' => true,
                 'seat_show_name' => true,
                 'seat_show_code' => true,
-                'seat_show_department' => true,
+                'seat_show_specialization' => true,
                 'seat_show_section' => true,
                 'seat_show_level' => true,
                 'seat_show_seat_number' => true,
@@ -316,7 +316,7 @@ class FinancialDemoSeeder extends Seeder
         $this->pay($this->issue('FIN107-REG2', 'FS250107', $year, Semester::SECOND, 'registration', 2600, 'مصاريف التسجيل - الترم الثاني'), 'cash', day: 'today', admin: $admin, ministerial: true);
         $this->issue('FIN107-DEFER', 'FS250107', $year, Semester::SECOND, 'other', 700, 'رسوم تأجيل امتحان');
 
-        // FS250108 — second department, mixed payment today, one pending additional fee.
+        // FS250108 — second specialization, mixed payment today, one pending additional fee.
         $this->pay($this->issue('FIN108-REG', 'FS250108', $year, Semester::FIRST, 'registration', 3400, 'مصاريف التسجيل - محاسبة'), 'both', day: 'today', admin: $admin, ministerial: true);
         $this->issue('FIN108-PRINT', 'FS250108', $year, Semester::FIRST, 'additional', 150, 'رسوم التصوير والطباعة');
 
@@ -358,7 +358,7 @@ class FinancialDemoSeeder extends Seeder
 
         $feeId = match ($feeType) {
             'registration' => (int) RegistrationFee::query()
-                ->where('department_id', $student->section->department_id)
+                ->where('specialization_id', $student->section->specialization_id)
                 ->where('level_id', $student->level_id)
                 ->value('id'),
             'additional' => (int) AdditionalFee::where('name', $feeName)->value('id'),
@@ -378,7 +378,7 @@ class FinancialDemoSeeder extends Seeder
                 'status' => 'pending',
                 'year_id' => $year->id,
                 'semester' => $semester->value,
-                'department_id' => $student->section?->department_id,
+                'specialization_id' => $student->section?->specialization_id,
                 'level_id' => $student->level_id,
                 'section_id' => $student->section_id,
                 'gender' => $student->gender,
