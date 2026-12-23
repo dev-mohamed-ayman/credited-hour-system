@@ -52,7 +52,7 @@ return [
     ],
     'course_registrations' => [
         'label' => 'تسجيل المواد الدراسية',
-        'actions' => ['view' => 'عرض', 'create' => 'إنشاء', 'delete' => 'حذف'],
+        'actions' => ['view' => 'عرض', 'create' => 'إنشاء', 'delete' => 'حذف', 'reopen' => ['label' => 'فتح التسجيل المقبول للطالب', 'default_from' => 'course_registrations.create']],
     ],
     'results' => [
         'label' => 'النتائج',

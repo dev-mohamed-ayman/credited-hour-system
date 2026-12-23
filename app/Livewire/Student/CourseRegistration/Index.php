@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Student\CourseRegistration;
 
+use App\Enums\RegistrationStatus;
 use App\Enums\Semester;
 use App\Models\Course;
 use App\Models\Registration;
@@ -89,6 +90,12 @@ class Index extends Component
 
         if (! $this->registrationAvailable) {
             $this->dispatch('toast', ['type' => 'error', 'message' => 'لا يوجد تسجيل مواد في الترم الصيفي.']);
+
+            return;
+        }
+
+        if ($this->registrationLocked) {
+            $this->dispatch('toast', ['type' => 'error', 'message' => CourseRegistrationService::APPROVED_LOCK_MESSAGE]);
 
             return;
         }
@@ -269,11 +276,7 @@ class Index extends Component
             return null;
         }
 
-        $registration = Registration::query()
-            ->where('student_id', $this->student->id)
-            ->where('year_id', $this->currentYear->id)
-            ->where('semester', $this->currentSemester->value)
-            ->first();
+        $registration = $this->currentRegistration;
 
         $courseIds = array_values(array_unique(array_merge(
             $this->selectedRetake,
@@ -282,6 +285,31 @@ class Index extends Component
         )));
 
         return app(RegistrationBillingService::class)->quote($this->student, $registration, $courseIds);
+    }
+
+    /**
+     * The student's registration of the current term, if any.
+     */
+    public function getCurrentRegistrationProperty(): ?Registration
+    {
+        if (! $this->student || ! $this->currentYear || ! $this->currentSemester) {
+            return null;
+        }
+
+        return Registration::query()
+            ->where('student_id', $this->student->id)
+            ->where('year_id', $this->currentYear->id)
+            ->where('semester', $this->currentSemester->value)
+            ->with('courses.course')
+            ->first();
+    }
+
+    /**
+     * Once the advisor or the admin approves the registration, the student can no longer change it.
+     */
+    public function getRegistrationLockedProperty(): bool
+    {
+        return $this->currentRegistration?->status === RegistrationStatus::APPROVED;
     }
 
     public function render()

@@ -3,10 +3,12 @@
 namespace App\Services;
 
 use App\Enums\RegistrationStatus;
+use App\Enums\WalletTransactionType;
 use App\Exceptions\InsufficientWalletBalanceException;
 use App\Models\Registration;
 use App\Models\Student;
 use App\Models\StudentFeeTicket;
+use App\Models\WalletTransaction;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -181,7 +183,7 @@ class RegistrationBillingService
             $this->lockRegistration($registration);
             $registration->loadMissing('student');
 
-            $charged = round((float) $registration->charged_amount, 2);
+            $charged = $this->takenFromWallet($registration);
 
             if ($charged < 0.01) {
                 return ['success' => true, 'message' => '', 'delta' => 0.0];
@@ -205,6 +207,31 @@ class RegistrationBillingService
                 'delta' => -$charged,
             ];
         });
+    }
+
+    /**
+     * Everything this registration has taken from the wallet and not given back yet (hours
+     * and the ministerial fee), read from the wallet ledger. Falls back to charged_amount
+     * for a registration charged before its movements carried a reference.
+     */
+    public function takenFromWallet(Registration $registration): float
+    {
+        $totals = WalletTransaction::query()
+            ->where('reference_type', $registration->getMorphClass())
+            ->where('reference_id', $registration->getKey())
+            ->selectRaw('type, SUM(amount) as total')
+            ->groupBy('type')
+            ->toBase()
+            ->pluck('total', 'type');
+
+        if ($totals->isEmpty()) {
+            return round((float) $registration->charged_amount, 2);
+        }
+
+        $withdrawn = (float) ($totals[WalletTransactionType::WITHDRAWAL->value] ?? 0);
+        $refunded = (float) ($totals[WalletTransactionType::REFUND->value] ?? 0);
+
+        return max(0.0, round($withdrawn - $refunded, 2));
     }
 
     /**

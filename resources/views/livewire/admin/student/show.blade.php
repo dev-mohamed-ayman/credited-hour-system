@@ -435,6 +435,38 @@
                 <!-- Term History Tab -->
                 @if(in_array('terms', $tabs, true))
                 <div class="tab-pane fade {{ $activeTab === 'terms' ? 'show active' : '' }}" id="terms" role="tabpanel">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-header border-bottom">
+                            <h5 class="card-title mb-0">أرقام الجلوس في كل ترم</h5>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>السنة الدراسية</th>
+                                        <th>الترم</th>
+                                        <th>اللجنة</th>
+                                        <th class="text-center">رقم الجلوس</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse($examSeats as $examSeat)
+                                        <tr wire:key="exam-seat-{{ $examSeat->id }}">
+                                            <td>{{ $examSeat->committee?->year?->year ?? '—' }}</td>
+                                            <td>{{ $examSeat->committee?->semester?->label() ?? '—' }}</td>
+                                            <td>{{ $examSeat->committee?->name ?? '—' }}</td>
+                                            <td class="text-center fw-bold">{{ $examSeat->seat_number }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted py-4">لم يأخذ الطالب رقم جلوس في أي ترم بعد.</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
                     <div class="card border-0 shadow-sm">
                         <div class="card-header border-bottom d-flex justify-content-between align-items-center">
                             <h5 class="card-title mb-0">سجل الترمات (إجراءات نهاية الترم)</h5>

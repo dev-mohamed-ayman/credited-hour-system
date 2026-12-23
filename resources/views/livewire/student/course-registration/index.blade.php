@@ -35,7 +35,44 @@
             <i class="ti tabler-alert-triangle me-2"></i>
             <span>لا يوجد تسجيل مواد في الترم الصيفي.</span>
         </div>
+    @elseif($student && $this->registrationLocked)
+        @php $approvedRegistration = $this->currentRegistration; @endphp
+        <div class="card mb-4 border-success">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                    <h5 class="mb-0"><i class="ti tabler-circle-check text-success me-1"></i> حالة التسجيل</h5>
+                    <span class="badge bg-label-success fs-6">{{ $approvedRegistration->status->label() }}</span>
+                </div>
+                <div class="alert alert-success mb-3">{{ \App\Services\CourseRegistrationService::APPROVED_LOCK_MESSAGE }}</div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>كود المادة</th><th>اسم المادة</th><th class="text-center">الساعات</th></tr></thead>
+                        <tbody>
+                            @foreach($approvedRegistration->courses as $registeredCourse)
+                                <tr wire:key="approved-course-{{ $registeredCourse->id }}">
+                                    <td>{{ $registeredCourse->course?->code }}</td>
+                                    <td>{{ $registeredCourse->course?->name }}</td>
+                                    <td class="text-center">{{ $registeredCourse->course?->hours }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                        <tfoot><tr><th colspan="2">الإجمالي: {{ $approvedRegistration->courses->count() }} مادة</th><th class="text-center">{{ $approvedRegistration->courses->sum(fn ($registeredCourse) => (int) $registeredCourse->course?->hours) }}</th></tr></tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
     @elseif($student)
+        @if($this->currentRegistration)
+            <div class="alert alert-{{ $this->currentRegistration->status === \App\Enums\RegistrationStatus::PENDING ? 'warning' : 'danger' }} d-flex align-items-center justify-content-between flex-wrap gap-2" role="alert">
+                <span><i class="ti tabler-info-circle me-1"></i> حالة التسجيل: <strong>{{ $this->currentRegistration->status->label() }}</strong>
+                    @if($this->currentRegistration->rejection_reason)
+                        — سبب الرفض: {{ $this->currentRegistration->rejection_reason }}
+                    @endif
+                </span>
+                <span>المواد المسجلة: {{ $this->currentRegistration->courses->count() }}</span>
+            </div>
+        @endif
+
         @include('partials.registration.outstanding-fees', ['tickets' => $this->outstandingTickets])
 
         <div class="d-flex flex-column flex-md-row justify-content-end align-items-md-center mb-3 gap-3">

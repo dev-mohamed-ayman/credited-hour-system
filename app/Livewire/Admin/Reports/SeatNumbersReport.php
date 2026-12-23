@@ -3,12 +3,15 @@
 namespace App\Livewire\Admin\Reports;
 
 use App\Enums\Student\StudentStatus;
+use App\Models\ExamCommitteeStudent;
 use App\Models\Student;
+use App\Models\Year;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Url;
 
 /**
- * كشف أرقام الجلوس: seat number, code and name ordered by seat number, like chs control seatingNumbersExcel.
+ * كشف أرقام الجلوس: the seat number each student took in the chosen term (from the
+ * exam committees), with code and name, ordered by seat number like chs seatingNumbersExcel.
  */
 class SeatNumbersReport extends TableReport
 {
@@ -27,7 +30,17 @@ class SeatNumbersReport extends TableReport
 
     public function description(): string
     {
-        return 'أرقام جلوس طلاب الفرقة مرتبة بالرقم، والطلاب اللي ملهمش رقم جلوس في آخر الكشف.';
+        return 'أرقام جلوس الطلاب في الترم المختار مرتبة بالرقم، والطلاب اللي ملهمش رقم جلوس في الترم ده في آخر الكشف.';
+    }
+
+    protected function filters(): array
+    {
+        return ['year', 'semester', 'level', 'department'];
+    }
+
+    protected function requiredFilters(): array
+    {
+        return ['year', 'semester'];
     }
 
     protected function extraFilters(): array
@@ -40,6 +53,7 @@ class SeatNumbersReport extends TableReport
     {
         return [
             'n_seat_number' => 'رقم الجلوس',
+            'committee' => 'اللجنة',
             'username' => 'كود الطالب',
             'name' => 'اسم الطالب',
             'level' => 'الفرقة',
@@ -50,22 +64,29 @@ class SeatNumbersReport extends TableReport
 
     public function rows(): array
     {
+        $seats = ExamCommitteeStudent::query()
+            ->forTerm(Year::query()->find($this->yearId), $this->selectedSemester())
+            ->with('committee:id,name')
+            ->get()
+            ->keyBy('student_id');
+
         return $this->filterStudents(Student::query())
             ->with(['level', 'section.department'])
             ->when($this->studentStatus !== '', fn (Builder $q) => $q->where('students.status', $this->studentStatus))
-            ->orderByRaw('CASE WHEN students.seat_number IS NULL OR students.seat_number = \'\' THEN 1 ELSE 0 END')
-            ->orderByRaw('CAST(students.seat_number AS SIGNED INTEGER)')
             ->orderBy('students.name')
             ->get()
             ->map(fn (Student $student) => [
                 '_id' => $student->id,
-                'n_seat_number' => $student->seat_number,
+                'n_seat_number' => $seats->get($student->id)?->seat_number,
+                'committee' => $seats->get($student->id)?->committee?->name,
                 'username' => $student->username,
                 'name' => $student->name,
                 'level' => $student->level?->name,
                 'department' => $student->section?->department?->name,
                 'study_status' => $student->study_status?->label(),
             ])
+            ->sortBy(fn (array $row) => [$row['n_seat_number'] === null ? 1 : 0, (int) $row['n_seat_number']])
+            ->values()
             ->all();
     }
 

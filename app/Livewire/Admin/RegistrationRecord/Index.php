@@ -5,10 +5,8 @@ namespace App\Livewire\Admin\RegistrationRecord;
 use App\Enums\Semester;
 use App\Models\Registration;
 use App\Models\Year;
-use App\Services\CourseEligibilityService;
-use App\Services\RegistrationBillingService;
+use App\Services\CourseRegistrationService;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -57,11 +55,11 @@ class Index extends Component
         }
     }
 
-    public function deleteRegistration(int $registrationId, CourseEligibilityService $eligibilityService, RegistrationBillingService $billingService): void
+    public function deleteRegistration(int $registrationId, CourseRegistrationService $registrationService): void
     {
         abort_unless(auth()->user()->can('course_registrations.delete'), 403);
 
-        $registration = Registration::query()->with('courses.course')->find($registrationId);
+        $registration = Registration::query()->find($registrationId);
 
         if (! $registration) {
             $this->dispatch('toast', message: 'سجل التسجيل غير موجود.', type: 'error');
@@ -69,36 +67,9 @@ class Index extends Component
             return;
         }
 
-        try {
-            DB::beginTransaction();
+        $result = $registrationService->deleteRegistration($registration, auth()->user());
 
-            foreach ($registration->courses as $course) {
-                $guard = $eligibilityService->canDeleteRegistrationCourse($course);
-
-                if (! $guard['allowed']) {
-                    $blockingCourses = implode(' و ', $guard['blocking_courses']);
-                    $this->dispatch('toast',
-                        message: "لا يمكن حذف هذا السجل. الطالب مسجل في مادة ({$blockingCourses}) في ترم لاحق بناءً على نجاحه في مادة ({$course->course->name}).",
-                        type: 'error'
-                    );
-                    DB::rollBack();
-
-                    return;
-                }
-            }
-
-            $refund = $billingService->refundAll($registration, auth()->user(), 'استرداد رسوم تسجيل مواد بعد حذف سجل التسجيل');
-
-            $registration->courses->each->delete();
-            $registration->delete();
-
-            DB::commit();
-
-            $this->dispatch('toast', message: trim('تم حذف سجل التسجيل بنجاح. '.$refund['message']), type: 'success');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            $this->dispatch('toast', message: 'حدث خطأ أثناء الحذف.', type: 'error');
-        }
+        $this->dispatch('toast', message: $result['message'], type: $result['success'] ? 'success' : 'error');
     }
 
     public function render(): View

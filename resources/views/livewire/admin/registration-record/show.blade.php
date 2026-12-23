@@ -116,6 +116,26 @@
                 </div>
             </div>
         @endif
+        @canany(['course_registrations.reopen', 'course_registrations.delete'])
+            <div class="card-footer pt-0">
+                <div class="d-flex flex-wrap gap-2 justify-content-end">
+                    @if($registration->status === \App\Enums\RegistrationStatus::APPROVED)
+                        @can('course_registrations.reopen')
+                            <button type="button" class="btn btn-label-warning"
+                                    onclick="confirmAction('فتح التسجيل للطالب؟', 'الطالب هيقدر يضيف ويحذف مواد تاني، والتسجيل هيحتاج موافقة جديدة من المرشد أو الأدمن.', () => @this.call('reopenRegistration'), false)">
+                                <i class="ti tabler-lock-open me-1"></i>فتح التسجيل للطالب
+                            </button>
+                        @endcan
+                    @endif
+                    @can('course_registrations.delete')
+                        <button type="button" class="btn btn-label-danger"
+                                onclick="confirmAction('حذف تسجيل الطالب بالكامل؟', 'هتتمسح كل مواد الترم ده وكل الفلوس اللي اتخصمت من الطالب للتسجيل هترجع لمحفظته. لا يمكن التراجع.', () => @this.call('deleteRegistration'))">
+                            <i class="ti tabler-trash me-1"></i>حذف التسجيل بالكامل
+                        </button>
+                    @endcan
+                </div>
+            </div>
+        @endcanany
     </div>
 
     <!-- Courses Table -->
@@ -172,7 +192,7 @@
                             <td class="text-center">
                                 @can('course_registrations.delete')
                                     <button type="button" class="btn btn-icon btn-sm btn-label-danger"
-                                            wire:click="$dispatch('confirm-deletion', { id: {{ $registrationCourse->id }}, title: 'هل أنت متأكد من إزالة المادة؟', text: 'إزالة هذه المادة من السجل سيحذف ارتباط الطالب بها في هذا الترم.', method: 'deleteCourse' })" title="إزالة المادة">
+                                            onclick="confirmAction('هل أنت متأكد من إزالة المادة؟', 'إزالة هذه المادة من السجل سيحذف ارتباط الطالب بها في هذا الترم.', () => @this.call('deleteCourse', {{ $registrationCourse->id }}))" title="إزالة المادة">
                                         <i class="ti tabler-trash"></i>
                                     </button>
                                 @endcan

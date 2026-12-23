@@ -227,9 +227,10 @@
                         @if ($currentRegistration->status === \App\Enums\RegistrationStatus::REJECTED && ! empty($currentRegistration->rejection_reason))
                             <div class="alert alert-danger py-2 small">سبب الرفض: {{ $currentRegistration->rejection_reason }}</div>
                         @endif
+                        @if ($currentRegistration->status === \App\Enums\RegistrationStatus::APPROVED)
+                            <div class="alert alert-success py-2 small mb-3">تسجيلك معتمد. لا يمكن تعديل المواد إلا عن طريق المرشد الأكاديمي أو شئون الطلاب.</div>
+                        @endif
                         <div class="d-grid gap-2 small">
-                            <div class="d-flex justify-content-between"><span><i class="ti tabler-user-check"></i> الإرشاد الأكاديمي</span><span class="{{ $currentRegistration->approvedByAdvisor ? 'text-success' : 'text-warning' }} fw-semibold">{{ $currentRegistration->approvedByAdvisor ? 'تمت الموافقة' : 'قيد الانتظار' }}</span></div>
-                            <div class="d-flex justify-content-between"><span><i class="ti tabler-building-bank"></i> الشؤون المالية</span><span class="{{ $currentRegistration->approvedByUser ? 'text-success' : 'text-warning' }} fw-semibold">{{ $currentRegistration->approvedByUser ? 'تمت الموافقة' : 'قيد الانتظار' }}</span></div>
                             <div class="d-flex justify-content-between"><span><i class="ti tabler-book"></i> المواد / الساعات</span><span class="fw-semibold">{{ $currentRegistration->courses->count() }} مادة · {{ $currentRegistration->courses->sum(fn ($c) => $c->course?->hours ?? 0) }} ساعة</span></div>
                         </div>
                     @else

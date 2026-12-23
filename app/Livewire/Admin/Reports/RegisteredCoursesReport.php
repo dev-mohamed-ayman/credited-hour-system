@@ -5,7 +5,9 @@ namespace App\Livewire\Admin\Reports;
 use App\Enums\RegistrationStatus;
 use App\Enums\Student\StudentStatus;
 use App\Models\Course;
+use App\Models\ExamCommitteeStudent;
 use App\Models\Registration;
+use App\Models\Year;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
@@ -96,13 +98,16 @@ class RegisteredCoursesReport extends TableReport
     public function rows(): array
     {
         $levelCourseIds = $this->levelCourses()->pluck('id')->all();
+        $seats = ExamCommitteeStudent::query()
+            ->forTerm(Year::query()->find($this->yearId), $this->selectedSemester())
+            ->pluck('seat_number', 'student_id');
 
         return $this->registrations()
-            ->map(function (Registration $registration) use ($levelCourseIds) {
+            ->map(function (Registration $registration) use ($levelCourseIds, $seats) {
                 $student = $registration->student;
                 $row = [
                     '_id' => $registration->id,
-                    'n_seat_number' => $student->seat_number,
+                    'n_seat_number' => $seats[$student->id] ?? null,
                     'username' => $student->username,
                     'name' => $student->name,
                     'n_section_number' => $student->section_number,

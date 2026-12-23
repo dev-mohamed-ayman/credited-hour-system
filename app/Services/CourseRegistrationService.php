@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\DB;
 
 class CourseRegistrationService
 {
+    public const APPROVED_LOCK_MESSAGE = 'تم قبول تسجيلك، ولا يمكن إضافة أو حذف أو تعديل أي مادة. للتعديل تواصل مع المرشد الأكاديمي أو شئون الطلاب.';
+
     public function __construct(
         protected CourseEligibilityService $eligibilityService,
         protected RegistrationBillingService $billingService,
@@ -105,8 +107,14 @@ class CourseRegistrationService
                 }
             }
             $registration->save();
+        } elseif (auth('student')->check() && $registration->status === RegistrationStatus::APPROVED) {
+            return [
+                'success' => false,
+                'message' => self::APPROVED_LOCK_MESSAGE,
+                'rejected_course_ids' => $courseIds,
+            ];
         } elseif (auth('student')->check() && $registration->status !== RegistrationStatus::PENDING) {
-            // A student touching their own registration sends it back for review; the
+            // A rejected registration the student fills again goes back for review; the
             // charge already taken stays put, so approval only settles the difference.
             $registration->forceFill([
                 'status' => RegistrationStatus::PENDING,
@@ -238,6 +246,46 @@ class CourseRegistrationService
             'message' => $message,
             'rejected_course_ids' => array_values(array_unique($rejectedCourseIds)),
         ];
+    }
+
+    /**
+     * Delete the student's whole registration of a term and put everything back as it was
+     * before it: every amount it took from the wallet (hours and ministerial fee) goes
+     * back, and its courses are removed. A registration with recorded results, or whose
+     * courses a later registration builds on, is kept.
+     *
+     * @return array{success: bool, message: string}
+     */
+    public function deleteRegistration(Registration $registration, ?Model $performedBy = null): array
+    {
+        $registration->loadMissing(['courses.course', 'courses.registration']);
+        $pendingGradeId = $this->eligibilityService->getPendingGradeId();
+
+        if ($registration->courses->contains(fn (RegistrationCourse $enrollment) => $enrollment->grade_id !== null && $enrollment->grade_id !== $pendingGradeId)) {
+            return ['success' => false, 'message' => 'لا يمكن حذف التسجيل لأن نتائج بعض مواده اترصدت بالفعل.'];
+        }
+
+        foreach ($registration->courses as $enrollment) {
+            $guard = $this->eligibilityService->canDeleteRegistrationCourse($enrollment);
+
+            if (! $guard['allowed']) {
+                $blockingCourses = implode(' و ', $guard['blocking_courses']);
+
+                return [
+                    'success' => false,
+                    'message' => "لا يمكن حذف التسجيل. الطالب مسجل في مادة ({$blockingCourses}) في ترم لاحق بناءً على نجاحه في مادة ({$enrollment->course?->name}).",
+                ];
+            }
+        }
+
+        return DB::transaction(function () use ($registration, $performedBy) {
+            $refund = $this->billingService->refundAll($registration, $performedBy, 'استرداد كل رسوم التسجيل بعد حذف تسجيل الطالب');
+
+            $registration->courses->each->delete();
+            $registration->delete();
+
+            return ['success' => true, 'message' => trim('تم حذف تسجيل الطالب بالكامل. '.$refund['message'])];
+        });
     }
 
     /**

@@ -341,7 +341,7 @@ test('the registration record shows what the wallet was charged', function () {
         ->assertSee('800.00');
 });
 
-test('a student adding courses to an approved registration sends it back for review without charging', function () {
+test('a student cannot change an approved registration until the admin reopens it, and then nothing is charged before approval', function () {
     ['student' => $student, 'admin' => $admin, 'year' => $year, 'courses' => $courses] = billingWorld();
     fundWallet($student, 5000, $year);
 
@@ -360,9 +360,24 @@ test('a student adding courses to an approved registration sends it back for rev
         ->set('selectedDue', [$courses[1]->id])
         ->call('save');
 
+    expect($registration->refresh()->status)->toBe(RegistrationStatus::APPROVED)
+        ->and($registration->courses()->count())->toBe(1);
+
+    \Spatie\Permission\Models\Permission::firstOrCreate(['name' => 'course_registrations.reopen', 'guard_name' => 'web']);
+    $admin->givePermissionTo('course_registrations.reopen');
+
+    Livewire::actingAs($admin)
+        ->test(AdminRegistrationShow::class, ['registration' => $registration])
+        ->call('reopenRegistration');
+
+    Livewire::actingAs($student, 'student')
+        ->test(StudentRegistrationIndex::class)
+        ->set('selectedDue', [$courses[1]->id])
+        ->call('save');
+
     $registration->refresh();
 
-    // Back to pending, and no money moved without staff approval.
+    // Pending again, and no money moved without staff approval.
     expect($registration->status)->toBe(RegistrationStatus::PENDING)
         ->and((float) $registration->charged_amount)->toBe(800.0)
         ->and(app(WalletService::class)->getBalance($student->refresh()))->toBe(4200.0)

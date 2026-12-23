@@ -212,6 +212,10 @@ it('builds the study record with cumulative gpa per student', function () {
 });
 
 it('ticks the level courses and lists backlog courses in the course matrix', function () {
+    $committee = ExamCommittee::factory()->create(['year_id' => $this->world['year']->id, 'semester' => Semester::FIRST]);
+    ExamCommitteeStudent::create(['exam_committee_id' => $committee->id, 'student_id' => $this->ali->id, 'seat_number' => 30]);
+    ExamCommitteeStudent::create(['exam_committee_id' => $committee->id, 'student_id' => $this->mona->id, 'seat_number' => 10]);
+
     [$cs101, $cs102] = $this->world['courses']->all();
 
     $paidOnly = Livewire::actingAs(rptUser(['reports.registered_courses']))
@@ -249,10 +253,21 @@ it('lists the students without a registration this term', function () {
         ->and(collect($everyone)->pluck('username')->sort()->values()->all())->toBe(['CS250001', 'RP0003']);
 });
 
-it('orders the seat number sheet by seat number with missing ones last', function () {
-    $rows = rptRows(SeatNumbersReport::class, ['reports.seat_numbers']);
+it('orders the seat number sheet of the chosen term by seat number with missing ones last', function () {
+    $first = ExamCommittee::factory()->create(['name' => 'لجنة الأول', 'year_id' => $this->world['year']->id, 'semester' => Semester::FIRST]);
+    $second = ExamCommittee::factory()->create(['name' => 'لجنة الثاني', 'year_id' => $this->world['year']->id, 'semester' => Semester::SECOND]);
+    ExamCommitteeStudent::create(['exam_committee_id' => $first->id, 'student_id' => $this->ali->id, 'seat_number' => 30]);
+    ExamCommitteeStudent::create(['exam_committee_id' => $first->id, 'student_id' => $this->mona->id, 'seat_number' => 10]);
+    ExamCommitteeStudent::create(['exam_committee_id' => $second->id, 'student_id' => $this->ali->id, 'seat_number' => 5]);
 
-    expect(collect($rows)->pluck('username')->take(2)->all())->toBe(['RP0002', 'RP0001']);
+    $firstTerm = rptRows(SeatNumbersReport::class, ['reports.seat_numbers'], ['yearId' => $this->world['year']->id, 'semester' => Semester::FIRST->value]);
+    $secondTerm = rptRows(SeatNumbersReport::class, ['reports.seat_numbers'], ['yearId' => $this->world['year']->id, 'semester' => Semester::SECOND->value]);
+
+    expect(collect($firstTerm)->pluck('username')->take(2)->all())->toBe(['RP0002', 'RP0001'])
+        ->and(collect($firstTerm)->firstWhere('username', 'RP0001')['committee'])->toBe('لجنة الأول')
+        ->and(collect($secondTerm)->first()['username'])->toBe('RP0001')
+        ->and(collect($secondTerm)->first()['n_seat_number'])->toBe(5)
+        ->and(collect($secondTerm)->firstWhere('username', 'RP0002')['n_seat_number'])->toBeNull();
 });
 
 it('counts the current warnings of each student', function () {

@@ -110,7 +110,7 @@
                                 </a>
                                 @can('course_registrations.delete')
                                     <button type="button" class="btn btn-icon btn-sm btn-label-danger"
-                                            wire:click="$dispatch('confirm-deletion', { id: {{ $registration->id }}, title: 'هل أنت متأكد من حذف هذا السجل بالكامل؟', text: 'لا يمكن التراجع عن هذه الخطوة!', method: 'deleteRegistration' })" title="حذف السجل">
+                                            onclick="confirmAction('حذف تسجيل الطالب بالكامل؟', 'هتتمسح كل مواد الترم ده وكل الفلوس اللي اتخصمت من الطالب هترجع لمحفظته. لا يمكن التراجع.', () => @this.call('deleteRegistration', {{ $registration->id }}))" title="حذف السجل">
                                         <i class="ti tabler-trash"></i>
                                     </button>
                                 @endcan

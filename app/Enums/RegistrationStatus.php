@@ -12,8 +12,8 @@ enum RegistrationStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::PENDING => 'قيد الموافقة',
-            self::APPROVED => 'تمت الموافقة',
+            self::PENDING => 'لم يتم القبول بعد',
+            self::APPROVED => 'تم قبول التسجيل',
             self::REJECTED => 'مرفوض',
             self::CANCELLED => 'ملغي',
         };

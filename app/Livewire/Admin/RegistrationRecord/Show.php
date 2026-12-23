@@ -6,6 +6,7 @@ use App\Enums\RegistrationStatus;
 use App\Models\Registration;
 use App\Models\RegistrationCourse;
 use App\Services\CourseEligibilityService;
+use App\Services\CourseRegistrationService;
 use App\Services\RegistrationBillingService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -171,6 +172,50 @@ class Show extends Component
         $this->rejectionReason = null;
         $this->dispatch('close-modal', id: 'rejectRegistrationModal');
         $this->dispatch('toast', message: trim('تم رفض التسجيل بنجاح. '.$refund['message']), type: 'error');
+    }
+
+    /**
+     * Unlock an approved registration so the student can change it again. The charge
+     * already taken stays; approving it again settles only the difference.
+     */
+    public function reopenRegistration(): void
+    {
+        abort_unless(auth()->user()->can('course_registrations.reopen'), 403);
+
+        if ($this->registration->status !== RegistrationStatus::APPROVED) {
+            $this->dispatch('toast', message: 'التسجيل مفتوح للطالب بالفعل.', type: 'warning');
+
+            return;
+        }
+
+        $this->registration->update([
+            'status' => RegistrationStatus::PENDING,
+            'approved_by_user_id' => null,
+            'approved_by_advisor_id' => null,
+            'rejection_reason' => null,
+        ]);
+
+        $this->registration->load(['approvedByUser', 'approvedByAdvisor']);
+        $this->dispatch('toast', message: 'تم فتح التسجيل للطالب. يقدر يعدل مواده، وبعدها يحتاج موافقة جديدة من المرشد أو الأدمن.', type: 'success');
+    }
+
+    /**
+     * Delete the whole registration and give back everything it took from the wallet.
+     */
+    public function deleteRegistration(CourseRegistrationService $registrationService): void
+    {
+        abort_unless(auth()->user()->can('course_registrations.delete'), 403);
+
+        $result = $registrationService->deleteRegistration($this->registration, auth()->user());
+
+        if (! $result['success']) {
+            $this->dispatch('toast', message: $result['message'], type: 'error');
+
+            return;
+        }
+
+        session()->flash('success', $result['message']);
+        $this->redirectRoute('registration-records.index');
     }
 
     public function render(): View

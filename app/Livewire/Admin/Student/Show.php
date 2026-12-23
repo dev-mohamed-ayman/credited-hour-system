@@ -39,6 +39,11 @@ class Show extends Component
             'termRecords' => in_array('terms', $tabs, true)
                 ? $this->student->termRecords()->with(['closure.year', 'levelBefore', 'levelAfter'])->latest('id')->get()
                 : collect(),
+            'examSeats' => in_array('terms', $tabs, true)
+                ? $this->student->examCommitteeMemberships()->with('committee.year')->get()
+                    ->sortByDesc(fn ($seat) => [$seat->committee?->year?->year, $seat->committee?->semester?->order()])
+                    ->values()
+                : collect(),
             'academicWarningCount' => $this->student->warnings()->academic()->where('is_active', true)->count(),
         ]);
     }
