@@ -25,6 +25,15 @@ test('the sidebar groups follow the order staff know from the legacy system', fu
         ]);
 });
 
+test('the sidebar items sit inside the menu list the template script scrolls', function () {
+    $html = $this->actingAs(User::factory()->create(['is_super_admin' => true]))
+        ->get(route('staff-access-map'))
+        ->assertOk()
+        ->getContent();
+
+    expect($html)->toMatch('/<div class="menu-inner-shadow"><\/div>\s*<ul class="menu-inner py-1">\s*<li class="menu-item/u');
+});
+
 test('student affairs items follow the legacy order', function () {
     $this->actingAs(User::factory()->create(['is_super_admin' => true]))
         ->get(route('staff-access-map'))

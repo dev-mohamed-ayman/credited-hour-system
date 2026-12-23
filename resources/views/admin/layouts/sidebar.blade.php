@@ -15,6 +15,7 @@
 
     <div class="menu-inner-shadow"></div>
 
+    <ul class="menu-inner py-1">
 
         @can('dashboard.view')
         <li class="menu-item {{isActiveRoute('dashboard')}}">
