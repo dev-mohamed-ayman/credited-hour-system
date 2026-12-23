@@ -23,7 +23,7 @@ test('guests are sent to the login page of the portal they requested', function 
 })->with([
     'student portal' => ['student.dashboard', 'student.login'],
     'student page' => ['student.change-password', 'student.login'],
-    'advisor portal' => ['advisor.dashboard', 'advisor.login'],
+    'advisor portal' => ['advisor.dashboard', 'login'],
     'admin portal' => ['dashboard', 'login'],
 ]);
 
@@ -33,9 +33,9 @@ test('authenticated students are sent back to their dashboard from the student l
         ->assertRedirect(route('student.dashboard'));
 });
 
-test('authenticated advisors are sent back to their dashboard from the advisor login page', function () {
+test('authenticated advisors are sent back to their dashboard from the staff login page', function () {
     $this->actingAs(advisor(), 'advisor')
-        ->get(route('advisor.login'))
+        ->get(route('login'))
         ->assertRedirect(route('advisor.dashboard'));
 });
 

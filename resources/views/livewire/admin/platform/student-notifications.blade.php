@@ -69,7 +69,7 @@
                         </div>
                         <div>
                             <label class="form-label" for="url">رابط عند الضغط <small class="text-muted">(اختياري — صفحة من منصة الطالب)</small></label>
-                            <input type="url" id="url" dir="ltr" class="form-control @error('url') is-invalid @enderror" wire:model="url" placeholder="{{ url('/student/exam-schedule') }}">
+                            <input type="url" id="url" dir="ltr" class="form-control @error('url') is-invalid @enderror" wire:model="url" placeholder="{{ route('student.exam-schedule') }}">
                             @error('url')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <button type="button" class="btn btn-primary" wire:loading.attr="disabled" wire:target="send" @disabled($previewCount === 0)

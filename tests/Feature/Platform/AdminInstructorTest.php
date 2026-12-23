@@ -77,3 +77,13 @@ it('lets the admin toggle course downloads and per-file overrides', function () 
     Livewire::actingAs($admin)->test(AdminMaterials::class)->call('setPolicy', $material->id, 'deny');
     expect($material->fresh()->isDownloadable())->toBeFalse();
 });
+
+it('refuses an instructor username already used by an academic advisor, so the shared login stays unambiguous', function () {
+    \App\Models\AcademicAdvisor::factory()->create(['username' => 'shared.name']);
+
+    Livewire::actingAs($this->admin)
+        ->test(Form::class)
+        ->set('name', 'x')->set('username', 'shared.name')->set('title', 'lecturer')->set('password', 'password123')
+        ->call('save')
+        ->assertHasErrors(['username' => 'unique']);
+});

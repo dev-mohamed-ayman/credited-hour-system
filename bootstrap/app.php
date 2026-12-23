@@ -4,6 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -24,18 +25,16 @@ return Application::configure(basePath: dirname(__DIR__))
             'student.surveys' => \App\Http\Middleware\EnsureStudentCompletedSurveys::class,
         ]);
 
-        $middleware->redirectGuestsTo(fn (Request $request) => match (true) {
-            $request->is('student', 'student/*') => route('student.login'),
-            $request->is('advisor', 'advisor/*') => route('advisor.login'),
-            $request->is('instructor', 'instructor/*') => route('instructor.login'),
-            default => route('login'),
-        });
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->routeIs('student.*')
+            ? route('student.login')
+            : route('login'));
 
         $middleware->redirectUsersTo(fn (Request $request) => match (true) {
-            $request->is('student', 'student/*') => route('student.dashboard'),
-            $request->is('advisor', 'advisor/*') => route('advisor.dashboard'),
-            $request->is('instructor', 'instructor/*') => route('instructor.home'),
-            default => route('dashboard'),
+            $request->routeIs('student.*') => route('student.dashboard'),
+            Auth::guard('web')->check() => Auth::guard('web')->user()->homeUrl(),
+            Auth::guard('advisor')->check() => route('advisor.dashboard'),
+            Auth::guard('instructor')->check() => route('instructor.home'),
+            default => route('student.dashboard'),
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {

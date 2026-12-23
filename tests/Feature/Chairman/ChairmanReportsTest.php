@@ -260,7 +260,7 @@ it('sends chairman-only accounts to their reports after login', function () {
     $user->givePermissionTo('chairman_reports.finance_report');
 
     Livewire::test(Login::class)
-        ->set('email', 'chairman@example.com')
+        ->set('identifier', 'chairman@example.com')
         ->set('password', 'secret123')
         ->call('login')
         ->assertRedirect(route('chairman.finance-report'));

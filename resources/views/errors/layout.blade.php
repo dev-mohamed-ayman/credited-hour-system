@@ -1,8 +1,8 @@
 @php
     $homeUrl = match (true) {
-        request()->is('student', 'student/*') => url('/student'),
         request()->is('instructor', 'instructor/*') => url('/instructor'),
         request()->is('advisor', 'advisor/*') => url('/advisor'),
+        request()->is('admin', 'admin/*') => url('/admin'),
         default => url('/'),
     };
 @endphp

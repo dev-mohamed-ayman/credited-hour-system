@@ -3,7 +3,9 @@
  * Pages and Livewire requests always go to the network (they carry private data and live exams);
  * only static assets are cached, and an offline page is shown when there is no connection.
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
+const STAFF_PATHS = ['/admin', '/advisor', '/instructor'];
+const isStaffPath = (pathname) => STAFF_PATHS.some((path) => pathname === path || pathname.startsWith(path + '/'));
 const STATIC_CACHE = `student-static-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [OFFLINE_URL, '/images/pwa/icon-192.png', '/images/logo-icon.png'];
@@ -26,6 +28,10 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url);
 
     if (request.method !== 'GET') {
+        return;
+    }
+
+    if (isStaffPath(url.pathname)) {
         return;
     }
 
@@ -83,14 +89,14 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
-    const target = new URL((event.notification.data && event.notification.data.url) || '/student/notifications', self.location.origin);
+    const target = new URL((event.notification.data && event.notification.data.url) || '/notifications', self.location.origin);
 
     if (target.origin !== self.location.origin) {
         return;
     }
 
     event.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then((windows) => {
-        const existing = windows.find((client) => new URL(client.url).pathname.startsWith('/student'));
+        const existing = windows.find((client) => !isStaffPath(new URL(client.url).pathname));
         if (existing) {
             return existing.navigate(target.href).then((client) => (client || existing).focus());
         }

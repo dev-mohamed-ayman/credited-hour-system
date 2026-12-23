@@ -17,7 +17,7 @@ it('signs out an academic advisor deactivated mid-session', function () {
     $advisor->update(['is_active' => false]);
 
     $this->get(route('advisor.dashboard'))
-        ->assertRedirect(route('advisor.login'))
+        ->assertRedirect(route('login'))
         ->assertSessionHas('error', 'تم إيقاف حسابك. برجاء التواصل مع إدارة المعهد.');
 
     expect(auth('advisor')->check())->toBeFalse();
@@ -32,9 +32,9 @@ it('rejects the actions of a deactivated advisor that are not page visits', func
     expect(auth('advisor')->check())->toBeFalse();
 });
 
-it('shows the suspension message on the advisor login page', function () {
+it('shows the suspension message on the staff login page', function () {
     $this->withSession(['error' => 'تم إيقاف حسابك. برجاء التواصل مع إدارة المعهد.'])
-        ->get(route('advisor.login'))
+        ->get(route('login'))
         ->assertSee('تم إيقاف حسابك. برجاء التواصل مع إدارة المعهد.');
 });
 

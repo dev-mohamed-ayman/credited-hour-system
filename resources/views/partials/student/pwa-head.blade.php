@@ -6,6 +6,6 @@
 <meta name="apple-mobile-web-app-title" content="منصة الطالب"/>
 <script>
     if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => navigator.serviceWorker.register('{{ asset('student-sw.js') }}', {scope: '/student'}).catch(() => {}));
+        window.addEventListener('load', () => navigator.serviceWorker.register('{{ asset('student-sw.js') }}', {scope: '/'}).catch(() => {}));
     }
 </script>

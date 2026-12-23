@@ -6,9 +6,9 @@ use Spatie\Permission\Models\Permission;
 
 uses(RefreshDatabase::class);
 
-test('unauthenticated users are redirected to login', function () {
-    $response = $this->get('/');
-    $response->assertRedirect('/login');
+test('unauthenticated visitors are redirected to the student login on the root and the staff login under /admin', function () {
+    $this->get('/')->assertRedirect('/login');
+    $this->get('/admin')->assertRedirect('/admin/login');
 });
 
 test('authenticated users with permission can access dashboard', function () {
@@ -18,6 +18,6 @@ test('authenticated users with permission can access dashboard', function () {
     Permission::firstOrCreate(['name' => 'dashboard.view', 'guard_name' => 'web']);
     $user->givePermissionTo('dashboard.view');
 
-    $response = $this->actingAs($user)->get('/');
+    $response = $this->actingAs($user)->get('/admin');
     $response->assertStatus(200);
 });

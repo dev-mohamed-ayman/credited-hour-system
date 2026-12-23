@@ -25,7 +25,7 @@ class EnsureAdvisorAccountIsActive
             $request->session()->regenerateToken();
 
             if ($request->isMethod('GET') && ! $request->expectsJson()) {
-                return redirect()->route('advisor.login')->with('error', 'تم إيقاف حسابك. برجاء التواصل مع إدارة المعهد.');
+                return redirect()->route('login')->with('error', 'تم إيقاف حسابك. برجاء التواصل مع إدارة المعهد.');
             }
 
             abort(403, 'تم إيقاف حسابك.');

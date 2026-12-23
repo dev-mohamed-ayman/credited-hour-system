@@ -18,7 +18,6 @@ test('login pages use the institute logo, font and brand stylesheet', function (
         ->assertDontSee('template-customizer.js', false);
 })->with([
     'admin' => ['login'],
-    'advisor' => ['advisor.login'],
     'student' => ['student.login'],
 ]);
 

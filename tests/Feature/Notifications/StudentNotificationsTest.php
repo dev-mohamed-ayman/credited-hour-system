@@ -228,11 +228,11 @@ it('lets permitted admins broadcast to filtered students', function () {
         ->set('url', 'https://evil.example.com')
         ->call('send')
         ->assertHasErrors('url')
-        ->set('url', url('/student/exam-schedule'))
+        ->set('url', route('student.exam-schedule'))
         ->call('send')
         ->assertHasNoErrors();
 
-    expect($this->student->notifications()->sole()->data)->toMatchArray(['title' => 'إعلان مهم', 'url' => url('/student/exam-schedule')])
+    expect($this->student->notifications()->sole()->data)->toMatchArray(['title' => 'إعلان مهم', 'url' => route('student.exam-schedule')])
         ->and($this->outsider->notifications()->count())->toBe(0)
         ->and(Announcement::sole()->audience_label)->toBe('2 كود طالب');
 

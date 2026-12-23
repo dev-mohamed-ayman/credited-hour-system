@@ -8,10 +8,15 @@ use App\Models\Level;
 use App\Models\Section;
 use App\Models\Student;
 use App\Services\StudentNotifier;
+use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * Administration → students broadcast (in-app + push) with audience filters.
@@ -59,7 +64,11 @@ class StudentNotifications extends Component
             'codes' => ['required_if:audience,codes', 'nullable', 'string', 'max:20000'],
             'title' => ['required', 'string', 'max:120'],
             'body' => ['required', 'string', 'max:1000'],
-            'url' => ['nullable', 'url', 'starts_with:'.url('/student')],
+            'url' => ['nullable', 'url', function (string $attribute, mixed $value, Closure $fail): void {
+                if (! self::isStudentPlatformUrl((string) $value)) {
+                    $fail('الرابط يجب أن يكون صفحة من منصة الطالب (مثال: '.route('student.exam-schedule').')');
+                }
+            }],
         ];
     }
 
@@ -75,8 +84,27 @@ class StudentNotifications extends Component
             'body.required' => 'نص الإشعار مطلوب',
             'body.max' => 'النص لا يزيد عن 1000 حرف',
             'url.url' => 'الرابط غير صالح',
-            'url.starts_with' => 'الرابط يجب أن يكون صفحة من منصة الطالب ('.url('/student').')',
         ];
+    }
+
+    /**
+     * True when the link opens a page of the student platform on this site.
+     */
+    public static function isStudentPlatformUrl(string $url): bool
+    {
+        $root = url('/');
+
+        if ($url !== $root && ! Str::startsWith($url, [$root.'/', $root.'?'])) {
+            return false;
+        }
+
+        try {
+            $route = Route::getRoutes()->match(Request::create($url));
+        } catch (HttpException) {
+            return false;
+        }
+
+        return Str::startsWith((string) $route->getName(), 'student.');
     }
 
     public function send(StudentNotifier $notifier): void

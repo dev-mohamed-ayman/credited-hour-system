@@ -4,18 +4,22 @@
             <div class="text-center mb-6">
                 <img src="{{ asset('images/aboukir-logo.png') }}" alt="معاهد أبوقير العليا" class="brand-logo-full mb-5">
                 <h3 class="mb-1 fw-bold">نظام الساعات المعتمدة</h3>
-                <p class="mb-0 text-body">قم بتسجيل الدخول للوصول إلى لوحة التحكم</p>
+                <p class="mb-0 text-body">قم بتسجيل الدخول بالبريد الإلكتروني أو اسم المستخدم (الإدارة، المرشدين الأكاديميين، أعضاء هيئة التدريس)</p>
             </div>
+
+            @if (session('error'))
+                <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+            @endif
 
             <form wire:submit="login">
                 <div class="mb-5">
-                    <label for="login-email" class="form-label">البريد الإلكتروني</label>
+                    <label for="login-identifier" class="form-label">البريد الإلكتروني أو اسم المستخدم</label>
                     <div class="input-group input-group-merge">
-                        <span class="input-group-text"><i class="ti tabler-mail"></i></span>
-                        <input type="email" wire:model="email" class="form-control @error('email') is-invalid @enderror"
-                               id="login-email" placeholder="admin@example.com" autofocus>
+                        <span class="input-group-text"><i class="ti tabler-user"></i></span>
+                        <input type="text" wire:model="identifier" class="form-control @error('identifier') is-invalid @enderror"
+                               id="login-identifier" placeholder="البريد الإلكتروني أو اسم المستخدم" autocomplete="username" dir="auto" autofocus>
                     </div>
-                    @error('email')
+                    @error('identifier')
                         <div class="invalid-feedback d-block">{{ $message }}</div>
                     @enderror
                 </div>

@@ -101,7 +101,7 @@ class Form extends Component
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'username' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9._-]+$/', Rule::unique('instructors', 'username')->ignore($this->instructor?->id)],
+            'username' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9._-]+$/', Rule::unique('instructors', 'username')->ignore($this->instructor?->id), Rule::unique('academic_advisors', 'username')],
             'title' => ['required', Rule::enum(InstructorTitle::class)],
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:30'],
@@ -121,7 +121,7 @@ class Form extends Component
         return [
             'name.required' => 'الاسم مطلوب',
             'username.required' => 'اسم المستخدم مطلوب',
-            'username.unique' => 'اسم المستخدم مستخدم من قبل',
+            'username.unique' => 'اسم المستخدم مستخدم من قبل لعضو هيئة تدريس أو مرشد أكاديمي',
             'username.regex' => 'اسم المستخدم يقبل الحروف الإنجليزية والأرقام والنقطة و - و _ فقط',
             'title.required' => 'الدرجة العلمية مطلوبة',
             'email.email' => 'البريد الإلكتروني غير صحيح',

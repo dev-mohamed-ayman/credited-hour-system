@@ -25,7 +25,7 @@ test('user can log in with valid credentials', function () {
     ]);
 
     Livewire::test(Login::class)
-        ->set('email', 'test@example.com')
+        ->set('identifier', 'test@example.com')
         ->set('password', 'password123')
         ->call('login')
         ->assertRedirect(route('dashboard'));
@@ -40,7 +40,7 @@ test('user cannot log in with invalid credentials', function () {
     ]);
 
     Livewire::test(Login::class)
-        ->set('email', 'test@example.com')
+        ->set('identifier', 'test@example.com')
         ->set('password', 'wrongpassword')
         ->call('login')
         ->assertDispatched('toast');

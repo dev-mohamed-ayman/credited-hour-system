@@ -5,8 +5,8 @@
     "description": "المواد والجدول والامتحانات والخدمات الأكاديمية لطلاب معاهد أبوقير العليا",
     "lang": "ar",
     "dir": "rtl",
-    "start_url": "/student?source=pwa",
-    "scope": "/student",
+    "start_url": "/?source=pwa",
+    "scope": "/",
     "display": "standalone",
     "orientation": "any",
     "background_color": "#0e3426",
@@ -17,8 +17,8 @@
         { "src": "/images/pwa/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
     ],
     "shortcuts": [
-        { "name": "موادي", "url": "/student/courses", "icons": [{ "src": "/images/pwa/icon-192.png", "sizes": "192x192" }] },
-        { "name": "الامتحانات", "url": "/student/exams", "icons": [{ "src": "/images/pwa/icon-192.png", "sizes": "192x192" }] },
-        { "name": "جدولي", "url": "/student/timetable", "icons": [{ "src": "/images/pwa/icon-192.png", "sizes": "192x192" }] }
+        { "name": "موادي", "url": "/courses", "icons": [{ "src": "/images/pwa/icon-192.png", "sizes": "192x192" }] },
+        { "name": "الامتحانات", "url": "/exams", "icons": [{ "src": "/images/pwa/icon-192.png", "sizes": "192x192" }] },
+        { "name": "جدولي", "url": "/timetable", "icons": [{ "src": "/images/pwa/icon-192.png", "sizes": "192x192" }] }
     ]
 }

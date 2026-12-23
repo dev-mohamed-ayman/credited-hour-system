@@ -1,8 +1,6 @@
 <?php
 
-use App\Livewire\Advisor\Auth\Login as AdvisorLogin;
-use App\Livewire\Auth\Login as AdminLogin;
-use App\Livewire\Instructor\Auth\Login as InstructorLogin;
+use App\Livewire\Auth\Login as StaffLogin;
 use App\Livewire\Student\Auth\Login as StudentLogin;
 use App\Livewire\Student\ChangePassword;
 use App\Models\Instructor;
@@ -26,10 +24,10 @@ beforeEach(function () {
  * @return array<string, Closure(): array{0: class-string, 1: string, 2: string, 3: string}>
  */
 dataset('portals', [
-    'admin' => fn () => [AdminLogin::class, 'email', User::factory()->create(['password' => bcrypt('password')])->email, 'web'],
+    'admin' => fn () => [StaffLogin::class, 'identifier', User::factory()->create(['password' => bcrypt('password')])->email, 'web'],
     'student' => fn () => [StudentLogin::class, 'username', test()->world['student']->username, 'student'],
-    'advisor' => fn () => [AdvisorLogin::class, 'username', test()->world['advisor']->username, 'advisor'],
-    'instructor' => fn () => [InstructorLogin::class, 'username', Instructor::factory()->create(['password' => bcrypt('password'), 'is_active' => true])->username, 'instructor'],
+    'advisor' => fn () => [StaffLogin::class, 'identifier', test()->world['advisor']->username, 'advisor'],
+    'instructor' => fn () => [StaffLogin::class, 'identifier', Instructor::factory()->create(['password' => bcrypt('password'), 'is_active' => true])->username, 'instructor'],
 ]);
 
 function attemptLogin(string $component, string $field, string $identifier, string $password): \Livewire\Features\SupportTesting\Testable

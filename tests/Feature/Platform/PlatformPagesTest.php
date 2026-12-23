@@ -108,5 +108,5 @@ it('renders the admin platform pages', function () {
 });
 
 it('renders branded error pages', function () {
-    $this->get('/student/this-page-does-not-exist')->assertNotFound()->assertSee('الصفحة غير موجودة');
+    $this->get('/this-page-does-not-exist')->assertNotFound()->assertSee('الصفحة غير موجودة');
 });
